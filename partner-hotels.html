@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get paid for work your team already does — Niyojan Partner Hotels</title>
+<meta name="description" content="Your hotel earns $8 for every approved hour your housekeeping and maintenance teams record. See your estimate and sign up.">
+<meta name="theme-color" content="#E6E6E3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="partner.css">
+</head>
+<body class="partner">
+<a class="skip" href="#main">Skip to content</a>
+<img class="backdrop" src="assets/partner-room.jpg" alt="" width="1920" height="1080" fetchpriority="high">
+
+<header class="nav">
+  <a class="brand" href="index.html" aria-label="Niyojan home">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg>
+    <span>Niyojan</span>
+  </a>
+  <nav aria-label="Primary" class="nav-links">
+    <a href="#estimate">Estimate</a>
+    <a href="#how">How it works</a>
+    <a href="#fit">Who it’s for</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <a class="btn btn-sm btn-cta" href="#signup">Sign up your hotel <span class="arr" aria-hidden="true">→</span></a>
+</header>
+
+<main id="main" class="wrap">
+  <!-- Hero + estimate: the number updates as the calculator moves -->
+  <section class="hero-grid" id="estimate" aria-labelledby="ph-h">
+    <div class="sheet intro">
+      <p class="tag"><span class="dot" aria-hidden="true"></span>Partner hotels</p>
+      <h1 id="ph-h">Your hotel could earn <span class="earn" data-out="year">$83,200</span> a&nbsp;year for work your team already does.</h1>
+      <p class="lede">Your housekeepers and maintenance techs record the work they already do. We pay your hotel <strong>$8.00</strong> for every approved hour.</p>
+      <p class="fine" data-out="example">Example: 10 team members × 20 approved hours a week at $8/hour.</p>
+      <div class="actions">
+        <a class="btn btn-cta" href="#signup">Sign up your hotel <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#how">How it works</a>
+      </div>
+    </div>
+
+    <form class="sheet calc" aria-labelledby="calc-h" onsubmit="return false">
+      <div class="calc-head">
+        <h2 id="calc-h">Build your estimate</h2>
+        <span class="hint">Across all your hotels</span>
+      </div>
+      <div class="field-row">
+        <label for="team">Team members recording</label>
+        <output for="team" id="team-out">10</output>
+      </div>
+      <input id="team" type="range" min="1" max="100" step="1" value="10">
+      <fieldset class="hours">
+        <legend>Approved hours each, per week</legend>
+        <label><input type="radio" name="hours" value="10"><span>10 hrs</span></label>
+        <label><input type="radio" name="hours" value="20" checked><span>20 hrs</span></label>
+        <label><input type="radio" name="hours" value="40"><span>40 hrs</span></label>
+      </fieldset>
+      <div class="result" aria-live="polite">
+        <div class="yearly">
+          <span>Yearly estimate</span>
+          <strong data-out="year">$83,200</strong>
+          <small>Paid by Niyojan</small>
+        </div>
+        <div class="monthly">
+          <span>Monthly estimate</span>
+          <strong data-out="month">$6,933</strong>
+          <small>$8.00 per approved hour</small>
+        </div>
+      </div>
+      <p class="fine">Example only. Actual hours vary; this is not a guaranteed payout.</p>
+    </form>
+  </section>
+
+  <!-- Sign up -->
+  <section class="sheet signup" id="signup" aria-labelledby="su-h">
+    <div class="signup-copy">
+      <p class="tag"><span class="dot" aria-hidden="true"></span>For partner hotels</p>
+      <h2 id="su-h">Sign up your hotel.</h2>
+      <p class="lede">Fill this in and we’ll contact you to set up your hotel. One onboarding call covers all your hotels.</p>
+    </div>
+    <form class="su-form" id="su-form" novalidate>
+      <div class="f"><label for="fn">First name</label><input id="fn" name="firstName" autocomplete="given-name" required></div>
+      <div class="f"><label for="ln">Last name</label><input id="ln" name="lastName" autocomplete="family-name" required></div>
+      <div class="f"><label for="em">Work email</label><input id="em" name="email" type="email" autocomplete="email" spellcheck="false" required></div>
+      <div class="f"><label for="ph">Mobile phone</label><input id="ph" name="phone" type="tel" autocomplete="tel" required></div>
+      <div class="f"><label for="hn">Hotel name</label><input id="hn" name="hotel" autocomplete="organization" required></div>
+      <div class="f"><label for="rm">Total rooms <span class="hint">across all your hotels</span></label><input id="rm" name="rooms" inputmode="numeric" pattern="[0-9]{1,5}" placeholder="120" required></div>
+      <div class="f wide"><label for="hg">Hotels in your group <span class="hint">optional</span></label>
+        <select id="hg" name="hotels"><option value="">Select…</option><option>1</option><option>2–5</option><option>6–20</option><option>20+</option></select></div>
+      <div class="hp" aria-hidden="true"><label for="co">Leave this field empty</label><input id="co" name="company" tabindex="-1" autocomplete="off"></div>
+      <div class="f wide submit">
+        <button class="btn btn-cta" type="submit">Sign up my hotel <span class="arr" aria-hidden="true">→</span></button>
+        <p class="fine">By signing up, you agree we may contact you by phone, text or email about the program. See our <a href="https://www.niyojan.ai/privacy">Privacy Policy</a>.</p>
+      </div>
+      <p class="su-status" id="su-status" role="status"></p>
+    </form>
+  </section>
+
+  <!-- How it works: a real three-step sequence -->
+  <section class="block" id="how" aria-labelledby="how-h">
+    <h2 id="how-h">Your team records the work. We pay your hotel.</h2>
+    <ol class="steps">
+      <li class="sheet"><span class="n">1</span><h3>Sign up your hotel</h3><p>Fill in the form on this page. We’ll contact you and run one onboarding call for all your hotels.</p></li>
+      <li class="sheet"><span class="n">2</span><h3>Your team records approved hours</h3><p>Housekeepers and maintenance techs who opt in record vacant checkout rooms, laundry and repairs. Camera down, audio off.</p></li>
+      <li class="sheet"><span class="n">3</span><h3>We pay your hotel</h3><p>$8.00 for every approved hour, paid monthly. Hotels on Manas can track hours and payouts there.</p></li>
+    </ol>
+  </section>
+
+  <!-- Who it's for -->
+  <section class="sheet fit" id="fit" aria-labelledby="fit-h">
+    <div>
+      <h2 id="fit-h">Hotels whose teams clean and fix rooms every day.</h2>
+      <p class="lede">The more rooms your team turns, the bigger the number. All your hotels can join on the same onboarding call.</p>
+    </div>
+    <div class="fit-lists">
+      <div><h3>Best fits</h3>
+        <ul class="chips good"><li>Economy hotels</li><li>Midscale hotels</li><li>Extended stay</li><li>Motels and inns</li><li>On-site laundry</li><li>In-house maintenance</li></ul></div>
+      <div><h3>Ask us first</h3><p>Full-service hotels and resorts, union properties, hotels outside the US</p></div>
+      <div><h3>Skip for now</h3><p>Short-term rentals, vacation homes</p></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sheet faq-sheet" id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions hotel owners ask.</h2>
+    <div class="qa">
+      <details open><summary>How does my hotel get paid?</summary><p>We pay your hotel $8.00 for every approved hour your team records. You decide how much goes to the people who record. We recommend at least half, paid through payroll.</p></details>
+      <details><summary>What does my housekeeping team record?</summary><p>Vacant checkout rooms: making beds, cleaning bathrooms, dusting and restocking. Also laundry, and public areas with no guests around. They record on normal paid shifts, with a phone on a head mount, the camera on their hands and audio off.</p></details>
+      <details><summary>What does my maintenance team record?</summary><p>Repairs in vacant rooms and back of house, like PTAC units, plumbing, locks and touch-ups. The same rules apply: camera down, audio off, no guests in frame.</p></details>
+      <details><summary>How much work is setup?</summary><p>Fill in the form and we’ll be in touch. We run one onboarding call for all your hotels. After that, our team handles recording support and payouts.</p></details>
+      <details><summary>How quickly are payouts sent?</summary><p>Monthly, within 14 days after the month ends.</p></details>
+      <details><summary>What about guest and staff privacy?</summary><p>Teams never record guests, occupied rooms, the front desk or screens with guest information, and audio is always off. Each team member opts in, in writing, and can stop anytime. Footage is never used to evaluate or discipline anyone.</p></details>
+      <details><summary>Do I need Manas?</summary><p>No. Any hotel can sign up. Manas is our AI system for running hotel operations, and hotels on Manas also see approved hours and payouts there.</p></details>
+    </div>
+  </section>
+
+  <!-- Closing call to action -->
+  <section class="sheet close" aria-labelledby="close-h">
+    <h2 id="close-h">Your team already does the work. Get paid for&nbsp;it.</h2>
+    <p class="lede">Signing up takes under a minute. We’ll contact you to set up onboarding.</p>
+    <a class="btn btn-cta" href="#signup">Sign up your hotel <span class="arr" aria-hidden="true">→</span></a>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-top">
+    <a class="brand" href="index.html" aria-label="Niyojan home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg>
+      <span>Niyojan</span>
+    </a>
+    <p>Niyojan builds Manas, the brain that runs your hotel.</p>
+  </div>
+  <div class="footer-cols">
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <a href="index.html#shift">How Manas works</a>
+      <a href="index.html#day">A day with Manas</a>
+    </nav>
+    <nav aria-label="Work with us">
+      <h2>Work with us</h2>
+      <a href="#signup">Partner hotels</a>
+      <a href="https://www.niyojan.ai/privacy">Privacy Policy</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="partner.js" defer></script>
+</body>
+</html>

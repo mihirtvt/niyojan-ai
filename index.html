@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Niyojan — Meet Manas, the brain that runs your hotel</title>
+<meta name="description" content="Manas runs your hotel to one standard, every shift. You don’t log in. You talk to it.">
+<meta name="theme-color" content="#E6E6E3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="#hero" aria-label="Niyojan home">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg>
+    <span>Niyojan</span>
+  </a>
+  <nav aria-label="Primary" class="nav-links">
+    <a href="#shift">How it works</a>
+    <a href="#workflows">Workflows</a>
+    <a href="#day">A day with Manas</a>
+    <a href="#hood">Under the hood</a>
+    <a href="#robotics">Robotics</a>
+    <a href="#faq">FAQ</a>
+    <a href="#paths">Get Manas</a>
+  </nav>
+  <a class="btn btn-sm btn-cta" href="partner-hotels.html">Earn $83K a year</a>
+</header>
+
+<nav class="day-rail" aria-label="Moments in the day">
+  <a href="#m-0630" data-for="t0630"><b>06:30</b><span>Breakfast</span></a>
+  <a href="#m-0800" data-for="t0800"><b>08:00</b><span>Housekeeping</span></a>
+  <a href="#m-1115" data-for="t1115"><b>11:15</b><span>An exception</span></a>
+  <a href="#m-1400" data-for="t1400"><b>14:00</b><span>A guest</span></a>
+  <a href="#m-1700" data-for="t1700"><b>17:00</b><span>Procurement</span></a>
+  <a href="#m-2330" data-for="t2330"><b>23:30</b><span>Close</span></a>
+</nav>
+
+<main id="main">
+  <section id="hero" class="screen hero" data-step="hero">
+    <div class="col">
+      <p class="status"><span class="pulse" aria-hidden="true"></span>Voice-first AI for hotel operations</p>
+      <h1>The brain that runs your hotel.</h1>
+      <p class="lede">Meet Manas. Every room, every shift, every guest held to the same standard, every day. You don’t log into Manas. You talk to it.</p>
+      <div class="actions">
+        <a class="btn btn-cta" href="partner-hotels.html">See what your hotel can earn <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#day">Watch a day with Manas</a>
+      </div>
+      <div class="channels">
+        <span>Talk to Manas in</span>
+        <ul>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="2" width="10" height="16" rx="2.5"/><path d="M9 15h2"/></svg>Its app</li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h3l1.5 4-2 1.3a9 9 0 0 0 5.2 5.2L13 11.5l4 1.5v3a1.6 1.6 0 0 1-1.7 1.6A14 14 0 0 1 2.4 4.7 1.6 1.6 0 0 1 4 3Z"/></svg>A phone call</li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 16.5 4.6 13A7 7 0 1 1 7 15.4Z"/></svg>WhatsApp</li>
+        </ul>
+      </div>
+    </div>
+    <div class="float" aria-hidden="true">
+      <div class="card voice">
+        <p class="card-k"><span>Housekeeping</span><span>10:42</span></p>
+        <p class="said">“Manas, 412 is ready.”</p>
+        <p class="reply"><span class="avatar"></span>Checked against your standard. Ready to sell.</p>
+      </div>
+      <div class="card stat">
+        <p class="card-k"><span>Rooms verified today</span></p>
+        <p class="big">38<span>/44</span></p>
+        <div class="bar"><i style="transform: scaleX(0.86)"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="problem" class="screen" data-step="drift" aria-labelledby="problem-h">
+    <div class="col wide">
+      <h2 id="problem-h">A hotel is only as good as its worst shift.</h2>
+      <p>You set the standard. Then it drifts, because no one can be everywhere at once.</p>
+      <ul class="panel drifts">
+        <li><b>2&nbsp;am</b><span>The late checkout that didn’t get cleaned right.</span></li>
+        <li><b>Sunday</b><span>The breakfast that was perfect on Tuesday and forgettable on Sunday.</span></li>
+        <li><b>Ticket&nbsp;404</b><span>The maintenance job that lived in someone’s head and died there.</span></li>
+        <li><b>$40</b><span>The late checkout a guest would have paid for, if anyone had asked.</span></li>
+      </ul>
+      <p class="kicker">You already have plenty of software. What you don’t have is one mind holding the whole hotel at once.</p>
+    </div>
+  </section>
+
+  <section id="shift" class="screen" data-step="shift" aria-labelledby="shift-h">
+    <div class="col wide">
+      <h2 id="shift-h">One mind. The same standard on every shift.</h2>
+      <p>Talk to Manas out loud, like a person, wherever you already are. When you need proof, it shows you.</p>
+      <div class="panel chat" role="group" aria-label="Example conversation">
+        <div class="msg you"><p>Did room 412 get cleaned?</p></div>
+        <div class="msg manas">
+          <span class="avatar" aria-hidden="true"></span>
+          <div>
+            <p>Yes. Verified at 9:42&nbsp;am, and the PMS is updated.</p>
+            <span class="chip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Verified</span>
+          </div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><span class="n" aria-hidden="true">1</span><h3>Connect</h3><p>Plugs into your existing systems once. Your team and guests just talk to it.</p></li>
+        <li><span class="n" aria-hidden="true">2</span><h3>Run</h3><p>Briefs the team, assigns rooms, answers guests, upsells, books and reorders.</p></li>
+        <li><span class="n" aria-hidden="true">3</span><h3>Verify</h3><p>Sees the work done, checks it against your standard and updates the record.</p></li>
+      </ol>
+      <div class="connects">
+        <span>Connects to</span>
+        <ul><li>Your PMS</li><li>Revenue system</li><li>Task management</li><li>Guest reviews</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflows" class="screen" data-step="flow" aria-labelledby="flow-h">
+    <div class="col wide flow-sheet">
+      <h2 id="flow-h">Workflows Manas runs end to end.</h2>
+      <p>Someone talks. Manas does the work, checks it and logs it.</p>
+      <div class="tabs" role="tablist" aria-label="Workflows">
+        <button type="button" role="tab" id="tab-checkout" aria-controls="flow-checkout" aria-selected="true">Late checkout</button>
+        <button type="button" role="tab" id="tab-turnover" aria-controls="flow-turnover" aria-selected="false" tabindex="-1">Room turnover</button>
+        <button type="button" role="tab" id="tab-maintenance" aria-controls="flow-maintenance" aria-selected="false" tabindex="-1">Maintenance</button>
+        <button type="button" role="tab" id="tab-restock" aria-controls="flow-restock" aria-selected="false" tabindex="-1">Restocking</button>
+      </div>
+      <div class="panel flow-panel" role="tabpanel" id="flow-checkout" aria-labelledby="tab-checkout" tabindex="0">
+        <div class="lanes">
+          <div class="band b1" aria-hidden="true"><span>Guest or team</span></div>
+          <div class="band b2" aria-hidden="true"><span>Manas</span></div>
+          <div class="band b3" aria-hidden="true"><span>Your systems</span></div>
+          <svg class="wires" aria-hidden="true"></svg>
+          <ol class="nodes">
+            <li class="s1 by-person" style="--i:0"><div class="node"><span class="n" aria-hidden="true">1</span><h3><span class="sr">Guest or team: </span>Guest asks</h3><span class="via"><span class="sr">via </span>WhatsApp</span></div></li>
+            <li class="s2 by-manas" style="--i:1"><div class="node"><span class="n" aria-hidden="true">2</span><h3><span class="sr">Manas: </span>Checks room</h3></div><span class="sys"><span class="sr">uses </span>PMS</span></li>
+            <li class="s3 by-manas" style="--i:2"><div class="node"><span class="n" aria-hidden="true">3</span><h3><span class="sr">Manas: </span>Quotes rate</h3></div><span class="sys"><span class="sr">uses </span>Your rates</span></li>
+            <li class="s4 by-manas" style="--i:3"><div class="node"><span class="n" aria-hidden="true">4</span><h3><span class="sr">Manas: </span>Updates booking</h3></div><span class="sys"><span class="sr">uses </span>PMS</span></li>
+            <li class="s5 by-manas" style="--i:4"><div class="node"><span class="n" aria-hidden="true">5</span><h3><span class="sr">Manas: </span>Tells team</h3></div><span class="sys"><span class="sr">uses </span>Tasks</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="panel flow-panel" role="tabpanel" id="flow-turnover" aria-labelledby="tab-turnover" tabindex="0" hidden>
+        <div class="lanes">
+          <div class="band b1" aria-hidden="true"><span>Guest or team</span></div>
+          <div class="band b2" aria-hidden="true"><span>Manas</span></div>
+          <div class="band b3" aria-hidden="true"><span>Your systems</span></div>
+          <svg class="wires" aria-hidden="true"></svg>
+          <ol class="nodes">
+            <li class="s1 by-person" style="--i:0"><div class="node"><span class="n" aria-hidden="true">1</span><h3><span class="sr">Guest or team: </span>Guest leaves</h3><span class="via"><span class="sr">via </span>PMS</span></div></li>
+            <li class="s2 by-manas" style="--i:1"><div class="node"><span class="n" aria-hidden="true">2</span><h3><span class="sr">Manas: </span>Assigns room</h3></div><span class="sys"><span class="sr">uses </span>Tasks</span></li>
+            <li class="s3 by-person" style="--i:2"><div class="node"><span class="n" aria-hidden="true">3</span><h3><span class="sr">Guest or team: </span>“412 ready”</h3><span class="via"><span class="sr">via </span>Voice</span></div></li>
+            <li class="s4 by-manas" style="--i:3"><div class="node"><span class="n" aria-hidden="true">4</span><h3><span class="sr">Manas: </span>Verifies room</h3></div><span class="sys"><span class="sr">uses </span>Checklist</span></li>
+            <li class="s5 by-manas" style="--i:4"><div class="node"><span class="n" aria-hidden="true">5</span><h3><span class="sr">Manas: </span>Marks ready</h3></div><span class="sys"><span class="sr">uses </span>PMS</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="panel flow-panel" role="tabpanel" id="flow-maintenance" aria-labelledby="tab-maintenance" tabindex="0" hidden>
+        <div class="lanes">
+          <div class="band b1" aria-hidden="true"><span>Guest or team</span></div>
+          <div class="band b2" aria-hidden="true"><span>Manas</span></div>
+          <div class="band b3" aria-hidden="true"><span>Your systems</span></div>
+          <svg class="wires" aria-hidden="true"></svg>
+          <ol class="nodes">
+            <li class="s1 by-person" style="--i:0"><div class="node"><span class="n" aria-hidden="true">1</span><h3><span class="sr">Guest or team: </span>Leak reported</h3><span class="via"><span class="sr">via </span>Voice</span></div></li>
+            <li class="s2 by-manas" style="--i:1"><div class="node"><span class="n" aria-hidden="true">2</span><h3><span class="sr">Manas: </span>Logs ticket</h3></div><span class="sys"><span class="sr">uses </span>Tasks</span></li>
+            <li class="s3 by-manas" style="--i:2"><div class="node"><span class="n" aria-hidden="true">3</span><h3><span class="sr">Manas: </span>Routes engineer</h3></div><span class="sys"><span class="sr">uses </span>Tasks</span></li>
+            <li class="s4 by-person" style="--i:3"><div class="node"><span class="n" aria-hidden="true">4</span><h3><span class="sr">Guest or team: </span>Fix done</h3><span class="via"><span class="sr">via </span>Voice</span></div></li>
+            <li class="s5 by-manas" style="--i:4"><div class="node"><span class="n" aria-hidden="true">5</span><h3><span class="sr">Manas: </span>Verifies, closes</h3></div><span class="sys"><span class="sr">uses </span>Tasks</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="panel flow-panel" role="tabpanel" id="flow-restock" aria-labelledby="tab-restock" tabindex="0" hidden>
+        <div class="lanes">
+          <div class="band b1" aria-hidden="true"><span>Guest or team</span></div>
+          <div class="band b2" aria-hidden="true"><span>Manas</span></div>
+          <div class="band b3" aria-hidden="true"><span>Your systems</span></div>
+          <svg class="wires" aria-hidden="true"></svg>
+          <ol class="nodes">
+            <li class="s1 by-manas" style="--i:0"><div class="node"><span class="n" aria-hidden="true">1</span><h3><span class="sr">Manas: </span>Watches stock</h3></div><span class="sys"><span class="sr">uses </span>Inventory</span></li>
+            <li class="s2 by-manas" style="--i:1"><div class="node"><span class="n" aria-hidden="true">2</span><h3><span class="sr">Manas: </span>Spots shortfall</h3></div><span class="sys"><span class="sr">uses </span>Inventory</span></li>
+            <li class="s3 by-manas" style="--i:2"><div class="node"><span class="n" aria-hidden="true">3</span><h3><span class="sr">Manas: </span>Reorders</h3></div><span class="sys"><span class="sr">uses </span>Procurement</span></li>
+            <li class="s4 by-manas" style="--i:3"><div class="node"><span class="n" aria-hidden="true">4</span><h3><span class="sr">Manas: </span>Tracks delivery</h3></div><span class="sys"><span class="sr">uses </span>Inventory</span></li>
+            <li class="s5 by-person" style="--i:4"><div class="node"><span class="n" aria-hidden="true">5</span><h3><span class="sr">Guest or team: </span>Daily summary</h3><span class="via"><span class="sr">via </span>Daily close</span></div></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="team" class="screen" data-step="team" aria-labelledby="team-h">
+    <div class="col wide">
+      <h2 id="team-h">Everyone talks to the same Manas.</h2>
+      <p>No dashboards to learn. Each person asks in their own words and gets an answer about their part of the hotel.</p>
+      <ul class="roles">
+        <li class="panel"><span>General manager</span><q>Did we hold the standard this week?</q><p>One picture of every department, with proof behind each answer.</p></li>
+        <li class="panel"><span>Front desk</span><q>Is 508 ready for an early check-in?</q><p>The room’s live status, and the upgrade it can sell.</p></li>
+        <li class="panel"><span>Housekeeping lead</span><q>Who’s behind on the fourth floor?</q><p>Progress room by room, and the load rebalanced on the spot.</p></li>
+        <li class="panel"><span>Engineering</span><q>What’s open on my list?</q><p>Their tickets in priority order, hands-free on the job.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="day" aria-labelledby="day-h">
+    <div class="col day-intro">
+      <h2 id="day-h">Watch a hotel run itself to standard.</h2>
+      <p>One ordinary day, six moments. Keep scrolling and watch the building.</p>
+      <p class="legend"><span><i class="dot"></i>Verified by Manas</span><span><i class="dot alert"></i>Needs attention</span></p>
+    </div>
+
+    <article id="m-0630" class="moment" data-step="t0630" aria-labelledby="m1">
+      <div class="col">
+        <time datetime="06:30">06:30</time>
+        <h3 id="m1">Breakfast</h3>
+        <p>The morning team checks in with Manas. It tells them what to prep for today’s covers, then checks the line meets your standard before the first guest sits down.</p>
+        <div class="panel chat compact">
+          <div class="msg you"><small>Line cook</small><p>Morning, Manas. Busy one today?</p></div>
+          <div class="msg manas"><span class="avatar" aria-hidden="true"></span><div><p>214 covers booked. Prep eggs for 180 and double the pastry. I’ll check the line at 6:55.</p></div></div>
+        </div>
+      </div>
+    </article>
+
+    <article id="m-0800" class="moment" data-step="t0800" aria-labelledby="m2">
+      <div class="col">
+        <time datetime="08:00">08:00</time>
+        <h3 id="m2">Housekeeping</h3>
+        <p>Each housekeeper finds their rooms already assigned. As they finish, Manas sees each room, confirms it’s clean to spec and updates the PMS itself. No clipboard, no walk-through.</p>
+        <div class="panel meter">
+          <div><span>Fourth floor verified</span><strong><output id="verified-count">0</output> of 12</strong></div>
+          <div class="bar" aria-hidden="true"><i id="verified-bar"></i></div>
+        </div>
+      </div>
+    </article>
+
+    <article id="m-1115" class="moment" data-step="t1115" aria-labelledby="m3">
+      <div class="col">
+        <time datetime="11:15">11:15</time>
+        <h3 id="m3">An exception</h3>
+        <p>A housekeeper spots a leaking faucet and just tells Manas. It logs the ticket, routes it, tracks it to done, then tells everyone who needs to know.</p>
+        <div class="panel chat compact">
+          <div class="msg you"><small>Housekeeper</small><p>Manas, the faucet’s leaking in 316.</p></div>
+          <div class="msg manas"><span class="avatar" aria-hidden="true"></span><div><p>Logged ticket 4471 and sent it to Marco as high priority. I’ll track it.</p></div></div>
+          <div class="msg manas"><span class="avatar" aria-hidden="true"></span><div><p>316 fixed and verified. Front desk and housekeeping know.</p><span class="chip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Verified</span></div></div>
+        </div>
+      </div>
+    </article>
+
+    <article id="m-1400" class="moment" data-step="t1400" aria-labelledby="m4">
+      <div class="col">
+        <time datetime="14:00">14:00</time>
+        <h3 id="m4">A guest</h3>
+        <p>One conversation: a late checkout confirmed and sold, dinner booked, a meeting room held.</p>
+        <div class="panel chat compact">
+          <div class="msg you"><small>Guest in 714</small><p>Any chance of a 2&nbsp;pm checkout?</p></div>
+          <div class="msg manas"><span class="avatar" aria-hidden="true"></span><div><p>2&nbsp;pm is yours for $40. I’ve also booked your 8&nbsp;pm dinner and held the convention room for three. Anything else?</p></div></div>
+        </div>
+      </div>
+    </article>
+
+    <article id="m-1700" class="moment" data-step="t1700" aria-labelledby="m5">
+      <div class="col">
+        <time datetime="17:00">17:00</time>
+        <h3 id="m5">Procurement</h3>
+        <p>Manas notices amenities running low and reorders to par before anyone runs short.</p>
+        <div class="panel chat compact">
+          <div class="msg manas"><span class="avatar" aria-hidden="true"></span><div><p>Towels and coffee dipped below par. Reordered from your approved vendor, arriving Thursday.</p></div></div>
+        </div>
+      </div>
+    </article>
+
+    <article id="m-2330" class="moment" data-step="t2330" aria-labelledby="m6">
+      <div class="col">
+        <time datetime="23:30">23:30</time>
+        <h3 id="m6">Close</h3>
+        <p>Manas reconciles the day, surfaces anything that slipped and hands the night team a complete picture. The standard held, on every shift.</p>
+        <div class="panel chat compact">
+          <div class="msg manas"><span class="avatar" aria-hidden="true"></span><div><p>Day closed and revenue reconciled. One late breakfast tray was flagged and cleared. The night team is briefed.</p></div></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="hood" class="screen" data-step="hood" aria-labelledby="hood-h">
+    <div class="col wide">
+      <h2 id="hood-h">One brain, many senses.</h2>
+      <p>To your team and guests there is only Manas: one mind, one conversation. Underneath, it’s a set of specialised agents coordinated as one, with guardrails.</p>
+      <dl class="panel faculties">
+        <div><dt>Eyes</dt><dd>Watches the work and verifies it.</dd></div>
+        <div><dt>Voice</dt><dd>Talks with staff, guests and callers.</dd></div>
+        <div><dt>Hands</dt><dd>Operates your systems directly.</dd></div>
+        <div><dt>Judgment</dt><dd>Plans, routes and decides.</dd></div>
+      </dl>
+      <h3 class="sub">Everything one mind runs</h3>
+      <dl class="departments">
+        <div><dt>Front desk and guests</dt><dd>Check-in, requests, upsell</dd></div>
+        <div><dt>Housekeeping</dt><dd>Rooms, assignments, audit</dd></div>
+        <div><dt>Maintenance</dt><dd>Tickets, dispatch, resolution</dd></div>
+        <div><dt>Sales and groups</dt><dd>Leads, events, follow-up</dd></div>
+        <div><dt>Procurement</dt><dd>Stock, orders, restock alerts</dd></div>
+        <div><dt>Revenue and booking</dt><dd>Rates, inventory, channel sync</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="robotics" class="screen" data-step="robotics" aria-labelledby="robotics-h">
+    <div class="col">
+      <h2 id="robotics-h">The eyes that hold the standard today train the robots of tomorrow.</h2>
+      <p>Every task Manas verifies is also a record of the work done right by a skilled human hand. That’s some of the rarest data in robotics, captured through work Manas already oversees.</p>
+      <p>The people who do the work aren’t replaced. They’re the experts the next generation of machines will learn from.</p>
+      <div class="actions"><a class="btn" href="https://www.niyojan.ai/#bridge">Talk to us about robotics data</a></div>
+    </div>
+  </section>
+
+  <section id="paths" class="screen" data-step="future" aria-labelledby="future-h">
+    <div class="col wide">
+      <h2 id="future-h">A digital brain today. The operating system of hospitality tomorrow.</h2>
+      <p>One mind running your hotel to one standard, every shift. In time, one brain running both the digital and the physical hotel.</p>
+      <ul class="paths">
+        <li><a class="panel" href="partner-hotels.html"><span>Partner hotels</span><strong>See what your hotel can earn</strong><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg></a></li>
+        <li><a class="panel" href="https://www.niyojan.ai/#request-access"><span>Operators</span><strong>Bring Manas to your hotel</strong><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg></a></li>
+        <li><a class="panel" href="https://www.niyojan.ai/#bridge"><span>Robotics labs and investors</span><strong>Build the future with us</strong><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="faq" class="faq" data-step="future" aria-labelledby="faq-h">
+    <div class="col wide">
+      <h2 id="faq-h">Questions hotels ask</h2>
+      <div class="panel qa">
+        <details>
+          <summary>Does my team need to learn new software?</summary>
+          <p>No. Your team talks to Manas the way they talk to a colleague: in its app, on a phone call or on WhatsApp. There’s nothing new to log into.</p>
+        </details>
+        <details>
+          <summary>What does Manas connect to?</summary>
+          <p>Your PMS, revenue system, task management and reviews. You connect them once, and Manas becomes the single place your team and guests talk to.</p>
+        </details>
+        <details>
+          <summary>How does Manas know the work was done right?</summary>
+          <p>It sees the work, confirms it meets your standard and updates the record itself. When you ask whether something happened, it shows you the proof.</p>
+        </details>
+        <details>
+          <summary>What happens when something goes wrong mid-shift?</summary>
+          <p>Staff just tell Manas. It logs the ticket, routes it to the right person, flags the priority and tracks it until it’s fixed, then tells everyone who needs to know.</p>
+        </details>
+        <details>
+          <summary>Does Manas replace hotel staff?</summary>
+          <p>No. The people who do the work are the experts. Manas holds the standard across every shift, and the work it verifies becomes the data the next generation of hospitality robots will learn from.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer" data-step="future">
+  <div class="footer-top">
+    <a class="brand" href="#hero" aria-label="Niyojan home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg>
+      <span>Niyojan</span>
+    </a>
+    <p>Niyojan builds Manas, the brain that runs your hotel.</p>
+  </div>
+  <div class="footer-cols">
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <a href="#shift">How it works</a>
+      <a href="#workflows">Workflows</a>
+      <a href="#day">A day with Manas</a>
+      <a href="#hood">Under the hood</a>
+    </nav>
+    <nav aria-label="Work with us">
+      <h2>Work with us</h2>
+      <a href="partner-hotels.html">Partner hotels</a>
+      <a href="https://www.niyojan.ai/#request-access">Bring Manas to your hotel</a>
+      <a href="https://www.niyojan.ai/#bridge">Robotics labs and investors</a>
+    </nav>
+  </div>
+</footer>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs"
+} }
+</script>
+<script type="module" src="workflows.js"></script>
+<script type="module" src="scene.js"></script>
+</body>
+</html>
