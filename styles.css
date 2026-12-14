@@ -265,14 +265,13 @@ a { color: inherit; }
 .tabs button[aria-selected="true"] { color: var(--btn-ink); background: var(--btn); }
 /* Swimlane diagram: three round lanes (guest or team / Manas / your systems), pill steps left to right.
    Below ~50rem of room the same markup stacks into two columns and runs top to bottom. */
-.col.flow-sheet {
-  width: min(70rem, calc(100vw - 2 * var(--col-x))); padding: 1.5rem 1.75rem 1.6rem;
-  display: grid; grid-template-columns: 1fr auto; column-gap: 2rem; align-items: end;
-}
-.flow-sheet h2 { grid-column: 1; font-size: clamp(1.75rem, 1.2rem + 1.2vw, 2.25rem); }
-.flow-sheet > p { grid-column: 1; margin-top: 0.4rem; }
-.flow-sheet .tabs { grid-column: 2; grid-row: 1 / 3; margin-top: 0; }
-.flow-panel { grid-column: 1 / -1; margin-top: 1.1rem; padding: 0.5rem; border-radius: 24px; container: flow / inline-size; }
+/* A compact box like every other sheet (.col.wide width), so the hotel stays clear beside it; at this width
+   the diagram uses its stacked layout below. */
+.col.flow-sheet { padding: 1.5rem 1.6rem 1.6rem; }
+.flow-sheet h2 { font-size: clamp(1.75rem, 1.2rem + 1.2vw, 2.25rem); }
+.flow-sheet > p { margin-top: 0.4rem; }
+.flow-sheet .tabs { margin-top: 1rem; }
+.flow-panel { margin-top: 1rem; padding: 0.5rem; border-radius: 24px; container: flow / inline-size; }
 .lanes {
   position: relative; display: grid; gap: 0.4rem 2.1rem;
   grid-template-columns: 3.4rem repeat(5, minmax(0, 1fr));
@@ -349,12 +348,12 @@ a { color: inherit; }
 @keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 15% { opacity: 1; } }
 @keyframes pop { from { opacity: 0; transform: scale(0.92); } }
 @container flow (max-width: 50rem) {
-  .lanes { grid-template-columns: 1fr 1fr; grid-template-rows: 2rem repeat(5, auto); gap: 1.6rem 0.75rem; }
+  .lanes { grid-template-columns: 1fr 1fr; grid-template-rows: 1.5rem repeat(5, auto); gap: 0.75rem 0.75rem; }
   .band { grid-row: 1 / -1; align-items: flex-start; padding: 0.7rem 0.9rem; border-radius: 24px; }
   .band span { width: auto; }
   .b1 { grid-column: 1; } .b2 { grid-column: 2; } .b3 { display: none; }
   .nodes { grid-column: 1 / -1; grid-row: 2 / -1; }
-  .nodes > li { grid-row: auto; display: flex; flex-direction: column; align-items: center; gap: 0.55rem; }
+  .nodes > li { grid-row: auto; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
   .node, .by-person .node { margin: 0; }
   .s1 { grid-row: 1; } .s2 { grid-row: 2; } .s3 { grid-row: 3; } .s4 { grid-row: 4; } .s5 { grid-row: 5; }
   .by-person { grid-column: 1; } .by-manas { grid-column: 2; }
@@ -464,7 +463,7 @@ body[data-in-day] .day-rail { opacity: 1; visibility: visible; transform: transl
   body::after { display: none; }
   /* On phones copy scrolls over the hotel, so it keeps its paper */
   .col, .col.wide, .hero .col { width: auto; margin: 0 0.75rem; padding: 1.6rem 1.3rem 1.7rem; border-radius: 26px; }
-  .col.flow-sheet { display: block; padding: 1.6rem 1.1rem; }
+  .col.flow-sheet { padding: 1.6rem 1.1rem; }
   .flow-sheet .tabs { margin-top: 1.25rem; }
   .float { display: none; }
   .hero { padding-bottom: 3rem; }
