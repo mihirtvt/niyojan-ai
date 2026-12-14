@@ -263,127 +263,55 @@ a { color: inherit; }
 }
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-selected="true"] { color: var(--btn-ink); background: var(--btn); }
-/* Swimlane diagram: three round lanes (guest or team / Manas / your systems), pill steps left to right.
-   Below ~50rem of room the same markup stacks into two columns and runs top to bottom. */
-/* A compact box like every other sheet (.col.wide width), so the hotel stays clear beside it; at this width
-   the diagram uses its stacked layout below. */
+/* Workflow diagram: three overlapping circles (guest or team, Manas, your systems) meet in the result;
+   the legend beside it lists who does which step. */
 .col.flow-sheet { padding: 1.5rem 1.6rem 1.6rem; }
 .flow-sheet h2 { font-size: clamp(1.75rem, 1.2rem + 1.2vw, 2.25rem); }
 .flow-sheet > p { margin-top: 0.4rem; }
 .flow-sheet .tabs { margin-top: 1rem; }
-.flow-panel { margin-top: 1rem; padding: 0.5rem; border-radius: 24px; container: flow / inline-size; }
-.lanes {
-  position: relative; display: grid; gap: 0.4rem 2.1rem;
-  grid-template-columns: 3.4rem repeat(5, minmax(0, 1fr));
-  grid-template-rows: 4rem 3.3rem 2.3rem;
-}
-.band {
-  grid-column: 1 / -1; display: flex; align-items: center; padding: 0 1rem; border-radius: 999px;
-  background: var(--track); font: 400 var(--step--2)/1.25 var(--mono); color: var(--ink-soft);
-}
-.band span { width: 3.4rem; }
-.b1 { grid-row: 1; }
-.b2 { grid-row: 2; background: color-mix(in srgb, var(--signal) 10%, transparent); color: var(--signal-ink); }
-.b3 { grid-row: 3; background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
-.nodes {
-  grid-column: 2 / -1; grid-row: 1 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid;
-  margin: 0; padding: 0; list-style: none;
-}
-.nodes > li { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; }
-.s1 { grid-column: 1; } .s2 { grid-column: 2; } .s3 { grid-column: 3; } .s4 { grid-column: 4; } .s5 { grid-column: 5; }
-/* Steps are pills: a numbered disc and a two-word label */
-.node {
-  position: relative; z-index: 2; align-self: center; justify-self: center; max-width: 100%;
-  display: flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.85rem 0.3rem 0.3rem; min-height: 38px;
-  border-radius: 999px; background: var(--raised); border: 1px solid var(--tile-edge); box-shadow: var(--tile-shadow);
-  animation: pop 0.5s var(--ease) both; animation-delay: calc(var(--i) * 110ms);
-  transition: transform 0.3s var(--ease);
-}
-.node:hover { transform: translateY(-2px); }
-.by-person .node { grid-row: 1; align-self: start; margin-top: 0.3rem; }
-.by-manas .node { grid-row: 2; border-color: color-mix(in srgb, var(--signal) 45%, transparent); }
-.node .n {
-  flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
-  font: 500 0.75rem var(--mono); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink);
-}
-.by-manas .n { background: var(--signal); color: #16171A; box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 18%, transparent); }
-.node h3 { font-size: 0.875rem; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* The channel a person used hangs just under their pill */
-.via {
-  position: absolute; top: calc(100% + 5px); left: 0.4rem; padding: 0.05rem 0.5rem; border-radius: 999px;
-  font: 400 0.6875rem var(--mono); color: var(--ink-soft); background: var(--track); white-space: nowrap;
-}
-.sys {
-  position: relative; z-index: 2; grid-row: 3; align-self: center; justify-self: center;
-  padding: 0.2rem 0.65rem; border-radius: 999px; font: 400 0.6875rem var(--mono); white-space: nowrap;
-  color: var(--signal-ink); background: var(--raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 35%, transparent);
-  animation: pop 0.5s var(--ease) both; animation-delay: calc(var(--i) * 110ms + 80ms);
-}
+.flow-panel { margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 24px; container: flow / inline-size; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.wires { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.wires marker path { fill: var(--wire); }
-.wires .hop {
-  fill: none; stroke: var(--wire); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1;
-  animation: draw 0.5s var(--ease) both; animation-delay: calc(var(--i) * 110ms + 160ms);
+.viz { display: grid; grid-template-columns: minmax(0, 15rem) 1fr; gap: 1.4rem; align-items: center; }
+.trio { --guest: #D3F1EC; --systems: #86DCCF; --manas: var(--signal); --gap: rgb(255 255 255 / 0.95); width: 100%; height: auto; overflow: visible; }
+[data-theme="dark"] .trio { --gap: #1E2024; }
+.lobe { transform-box: fill-box; transform-origin: center; animation: pop 0.6s var(--ease) both; animation-delay: calc(var(--i) * 120ms);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
+.lobe .fill { stroke: var(--gap); stroke-width: 5; }
+.guest .fill { fill: var(--guest); } .systems .fill { fill: var(--systems); } .manas .fill { fill: var(--manas); }
+.lobe text { font: 600 14px var(--font); letter-spacing: -0.01em; fill: #16171A; text-anchor: middle; }
+.glyph { fill: none; stroke: #16171A; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.glyph .dot { fill: #16171A; stroke: none; }
+/* A short bright arc runs round each circle's rim, one after another */
+.orbit { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 9 91; opacity: 0.9;
+  filter: drop-shadow(0 0 3px var(--signal)); animation: orbit 5.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; animation-delay: calc(var(--i) * 1.8s); }
+@keyframes orbit { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.core text { font: 600 15px var(--font); fill: var(--btn-ink); text-anchor: middle; }
+.hub { fill: var(--btn); stroke: var(--gap); stroke-width: 4; }
+.halo { fill: none; stroke: var(--signal); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: halo 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+@keyframes halo { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.7); opacity: 0; } }
+/* Pointing at a row of the legend spotlights its circle */
+.viz:has(.keys li:hover) .lobe { opacity: 0.35; }
+.viz:has([data-k="guest"]:hover) .guest, .viz:has([data-k="manas"]:hover) .manas, .viz:has([data-k="systems"]:hover) .systems { opacity: 1; transform: scale(1.04); }
+.result { display: grid; gap: 0.15rem; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.02em; }
+.result span { font: 400 var(--step--2) var(--mono); color: var(--ink-soft); }
+.keys { display: grid; gap: 0.85rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.keys > li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 0.75rem; align-items: start; }
+.ico { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; box-shadow: var(--tile-shadow); }
+.ico svg { width: 22px; height: 22px; fill: none; stroke: #16171A; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ico .dot { fill: #16171A; stroke: none; }
+.ico.guest { background: #D3F1EC; } .ico.systems { background: #86DCCF; } .ico.manas { background: var(--signal); }
+.keys h3 { font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; }
+.chips-row { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.35rem 0 0; padding: 0; list-style: none; }
+.chips-row li { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.6rem 0.15rem 0.2rem; border-radius: 999px;
+  font-size: 0.8125rem; color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 1px var(--tile-edge); }
+[data-k="systems"] .chips-row li { padding-left: 0.6rem; font: 400 0.75rem var(--mono); }
+.chips-row b { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font: 500 0.6875rem var(--mono); box-shadow: inset 0 0 0 1.25px var(--ink); }
+[data-k="manas"] .chips-row b { background: var(--signal); color: #16171A; box-shadow: none; }
+@container flow (max-width: 32rem) {
+  .viz { grid-template-columns: 1fr; }
+  .trio { max-width: 15rem; justify-self: center; }
 }
-/* A short glowing comet runs each arrow in turn, so the flow reads as one chain from step 1 to 5 */
-.wires .pulse {
-  fill: none; stroke: var(--signal); stroke-width: 3; stroke-linecap: round;
-  stroke-dasharray: 12px calc(var(--len) * 1px + 12px); stroke-dashoffset: 12px; /* --len: path length, set by workflows.js */
-  filter: drop-shadow(0 0 3px var(--signal));
-  animation: travel 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite; animation-delay: calc(var(--i) * 0.52s + 0.9s);
-}
-@keyframes travel {
-  0% { stroke-dashoffset: 12px; opacity: 0; }
-  6% { opacity: 1; }
-  32% { stroke-dashoffset: calc(var(--len) * -1px); opacity: 1; }
-  33%, 100% { stroke-dashoffset: calc(var(--len) * -1px); opacity: 0; }
-}
-/* Data taps from a Manas step down to the system it touches: dashes flow downward */
-.wires .tap {
-  fill: none; stroke: var(--signal); stroke-opacity: 0.6; stroke-width: 1.5; stroke-dasharray: 2 4; stroke-linecap: round;
-  animation: march 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-@keyframes march { to { stroke-dashoffset: -12; } }
-@keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 15% { opacity: 1; } }
 @keyframes pop { from { opacity: 0; transform: scale(0.92); } }
-/* In a compact sheet (and on phones) the swimlanes become one vertical step list: a legend says who acts,
-   each step is a full-width row (who did it = the disc style), and the system or channel sits on the right. */
-@container flow (max-width: 50rem) {
-  .lanes { display: block; padding: 0.35rem; }
-  .wires { display: none; }
-  .band {
-    display: inline-flex; gap: 0.45rem; margin: 0 1.1rem 0.7rem 0.35rem; padding: 0;
-    background: none; box-shadow: none; border-radius: 0; color: var(--ink-soft);
-  }
-  .band span { width: auto; }
-  .band::before { content: ""; width: 10px; height: 10px; border-radius: 50%; align-self: center; }
-  .b1::before { box-shadow: inset 0 0 0 1.5px var(--ink); }
-  .b2::before { background: var(--signal); }
-  .b3::before { width: 18px; border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 50%, transparent); }
-  .nodes { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
-  .nodes > li[class] { grid-column: 1; grid-row: auto; }
-  .nodes > li {
-    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-    min-height: 48px; padding: 0.3rem 0.6rem 0.3rem 0.35rem; border-radius: 999px;
-    background: var(--raised); border: 1px solid var(--tile-edge); box-shadow: var(--tile-shadow);
-    animation: pop 0.5s var(--ease) both; animation-delay: calc(var(--i) * 90ms);
-  }
-  .nodes > li.by-manas { border-color: color-mix(in srgb, var(--signal) 40%, transparent); }
-  /* connector between rows, under the disc */
-  .nodes > li + li { position: relative; }
-  .nodes > li + li::before {
-    content: ""; position: absolute; left: calc(0.35rem + 13px); bottom: 100%; width: 2px; height: calc(0.5rem + 2px);
-    background: color-mix(in srgb, var(--signal) 55%, transparent);
-  }
-  .node, .by-person .node, .by-manas .node {
-    flex: 1; min-width: 0; margin: 0; padding: 0; min-height: 0; background: none; border: 0; box-shadow: none; animation: none;
-  }
-  .node:hover { transform: none; }
-  .node h3 { font-size: 0.9375rem; }
-  .via, .sys { position: static; flex: none; margin-left: auto; animation: none; }
-  .via { padding: 0.15rem 0.6rem; }
-}
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 
 /* ---------- Team ---------- */

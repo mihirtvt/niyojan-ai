@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=glass6">
+<link rel="stylesheet" href="styles.css?v=glass7">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -126,64 +126,16 @@
         <button type="button" role="tab" id="tab-restock" aria-controls="flow-restock" aria-selected="false" tabindex="-1">Restocking</button>
       </div>
       <div class="panel flow-panel" role="tabpanel" id="flow-checkout" aria-labelledby="tab-checkout" tabindex="0">
-        <div class="lanes">
-          <div class="band b1" aria-hidden="true"><span>Guest or team</span></div>
-          <div class="band b2" aria-hidden="true"><span>Manas</span></div>
-          <div class="band b3" aria-hidden="true"><span>Your systems</span></div>
-          <svg class="wires" aria-hidden="true"></svg>
-          <ol class="nodes">
-            <li class="s1 by-person" style="--i:0"><div class="node"><span class="n" aria-hidden="true">1</span><h3><span class="sr">Guest or team: </span>Guest asks</h3><span class="via"><span class="sr">via </span>WhatsApp</span></div></li>
-            <li class="s2 by-manas" style="--i:1"><div class="node"><span class="n" aria-hidden="true">2</span><h3><span class="sr">Manas: </span>Checks room</h3></div><span class="sys"><span class="sr">uses </span>PMS</span></li>
-            <li class="s3 by-manas" style="--i:2"><div class="node"><span class="n" aria-hidden="true">3</span><h3><span class="sr">Manas: </span>Quotes rate</h3></div><span class="sys"><span class="sr">uses </span>Your rates</span></li>
-            <li class="s4 by-manas" style="--i:3"><div class="node"><span class="n" aria-hidden="true">4</span><h3><span class="sr">Manas: </span>Updates booking</h3></div><span class="sys"><span class="sr">uses </span>PMS</span></li>
-            <li class="s5 by-manas" style="--i:4"><div class="node"><span class="n" aria-hidden="true">5</span><h3><span class="sr">Manas: </span>Tells team</h3></div><span class="sys"><span class="sr">uses </span>Tasks</span></li>
-          </ol>
-        </div>
+        <div class="viz"><svg class="trio" viewBox="14 10 272 260" role="img" aria-label="Guest or team, Manas and your systems overlap to produce the result: Late checkout sold"><g class="lobe guest" style="--i:0"><circle class="fill" cx="100" cy="184" r="82"/><circle class="orbit" cx="100" cy="184" r="82" pathLength="100"/><g class="glyph" transform="translate(52 186)"><path d="M4 5.5h16v10H10l-5 4v-4H4z"/></g><text x="64" y="226">Guest or team</text></g><g class="lobe systems" style="--i:1"><circle class="fill" cx="200" cy="184" r="82"/><circle class="orbit" cx="200" cy="184" r="82" pathLength="100"/><g class="glyph" transform="translate(224 186)"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></g><text x="236" y="226">Systems</text></g><g class="lobe manas" style="--i:2"><circle class="fill" cx="150" cy="96" r="82"/><circle class="orbit" cx="150" cy="96" r="82" pathLength="100"/><g class="glyph" transform="translate(138 40)"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" class="dot"/></g><text x="150" y="80">Manas</text></g><g class="core"><circle class="halo" cx="150" cy="154" r="34"/><circle class="hub" cx="150" cy="154" r="34"/><text x="150" y="159">Result</text></g></svg><div class="legend"><p class="result"><span>Result</span>Late checkout sold</p><ul class="keys"><li data-k="guest"><span class="ico guest" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v10H10l-5 4v-4H4z"/></svg></span><div><h3>Guest or team</h3><ul class="chips-row"><li><b>1</b>Guest asks on WhatsApp</li></ul></div></li><li data-k="manas"><span class="ico manas" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" class="dot"/></svg></span><div><h3>Manas</h3><ul class="chips-row"><li><b>2</b>Checks room</li><li><b>3</b>Quotes rate</li><li><b>4</b>Updates booking</li><li><b>5</b>Tells team</li></ul></div></li><li data-k="systems"><span class="ico systems" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg></span><div><h3>Your systems</h3><ul class="chips-row"><li>PMS</li><li>Your rates</li><li>Tasks</li></ul></div></li></ul></div></div>
       </div>
       <div class="panel flow-panel" role="tabpanel" id="flow-turnover" aria-labelledby="tab-turnover" tabindex="0" hidden>
-        <div class="lanes">
-          <div class="band b1" aria-hidden="true"><span>Guest or team</span></div>
-          <div class="band b2" aria-hidden="true"><span>Manas</span></div>
-          <div class="band b3" aria-hidden="true"><span>Your systems</span></div>
-          <svg class="wires" aria-hidden="true"></svg>
-          <ol class="nodes">
-            <li class="s1 by-person" style="--i:0"><div class="node"><span class="n" aria-hidden="true">1</span><h3><span class="sr">Guest or team: </span>Guest leaves</h3><span class="via"><span class="sr">via </span>PMS</span></div></li>
-            <li class="s2 by-manas" style="--i:1"><div class="node"><span class="n" aria-hidden="true">2</span><h3><span class="sr">Manas: </span>Assigns room</h3></div><span class="sys"><span class="sr">uses </span>Tasks</span></li>
-            <li class="s3 by-person" style="--i:2"><div class="node"><span class="n" aria-hidden="true">3</span><h3><span class="sr">Guest or team: </span>“412 ready”</h3><span class="via"><span class="sr">via </span>Voice</span></div></li>
-            <li class="s4 by-manas" style="--i:3"><div class="node"><span class="n" aria-hidden="true">4</span><h3><span class="sr">Manas: </span>Verifies room</h3></div><span class="sys"><span class="sr">uses </span>Checklist</span></li>
-            <li class="s5 by-manas" style="--i:4"><div class="node"><span class="n" aria-hidden="true">5</span><h3><span class="sr">Manas: </span>Marks ready</h3></div><span class="sys"><span class="sr">uses </span>PMS</span></li>
-          </ol>
-        </div>
+        <div class="viz"><svg class="trio" viewBox="14 10 272 260" role="img" aria-label="Guest or team, Manas and your systems overlap to produce the result: Room back on sale"><g class="lobe guest" style="--i:0"><circle class="fill" cx="100" cy="184" r="82"/><circle class="orbit" cx="100" cy="184" r="82" pathLength="100"/><g class="glyph" transform="translate(52 186)"><path d="M4 5.5h16v10H10l-5 4v-4H4z"/></g><text x="64" y="226">Guest or team</text></g><g class="lobe systems" style="--i:1"><circle class="fill" cx="200" cy="184" r="82"/><circle class="orbit" cx="200" cy="184" r="82" pathLength="100"/><g class="glyph" transform="translate(224 186)"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></g><text x="236" y="226">Systems</text></g><g class="lobe manas" style="--i:2"><circle class="fill" cx="150" cy="96" r="82"/><circle class="orbit" cx="150" cy="96" r="82" pathLength="100"/><g class="glyph" transform="translate(138 40)"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" class="dot"/></g><text x="150" y="80">Manas</text></g><g class="core"><circle class="halo" cx="150" cy="154" r="34"/><circle class="hub" cx="150" cy="154" r="34"/><text x="150" y="159">Result</text></g></svg><div class="legend"><p class="result"><span>Result</span>Room back on sale</p><ul class="keys"><li data-k="guest"><span class="ico guest" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v10H10l-5 4v-4H4z"/></svg></span><div><h3>Guest or team</h3><ul class="chips-row"><li><b>1</b>Guest leaves</li><li><b>3</b>Housekeeper: “412 ready”</li></ul></div></li><li data-k="manas"><span class="ico manas" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" class="dot"/></svg></span><div><h3>Manas</h3><ul class="chips-row"><li><b>2</b>Assigns room</li><li><b>4</b>Verifies room</li><li><b>5</b>Marks ready</li></ul></div></li><li data-k="systems"><span class="ico systems" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg></span><div><h3>Your systems</h3><ul class="chips-row"><li>PMS</li><li>Tasks</li><li>Checklist</li></ul></div></li></ul></div></div>
       </div>
       <div class="panel flow-panel" role="tabpanel" id="flow-maintenance" aria-labelledby="tab-maintenance" tabindex="0" hidden>
-        <div class="lanes">
-          <div class="band b1" aria-hidden="true"><span>Guest or team</span></div>
-          <div class="band b2" aria-hidden="true"><span>Manas</span></div>
-          <div class="band b3" aria-hidden="true"><span>Your systems</span></div>
-          <svg class="wires" aria-hidden="true"></svg>
-          <ol class="nodes">
-            <li class="s1 by-person" style="--i:0"><div class="node"><span class="n" aria-hidden="true">1</span><h3><span class="sr">Guest or team: </span>Leak reported</h3><span class="via"><span class="sr">via </span>Voice</span></div></li>
-            <li class="s2 by-manas" style="--i:1"><div class="node"><span class="n" aria-hidden="true">2</span><h3><span class="sr">Manas: </span>Logs ticket</h3></div><span class="sys"><span class="sr">uses </span>Tasks</span></li>
-            <li class="s3 by-manas" style="--i:2"><div class="node"><span class="n" aria-hidden="true">3</span><h3><span class="sr">Manas: </span>Routes engineer</h3></div><span class="sys"><span class="sr">uses </span>Tasks</span></li>
-            <li class="s4 by-person" style="--i:3"><div class="node"><span class="n" aria-hidden="true">4</span><h3><span class="sr">Guest or team: </span>Fix done</h3><span class="via"><span class="sr">via </span>Voice</span></div></li>
-            <li class="s5 by-manas" style="--i:4"><div class="node"><span class="n" aria-hidden="true">5</span><h3><span class="sr">Manas: </span>Verifies, closes</h3></div><span class="sys"><span class="sr">uses </span>Tasks</span></li>
-          </ol>
-        </div>
+        <div class="viz"><svg class="trio" viewBox="14 10 272 260" role="img" aria-label="Guest or team, Manas and your systems overlap to produce the result: Fix verified and closed"><g class="lobe guest" style="--i:0"><circle class="fill" cx="100" cy="184" r="82"/><circle class="orbit" cx="100" cy="184" r="82" pathLength="100"/><g class="glyph" transform="translate(52 186)"><path d="M4 5.5h16v10H10l-5 4v-4H4z"/></g><text x="64" y="226">Guest or team</text></g><g class="lobe systems" style="--i:1"><circle class="fill" cx="200" cy="184" r="82"/><circle class="orbit" cx="200" cy="184" r="82" pathLength="100"/><g class="glyph" transform="translate(224 186)"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></g><text x="236" y="226">Systems</text></g><g class="lobe manas" style="--i:2"><circle class="fill" cx="150" cy="96" r="82"/><circle class="orbit" cx="150" cy="96" r="82" pathLength="100"/><g class="glyph" transform="translate(138 40)"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" class="dot"/></g><text x="150" y="80">Manas</text></g><g class="core"><circle class="halo" cx="150" cy="154" r="34"/><circle class="hub" cx="150" cy="154" r="34"/><text x="150" y="159">Result</text></g></svg><div class="legend"><p class="result"><span>Result</span>Fix verified and closed</p><ul class="keys"><li data-k="guest"><span class="ico guest" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v10H10l-5 4v-4H4z"/></svg></span><div><h3>Guest or team</h3><ul class="chips-row"><li><b>1</b>Leak reported by voice</li><li><b>4</b>Engineer: fix done</li></ul></div></li><li data-k="manas"><span class="ico manas" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" class="dot"/></svg></span><div><h3>Manas</h3><ul class="chips-row"><li><b>2</b>Logs ticket</li><li><b>3</b>Routes engineer</li><li><b>5</b>Verifies, closes</li></ul></div></li><li data-k="systems"><span class="ico systems" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg></span><div><h3>Your systems</h3><ul class="chips-row"><li>Tasks</li></ul></div></li></ul></div></div>
       </div>
       <div class="panel flow-panel" role="tabpanel" id="flow-restock" aria-labelledby="tab-restock" tabindex="0" hidden>
-        <div class="lanes">
-          <div class="band b1" aria-hidden="true"><span>Guest or team</span></div>
-          <div class="band b2" aria-hidden="true"><span>Manas</span></div>
-          <div class="band b3" aria-hidden="true"><span>Your systems</span></div>
-          <svg class="wires" aria-hidden="true"></svg>
-          <ol class="nodes">
-            <li class="s1 by-manas" style="--i:0"><div class="node"><span class="n" aria-hidden="true">1</span><h3><span class="sr">Manas: </span>Watches stock</h3></div><span class="sys"><span class="sr">uses </span>Inventory</span></li>
-            <li class="s2 by-manas" style="--i:1"><div class="node"><span class="n" aria-hidden="true">2</span><h3><span class="sr">Manas: </span>Spots shortfall</h3></div><span class="sys"><span class="sr">uses </span>Inventory</span></li>
-            <li class="s3 by-manas" style="--i:2"><div class="node"><span class="n" aria-hidden="true">3</span><h3><span class="sr">Manas: </span>Reorders</h3></div><span class="sys"><span class="sr">uses </span>Procurement</span></li>
-            <li class="s4 by-manas" style="--i:3"><div class="node"><span class="n" aria-hidden="true">4</span><h3><span class="sr">Manas: </span>Tracks delivery</h3></div><span class="sys"><span class="sr">uses </span>Inventory</span></li>
-            <li class="s5 by-person" style="--i:4"><div class="node"><span class="n" aria-hidden="true">5</span><h3><span class="sr">Guest or team: </span>Daily summary</h3><span class="via"><span class="sr">via </span>Daily close</span></div></li>
-          </ol>
-        </div>
+        <div class="viz"><svg class="trio" viewBox="14 10 272 260" role="img" aria-label="Guest or team, Manas and your systems overlap to produce the result: Never runs short"><g class="lobe guest" style="--i:0"><circle class="fill" cx="100" cy="184" r="82"/><circle class="orbit" cx="100" cy="184" r="82" pathLength="100"/><g class="glyph" transform="translate(52 186)"><path d="M4 5.5h16v10H10l-5 4v-4H4z"/></g><text x="64" y="226">Guest or team</text></g><g class="lobe systems" style="--i:1"><circle class="fill" cx="200" cy="184" r="82"/><circle class="orbit" cx="200" cy="184" r="82" pathLength="100"/><g class="glyph" transform="translate(224 186)"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></g><text x="236" y="226">Systems</text></g><g class="lobe manas" style="--i:2"><circle class="fill" cx="150" cy="96" r="82"/><circle class="orbit" cx="150" cy="96" r="82" pathLength="100"/><g class="glyph" transform="translate(138 40)"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" class="dot"/></g><text x="150" y="80">Manas</text></g><g class="core"><circle class="halo" cx="150" cy="154" r="34"/><circle class="hub" cx="150" cy="154" r="34"/><text x="150" y="159">Result</text></g></svg><div class="legend"><p class="result"><span>Result</span>Never runs short</p><ul class="keys"><li data-k="guest"><span class="ico guest" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v10H10l-5 4v-4H4z"/></svg></span><div><h3>Guest or team</h3><ul class="chips-row"><li><b>5</b>Team gets the daily summary</li></ul></div></li><li data-k="manas"><span class="ico manas" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" class="dot"/></svg></span><div><h3>Manas</h3><ul class="chips-row"><li><b>1</b>Watches stock</li><li><b>2</b>Spots shortfall</li><li><b>3</b>Reorders</li><li><b>4</b>Tracks delivery</li></ul></div></li><li data-k="systems"><span class="ico systems" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></svg></span><div><h3>Your systems</h3><ul class="chips-row"><li>Inventory</li><li>Procurement</li></ul></div></li></ul></div></div>
       </div>
     </div>
   </section>
@@ -384,7 +336,7 @@
   "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs"
 } }
 </script>
-<script type="module" src="workflows.js?v=glass6"></script>
-<script type="module" src="scene.js?v=glass6"></script>
+<script type="module" src="workflows.js?v=glass7"></script>
+<script type="module" src="scene.js?v=glass7"></script>
 </body>
 </html>
