@@ -152,7 +152,10 @@ a { color: inherit; }
   color: var(--ink-soft); transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
 }
 .nav-links a:hover { color: var(--ink); background: var(--track); }
-.nav .btn-sm { justify-self: end; }
+.nav .btn-sm { justify-self: end; white-space: nowrap; }
+.nav-links a { white-space: nowrap; }
+/* Seven links plus the button only fit on wide screens; below that the bar keeps the brand and the call to action */
+@media (max-width: 1200px) { .nav-links { display: none; } .nav { grid-template-columns: 1fr auto; } }
 
 /* ---------- Buttons ---------- */
 .btn {
