@@ -7,7 +7,6 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import Lenis from 'lenis';
 import { buildHotel, buildSky, floorY, FLOORS, TOP } from './hotel.js';
 import { buildSurroundings } from './surroundings.js';
 import { buildPlaces } from './places.js';
@@ -360,7 +359,6 @@ try {
   document.getElementById('scene').remove();
 }
 addEventListener('scroll', pickStep, { passive: true });
-if (!motionQuery.matches) new Lenis({ autoRaf: true, anchors: true, lerp: 0.09 });
 setStep('hero');
 measureSteps();
 
@@ -371,7 +369,7 @@ let lastBg = '';
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  const k = still ? 1 : 1 - Math.exp(-dt * 2.4); // damped follow toward the active step
+  const k = still ? 1 : 1 - Math.exp(-dt * 6); // quick damped follow: each place settles in ~0.5 s
   const [az, el, dist, ty] = current.cam;
   live.az = lerp(live.az, az, k); live.el = lerp(live.el, el, k);
   live.dist = lerp(live.dist, dist, k); live.ty = lerp(live.ty, ty, k);
