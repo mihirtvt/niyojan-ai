@@ -188,8 +188,8 @@ a { color: inherit; }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; align-items: flex-end; padding-bottom: 4.5rem; }
-.hero .col { width: min(54rem, 56vw); padding: 2.4rem 2.6rem 2.2rem; }
-.hero h1 { margin-top: 1.5rem; }
+.hero .col { padding: 2.4rem 2.6rem 2.2rem; }   /* same width as every .col, so the camera framing matches */
+.hero h1 { margin-top: 1.5rem; font-size: clamp(2.75rem, 1rem + 3.2vw, 4.5rem); }
 .hero .lede { margin-top: 1.5rem; max-width: 34rem; }
 .lede { font-size: var(--step-1); line-height: 1.45; color: var(--ink-soft); }
 .status {
@@ -208,13 +208,13 @@ a { color: inherit; }
 .channels svg, .chip svg, .paths svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Floating product cards beside the hotel: what talking to Manas looks like */
-.float { position: absolute; top: 0; bottom: 0; right: var(--col-x); width: min(19rem, 20vw); pointer-events: none; }
+.float { position: absolute; top: 0; bottom: 0; right: var(--col-x); width: min(16rem, 17vw); pointer-events: none; }   /* width mirrored in scene.js resize() */
 .card {
   position: absolute; right: 0; width: 100%; padding: 1rem 1.1rem 1.1rem; border-radius: 18px;
   animation: rise 0.9s var(--ease) both;
 }
 .card.voice { top: 22%; animation-delay: 0.5s; }
-.card.stat { top: 56%; right: 2.5rem; width: 82%; animation-delay: 0.7s; }
+.card.stat { top: 58%; right: 0; width: 100%; animation-delay: 0.7s; }
 .card-k { display: flex; justify-content: space-between; font: 400 var(--step--2) var(--mono); color: var(--ink-soft); }
 .said { margin-top: 0.7rem; font-weight: 500; font-size: var(--step-0); letter-spacing: -0.01em; }
 .reply { display: flex; gap: 0.6rem; align-items: flex-start; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line); font-size: var(--step--1); color: var(--ink-soft); }

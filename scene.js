@@ -203,10 +203,13 @@ function initScene(canvas) {
     composer.setSize(w, h);
     camera.aspect = w / h;
     if (w > 900) {
-      // Desktop: centre the hotel in the space right of the text column, and back off until it fits there.
-      const colRight = Math.min(w * 0.55, Math.max(20, w * 0.05) + 560);
-      const free = w - colRight;
-      camera.setViewOffset(w, h, -((colRight + w) / 2 - w / 2), 0, w, h);
+      // Desktop: centre the hotel in the gap between the glass column (left, .col width) and the
+      // cards / day rail (right, .float width), and back off until it fits there, so nothing overlaps it.
+      const colX = Math.max(20, w * 0.05);
+      const colRight = colX + Math.min(624, w * 0.44) + 24;
+      const rightEdge = w - colX - Math.min(256, w * 0.17) - 24;
+      const free = rightEdge - colRight;
+      camera.setViewOffset(w, h, -((colRight + rightEdge) / 2 - w / 2), 0, w, h);
       distMul = Math.max(1, (0.7 * h) / (free * 0.85));
     } else {
       // Mobile: hotel sits in the top half, above the text panel.
