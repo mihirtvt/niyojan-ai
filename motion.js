@@ -1,51 +1,91 @@
-// Scroll-driven camera over the photo-real stills. Each still has a depth map, so one full-screen shader can move the
-// camera through it with true parallax: no 3D library, no geometry, and nothing is drawn while the page is at rest.
+// One unbroken camera flight through the rendered hotel, moved by the scroll. render/flight.py renders key frames along
+// the flight with their depth and camera; the shader rebuilds every view in between from the two nearest frames, so the
+// camera moves freely without any 3D scene on the page. Nothing is drawn while the page is at rest.
 const VERT = `attribute vec2 p; varying vec2 v; void main() { v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
 const FRAG = `precision highp float;
 varying vec2 v;
 uniform sampler2D imgA, depA, imgB, depB;
-uniform vec4 fit;        // cover-fit: scale xy, offset zw
-uniform vec3 camA, camB; // sideways, up, forward
+uniform vec4 fit;          // cover-fit: scale xy, offset zw
+uniform mat3 rotA, rotB;   // from the moving camera's axes to those of each frame
+uniform vec3 movA, movB;   // the moving camera's place, seen from each frame
+uniform vec4 lensA, lensB; // optical centre x, focal length in heights, inverse depth of depth-map white, nearest inverse depth
 uniform float mixB;
-const vec2 AXIS = vec2(0.615, 0.5); // optical centre of every render
-const float FOCUS = 0.45;           // inverse depth that stays put when the camera slides: the hotel
-const float MARGIN = 1.045;         // slight crop, so a move never shows the edge of the still
-vec2 at(vec2 q, vec3 cam, float h) { return AXIS + (q - AXIS - cam.xy * (h - FOCUS)) / (MARGIN * (1.0 + cam.z * h)); }
-vec3 shot(sampler2D img, sampler2D dep, vec2 q, vec3 cam) {
-  const float STEPS = 20.0;
-  float near = 1.0, h = 1.0;
-  for (float i = 0.0; i <= STEPS; i++) { // walk from near to far until the ray meets the surface
-    h = 1.0 - i / STEPS;
-    if (texture2D(dep, at(q, cam, h)).r >= h) break;
-    near = h;
+uniform mat3 eyes;         // the moving camera's axes in the world
+uniform vec3 eye, upA, upB, lifts; // its place; the world's up axis seen from each frame; how far the floors are open: now, A, B
+const float ASPECT = 16.0 / 9.0;
+const float LOBBY = 1.9, FLOOR = 1.1, GAP = 0.85, FLOORS = 9.0;
+float conf;
+vec3 gaze;
+vec3 hit(vec3 ray, vec3 mov, vec4 lens, vec4 up, float w) { // image position (xy) and inverse depth (z) of a point along the ray
+  vec3 c = ray + mov * w;
+  if (up.w != 0.0) { // the hotel's floors lift apart, so a floor sits at a different height in the frame than it does now
+    vec3 at = eye * w + gaze;
+    if (max(abs(at.x), abs(at.y)) < 4.9 * w) {
+      float n = min(floor((at.z / max(w, 1e-5) - LOBBY) / (FLOOR + GAP * lifts.x)) + 1.0, FLOORS);
+      c += up.xyz * (max(n, 0.0) * GAP * up.w * w);
+    }
   }
-  for (int i = 0; i < 6; i++) { // then close in on it, so outlines stay crisp
-    float m = (near + h) * 0.5;
-    if (texture2D(dep, at(q, cam, m)).r >= m) h = m; else near = m;
+  float z = max(-c.z, 1e-3);
+  return vec3(lens.x + lens.y * c.x / z / ASPECT, 0.5 - lens.y * c.y / z, w / z);
+}
+vec3 view(sampler2D img, sampler2D dep, vec2 q, mat3 rot, vec3 mov, vec4 lens, vec4 up) {
+  vec3 dir = vec3((q.x - lens.x) * ASPECT / lens.y, (0.5 - q.y) / lens.y, -1.0), ray = rot * dir, s;
+  gaze = eyes * dir;
+  const float STEPS = 40.0;
+  float near = lens.w, w = lens.w, was = hit(ray, mov, lens, up, lens.w).z, found = 0.0;
+  for (float i = 1.0; i <= STEPS; i++) { // walk away from the camera until the ray meets a surface
+    w = lens.w * (1.0 - i / STEPS);
+    s = hit(ray, mov, lens, up, w);
+    float over = texture2D(dep, s.xy).r * lens.z - s.z;
+    if (over >= 0.0 && over < (was - s.z) * 2.0 + 0.004 * lens.z) { found = 1.0; break; } // further in than that: it passes behind something
+    near = w; was = s.z;
   }
-  return texture2D(img, at(q, cam, h)).rgb;
+  if (found > 0.0) for (int i = 0; i < 5; i++) { // then close in on it, so outlines stay crisp
+    float m = (near + w) * 0.5;
+    s = hit(ray, mov, lens, up, m);
+    if (texture2D(dep, s.xy).r * lens.z >= s.z) w = m; else near = m;
+  }
+  s = hit(ray, mov, lens, up, w);
+  float gap = abs(texture2D(dep, s.xy).r * lens.z - s.z) / (s.z + 0.02 * lens.z); // at an edge the frame shows something else
+  vec2 e = max(-s.xy, s.xy - 1.0);
+  conf = found / (1.0 + gap * gap * 2000.0) * (1.0 - smoothstep(-0.08, 0.002, max(e.x, e.y))) + 0.0005;
+  return texture2D(img, s.xy).rgb;
 }
 void main() {
   vec2 q = vec2(v.x, 1.0 - v.y) * fit.xy + fit.zw;
-  vec3 c = shot(imgB, depB, q, camB);
-  if (mixB < 1.0) c = mix(shot(imgA, depA, q, camA), c, mixB);
-  c += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 110.0; // fine grain hides banding in skies and walls
+  vec3 c = view(imgA, depA, q, rotA, movA, lensA, vec4(upA, lifts.y - lifts.x));
+  if (mixB > 0.0) {
+    float a = conf * (1.0 - mixB);
+    vec3 d = view(imgB, depB, q, rotB, movB, lensB, vec4(upB, lifts.z - lifts.x));
+    float b = conf * mixB;
+    c = (c * a + d * b) / (a + b);
+  }
+  c += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 110.0; // fine grain hides banding
   gl_FragColor = vec4(c, 1.0);
 }`;
-const IMG_W = 1600, IMG_H = 900, FOCAL_X = 0.615;
-const FADE_S = 0.75;                    // one place to the next
-const FOLLOW = 9;                       // camera damping per second: higher sticks closer to the scroll
-const PUSH = 0.22;                      // extra forward travel while leaving a place
-const SLIDE = { x: 0.035, y: 0.012, z: 0.13 };
+const ASPECT = 16 / 9, FOCAL_X = 0.615;
+const SMOOTH_S = 0.26, MAX_SPEED = 17;  // camera follow: settling time, and top speed in frames per second
+const JUMP = 30;                        // further than this (a menu link) dissolves instead of racing through the flight
+const AHEAD = 12, BEHIND = 7, KEEP = 18;// frames held on the graphics card around the camera
+const THROUGH = 0.14;                   // how much of the way to the glass the camera covers while a window dissolves
+
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const ease = (t) => t * t * (3 - 2 * t);
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); };
+const spline = (a, b, c, d, t) => b.map((_, i) => b[i] + 0.5 * t * (c[i] - a[i] + t * (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i] + t * (3 * (b[i] - c[i]) + d[i] - a[i]))));
+/** Camera axes [right, up, back] looking along `forward`; the camera never rolls. */
+const axes = (forward) => { const back = unit(forward).map((x) => -x), right = unit(cross([0, 0, 1], back)); return [right, cross(back, right), back]; };
 
 /**
+ * @typedef {{ name: string, room?: boolean, pos?: number[], fwd?: number[], glass?: number, lift: number, f: number, cx: number, inv: number }} Frame
  * @param {HTMLCanvasElement} canvas
- * @param {{ urls: (name: string) => [string, string], progress: (name: string) => number, onArrive: (name: string) => void, onLost: () => void }} o
- *   progress gives how far a step has been scrolled through, from -1 to 1. onArrive fires as a step takes over the screen,
- *   onLost when the browser drops the canvas and the plain stills have to take over.
+ * @param {{ reel: Frame[], urls: (f: Frame) => [string, string], goal: () => number, onMove: (at: number) => void, onLost: () => void }} o
+ *   goal gives the place on the reel (in frames) that belongs to the current scroll position; onMove reports where the
+ *   camera is; onLost fires when the browser drops the canvas and the plain stills have to take over.
  */
-export function createMotion(canvas, { urls, progress, onArrive, onLost }) {
+export function createMotion(canvas, { reel, urls, goal, onMove, onLost }) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (!gl) return null;
   const prog = gl.createProgram();
@@ -59,93 +99,135 @@ export function createMotion(canvas, { urls, progress, onArrive, onLost }) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const corner = gl.getAttribLocation(prog, 'p');
   gl.enableVertexAttribArray(corner); gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-  const u = Object.fromEntries(['imgA', 'depA', 'imgB', 'depB', 'fit', 'camA', 'camB', 'mixB'].map((n) => [n, gl.getUniformLocation(prog, n)]));
+  const u = Object.fromEntries(['imgA', 'depA', 'imgB', 'depB', 'fit', 'rotA', 'rotB', 'movA', 'movB', 'lensA', 'lensB', 'mixB', 'eyes', 'eye', 'upA', 'upB', 'lifts'].map((n) => [n, gl.getUniformLocation(prog, n)]));
   ['imgA', 'depA', 'imgB', 'depB'].forEach((n, i) => gl.uniform1i(u[n], i));
 
-  function upload(bitmap) {
-    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, bitmap);
-    for (const [k, val] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, val);
+  // ---------- Frames: fetched near the camera first, decoded off the main thread, one upload per drawn frame ----------
+  const blobs = new Map(), maps = new Map(), textures = new Map(); // by name: the same view can appear twice on the reel
+  const failed = new Set();
+  let busy = 0, at = goal(), speed = 0, raf = 0, last = 0, dirty = true, jumping = false;
+  const near = (i) => { const d = i - at; return d >= 0 ? d : -d * 1.6; };
+  const wanted = () => [...new Set(reel.map((f, i) => [near(i), f, i - at]).filter(([, , d]) => d > -BEHIND && d < AHEAD).sort((a, b) => a[0] - b[0]).map(([, f]) => f))];
+  async function fetchFrame(f) {
+    busy++;
+    try {
+      if (!blobs.has(f.name)) {
+        const parts = await Promise.all(urls(f).map(async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); return r.blob(); }));
+        blobs.set(f.name, parts);
+      }
+      if (wanted().includes(f)) maps.set(f.name, await Promise.all(blobs.get(f.name).map((b) => createImageBitmap(b))));
+    } catch (err) { failed.add(f.name); console.warn('Frame not loaded.', err); }
+    busy--; feed();
+  }
+  const inFlight = new Set();
+  function feed() {
+    const next = wanted().concat(reel.filter((f) => !blobs.has(f.name))); // once the camera's surroundings are in, the rest follows
+    for (const f of next) {
+      if (busy >= 3) break;
+      if (failed.has(f.name) || inFlight.has(f.name) || maps.has(f.name) || textures.has(f.name)) continue;
+      inFlight.add(f.name);
+      fetchFrame(f).finally(() => { inFlight.delete(f.name); feed(); });
+    }
+    if (maps.size) wake();
+  }
+  function upload(bitmap, format, filter) {
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, format, format, gl.UNSIGNED_BYTE, bitmap);
+    for (const [k, val] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter]]) gl.texParameteri(gl.TEXTURE_2D, k, val);
     bitmap.close();
     return t;
   }
-  // Drivers copy a texture to the card on its first draw, which would stall the scroll: do that draw early, into 1 pixel
-  const spare = gl.createFramebuffer(), dot = gl.createTexture();
-  gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, dot);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, spare); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, dot, 0);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  function warm(name) {
-    bind(0, name); bind(2, name);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, spare); gl.viewport(0, 0, 1, 1);
-    gl.uniform1f(u.mixB, 0.5); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.flush();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
-    if (to) bind(2, to);
-    if (from) bind(0, from);
-  }
-  const bitmapOf = async (url) => {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(`${r.status} ${url}`);
-    return createImageBitmap(await r.blob()); // decoded off the main thread
-  };
-  const ready = new Map(), pending = new Map();
-  function load(name) {
-    if (!pending.has(name)) {
-      pending.set(name, Promise.all(urls(name).map(bitmapOf))
-        .then((maps) => { gl.activeTexture(gl.TEXTURE7); ready.set(name, maps.map(upload)); warm(name); wake(); })
-        .catch((err) => { pending.delete(name); console.warn('Still not loaded.', err); }));
+  function stock() { // at most one new frame on the card per drawn frame, closest first
+    const f = wanted().find((x) => maps.has(x.name)) ?? null;
+    if (f) { const [img, dep] = maps.get(f.name); maps.delete(f.name); textures.set(f.name, [upload(img, gl.RGBA, gl.LINEAR), upload(dep, gl.LUMINANCE, gl.NEAREST)]); }
+    for (const [name, pair] of textures) {
+      if (reel.some((x, i) => x.name === name && Math.abs(i - at) < KEEP)) continue;
+      pair.forEach((t) => gl.deleteTexture(t)); textures.delete(name);
     }
-    return pending.get(name);
+    for (const [name, pair] of maps) if (!wanted().some((x) => x.name === name)) { pair.forEach((b) => b.close()); maps.delete(name); }
+    feed();
   }
 
-  let from = null, to = null, target = null, t = 1, down = true, arrived = true;
-  const eased = new Map(); // each place's smoothed scroll progress
-  let raf = 0, last = 0, dirty = true;
-  const wake = () => { dirty = true; if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-
+  // ---------- Camera ----------
+  const key = (i, from) => { const f = reel[clamp(i, 0, reel.length - 1)]; return f.room ? from : f; };
+  function cameraAt(x) { // a smooth curve through the rendered camera positions
+    const i = clamp(Math.floor(x), 0, reel.length - 2), b = key(i, reel[i + 1]), c = key(i + 1, b), a = key(i - 1, b), d = key(i + 2, c), t = x - i;
+    if (reel[i].room || reel[i + 1].room) { // at a window: carry on towards the glass
+      const s = ease(reel[i].room ? 1 - t : t) * THROUGH * b.glass;
+      return { pos: b.pos.map((p, j) => p + b.fwd[j] * s), ax: axes(b.fwd) };
+    }
+    return { pos: spline(a.pos, b.pos, c.pos, d.pos, t), ax: axes(spline(a.fwd, b.fwd, c.fwd, d.fwd, t)) };
+  }
+  function place(side, f, cam, x, nearest) {
+    const unitOf = side === 'A' ? 0 : 2;
+    textures.get(f.name).forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + unitOf + i); gl.bindTexture(gl.TEXTURE_2D, t); });
+    let rot = [1, 0, 0, 0, 1, 0, 0, 0, 1], mov, far = nearest;
+    if (f.room) { // the same picture hangs behind the window, so it grows exactly as the window does while that dissolves
+      const k = 1 - THROUGH * ease(1 - Math.min(1, Math.abs(x - reel.indexOf(f))));
+      rot = [k, 0, 0, 0, k, 0, 0, 0, 1]; mov = [0, 0, 0]; far = f.inv;
+    } else {
+      const ax = axes(f.fwd), away = cam.pos.map((p, i) => p - f.pos[i]);
+      rot = cam.ax.flatMap((a) => ax.map((b) => dot(b, a))); // columns: the moving camera's axes, in this frame's
+      mov = ax.map((b) => dot(b, away));
+    }
+    gl.uniform3f(u['up' + side], rot[0] * cam.ax[0][2] + rot[3] * cam.ax[1][2] + rot[6] * cam.ax[2][2], rot[1] * cam.ax[0][2] + rot[4] * cam.ax[1][2] + rot[7] * cam.ax[2][2], rot[2] * cam.ax[0][2] + rot[5] * cam.ax[1][2] + rot[8] * cam.ax[2][2]);
+    gl.uniformMatrix3fv(u['rot' + side], false, rot);
+    gl.uniform3fv(u['mov' + side], mov);
+    gl.uniform4f(u['lens' + side], f.room ? FOCAL_X : f.cx, f.f, f.inv, far);
+  }
+  function draw() {
+    let i = clamp(Math.floor(at), 0, reel.length - 2), j = i + 1;
+    while (i > 0 && !textures.has(reel[i].name) && !reel[i].room) i--; // a frame still loading: use the nearest ones that are in
+    while (j < reel.length - 1 && !textures.has(reel[j].name) && !reel[j].room) j++;
+    const A = textures.has(reel[i].name) && reel[i], B = textures.has(reel[j].name) && reel[j];
+    if (!A && !B) return false;
+    const cam = cameraAt(at), w = clamp((at - i) / (j - i), 0, 1), nearest = Math.max(A && !A.room ? A.inv : 0, B && !B.room ? B.inv : 0) * 1.12;
+    const m = (A && A.room) || (B && B.room) ? ease(clamp((w - 0.15) / 0.7, 0, 1)) : w;
+    const a = A || B, b = B || A, lift = a.lift + (b.lift - a.lift) * w;
+    gl.uniform3f(u.lifts, lift, a.lift, b.lift); gl.uniform3fv(u.eye, cam.pos); gl.uniformMatrix3fv(u.eyes, false, cam.ax.flat());
+    if (A && B) { place('A', A, cam, at, nearest); place('B', B, cam, at, nearest); gl.uniform1f(u.mixB, m); }
+    else { place('A', A || B, cam, at, nearest); gl.uniform1f(u.mixB, 0); }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    return true;
+  }
+  const loaded = (i) => textures.has(reel[clamp(i, 0, reel.length - 1)].name);
+  function follow(dt) { // critically damped: starts and stops gently however the reader scrolls
+    const to = goal(), gap = clamp(at - to, -MAX_SPEED * SMOOTH_S, MAX_SPEED * SMOOTH_S), om = 2 / SMOOTH_S, x = om * dt;
+    const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), tmp = (speed + om * gap) * dt;
+    speed = (speed - om * tmp) * decay;
+    let next = at - gap + (gap + tmp) * decay;
+    if ((to - at > 0) === (next > to)) { next = to; speed = 0; }
+    const step = Math.sign(next - at), ahead = step > 0 ? Math.floor(next) + 1 : Math.ceil(next) - 1;
+    if (step && !loaded(ahead) && !failed.has(reel[clamp(ahead, 0, reel.length - 1)].name) && !loaded(ahead + step)) { next = at + (next - at) * 0.25; speed *= 0.8; } // wait for the film, gently
+    at = next;
+    return Math.abs(to - at) > 0.0005 || Math.abs(speed) > 0.001;
+  }
+  function jump() { // menu links: dissolve to the still of the new place, then pick the flight up from there
+    jumping = true; canvas.classList.remove('is-on');
+    setTimeout(() => { at = goal(); speed = 0; jumping = false; onMove(at); feed(); wake(); }, 420);
+  }
+  const wake = () => { dirty = true; if (!raf && !jumping) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; raf = 0; dirty = false;
+    if (Math.abs(goal() - at) > JUMP) return jump();
+    const moving = follow(dt);
+    stock();
+    onMove(at);
+    const near = loaded(Math.round(at)) && draw();
+    if (near) canvas.classList.add('is-on');
+    if (moving || dirty || maps.size) raf ||= requestAnimationFrame(frame);
+  }
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    const ratio = Math.min(devicePixelRatio, 1000 / h); // the stills are 900 px tall; more pixels would add cost, not detail
+    const ratio = Math.min(devicePixelRatio, 900 / h); // the frames are no finer than this
     canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    const cover = Math.max(w / IMG_W, h / IMG_H), sx = w / (IMG_W * cover), sy = h / (IMG_H * cover);
+    const cover = Math.max(w / ASPECT, h), sx = w / (ASPECT * cover), sy = h / cover;
     gl.uniform4f(u.fit, sx, sy, (1 - sx) * FOCAL_X, (1 - sy) * 0.5);
     wake();
   }
-  function bind(unit, name) {
-    ready.get(name).forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + unit + i); gl.bindTexture(gl.TEXTURE_2D, tex); });
-  }
-  function camera(loc, name, push, k) {
-    const goal = progress(name), was = eased.get(name) ?? goal, s = was + (goal - was) * k;
-    eased.set(name, s);
-    gl.uniform3f(loc, SLIDE.x * s, SLIDE.y * s, SLIDE.z * (s * 0.5 + 0.5) + push);
-    return Math.abs(goal - s) > 0.0005;
-  }
-  function next() { // queue of one: finish the current fade, then go straight to wherever the reader is now
-    if (t < 1 || target === to || !ready.has(target)) return;
-    from = to; to = target; t = from ? 0 : 1; arrived = false;
-    eased.delete(to);
-    bind(2, to); if (from) bind(0, from);
-  }
-  function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; raf = 0; dirty = false;
-    next();
-    if (!to) return;
-    t = Math.min(1, t + (dt / FADE_S) * (target === to ? 1 : 2.5));
-    const m = ease(t), k = 1 - Math.exp(-dt * FOLLOW);
-    if (!arrived && m >= 0.4) { arrived = true; onArrive(to); }
-    let moving = camera(u.camB, to, down ? 0 : PUSH * (1 - m), k);
-    if (t < 1) moving = camera(u.camA, from, down ? PUSH * m : 0, k) || true;
-    gl.uniform1f(u.mixB, m);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    canvas.classList.add('is-on');
-    if (moving || dirty || !arrived || (target !== to && ready.has(target))) raf ||= requestAnimationFrame(frame);
-  }
   canvas.addEventListener('webglcontextlost', () => { cancelAnimationFrame(raf); canvas.remove(); onLost(); }); // phones may drop it in the background
   new ResizeObserver(resize).observe(canvas);
-  return {
-    load, wake,
-    go(name, forward) { target = name; down = forward; load(name); wake(); },
-  };
+  return { wake, start: feed, get at() { return at; } };
 }
