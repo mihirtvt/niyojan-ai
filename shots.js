@@ -1,8 +1,8 @@
 // Scroll picks the story step; each step shows its photo-real still, rendered in Blender from the 3D scene (see render/).
 // motion.js flies a camera from still to still as the page scrolls, along the frames listed in reel.js. Without WebGL, or
 // with reduced motion, the plain stills crossfade instead. Only the hero loads up front; the rest follow after page load.
-import { createMotion } from './motion.js?v=flight1';
-import { REEL } from './reel.js?v=flight1';
+import { createMotion } from './motion.js?v=flight2';
+import { REEL } from './reel.js?v=flight2';
 
 const SKY = {
   hero: '#E6E6E3', drift: '#DEDDDA', shift: '#E7E7E4', flow: '#E8E8E5', team: '#E6E6E3',

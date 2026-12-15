@@ -8,7 +8,8 @@ uniform sampler2D imgA, depA, imgB, depB;
 uniform vec4 fit;          // cover-fit: scale xy, offset zw
 uniform mat3 rotA, rotB;   // from the moving camera's axes to those of each frame
 uniform vec3 movA, movB;   // the moving camera's place, seen from each frame
-uniform vec4 lensA, lensB; // optical centre x, focal length in heights, inverse depth of depth-map white, nearest inverse depth
+uniform vec2 lens;         // the moving camera's optical centre x and focal length
+uniform vec4 lensA, lensB; // the same for each frame: centre x, focal length in heights, inverse depth of depth-map white, nearest inverse depth
 uniform float mixB;
 uniform mat3 eyes;         // the moving camera's axes in the world
 uniform vec3 eye, upA, upB, lifts; // its place; the world's up axis seen from each frame; how far the floors are open: now, A, B
@@ -16,7 +17,7 @@ const float ASPECT = 16.0 / 9.0;
 const float LOBBY = 1.9, FLOOR = 1.1, GAP = 0.85, FLOORS = 9.0;
 float conf;
 vec3 gaze;
-vec3 hit(vec3 ray, vec3 mov, vec4 lens, vec4 up, float w) { // image position (xy) and inverse depth (z) of a point along the ray
+vec3 hit(vec3 ray, vec3 mov, vec4 shot, vec4 up, float w) { // image position (xy) and inverse depth (z) of a point along the ray
   vec3 c = ray + mov * w;
   if (up.w != 0.0) { // the hotel's floors lift apart, so a floor sits at a different height in the frame than it does now
     vec3 at = eye * w + gaze;
@@ -26,30 +27,40 @@ vec3 hit(vec3 ray, vec3 mov, vec4 lens, vec4 up, float w) { // image position (x
     }
   }
   float z = max(-c.z, 1e-3);
-  return vec3(lens.x + lens.y * c.x / z / ASPECT, 0.5 - lens.y * c.y / z, w / z);
+  return vec3(shot.x + shot.y * c.x / z / ASPECT, 0.5 - shot.y * c.y / z, w / z);
 }
-vec3 view(sampler2D img, sampler2D dep, vec2 q, mat3 rot, vec3 mov, vec4 lens, vec4 up) {
+vec3 view(sampler2D img, sampler2D dep, vec2 q, mat3 rot, vec3 mov, vec4 shot, vec4 up) {
   vec3 dir = vec3((q.x - lens.x) * ASPECT / lens.y, (0.5 - q.y) / lens.y, -1.0), ray = rot * dir, s;
   gaze = eyes * dir;
-  const float STEPS = 40.0;
-  float near = lens.w, w = lens.w, was = hit(ray, mov, lens, up, lens.w).z, found = 0.0;
+  const float STEPS = 28.0;
+  float near = shot.w, w = shot.w, was = hit(ray, mov, shot, up, shot.w).z, found = 0.0, least = 1e9, best = 0.0;
   for (float i = 1.0; i <= STEPS; i++) { // walk away from the camera until the ray meets a surface
-    w = lens.w * (1.0 - i / STEPS);
-    s = hit(ray, mov, lens, up, w);
-    float over = texture2D(dep, s.xy).r * lens.z - s.z;
-    if (over >= 0.0 && over < (was - s.z) * 2.0 + 0.004 * lens.z) { found = 1.0; break; } // further in than that: it passes behind something
+    w = shot.w * (1.0 - i / STEPS);
+    s = hit(ray, mov, shot, up, w);
+    float over = texture2D(dep, s.xy).r * shot.z - s.z;
+    if (over >= 0.0 && over < (was - s.z) * 2.0 + 0.004 * shot.z) { found = 1.0; break; } // further in than that: it passes behind something
+    if (over < 0.0 && -over < least) { least = -over; best = w; } // nothing met yet: remember the closest miss, it shows what lies beside a hidden spot
     near = w; was = s.z;
   }
   if (found > 0.0) for (int i = 0; i < 5; i++) { // then close in on it, so outlines stay crisp
     float m = (near + w) * 0.5;
-    s = hit(ray, mov, lens, up, m);
-    if (texture2D(dep, s.xy).r * lens.z >= s.z) w = m; else near = m;
+    s = hit(ray, mov, shot, up, m);
+    if (texture2D(dep, s.xy).r * shot.z >= s.z) w = m; else near = m;
   }
-  s = hit(ray, mov, lens, up, w);
-  float gap = abs(texture2D(dep, s.xy).r * lens.z - s.z) / (s.z + 0.02 * lens.z); // at an edge the frame shows something else
+  else w = best;
+  s = hit(ray, mov, shot, up, w);
+  float gap = abs(texture2D(dep, s.xy).r * shot.z - s.z) / (s.z + 0.02 * shot.z); // at an edge the frame shows something else
   vec2 e = max(-s.xy, s.xy - 1.0);
-  conf = found / (1.0 + gap * gap * 2000.0) * (1.0 - smoothstep(-0.08, 0.002, max(e.x, e.y))) + 0.0005;
-  return texture2D(img, s.xy).rgb;
+  conf = mix(0.02, 1.0, found) / (1.0 + gap * gap * 2000.0) * (1.0 - smoothstep(-0.08, 0.002, max(e.x, e.y))) + 0.00005;
+  if (found > 0.0 && gap < 0.2) return texture2D(img, s.xy).rgb;
+  vec4 soft = vec4(0.0); // hidden in this frame: a soft fill from around it, the furthest surfaces counting most
+  for (float i = 0.0; i < 16.0; i++) {
+    float r = 0.035 * sqrt((i + 0.5) / 16.0), t = i * 2.4;
+    vec2 at = s.xy + r * vec2(cos(t), sin(t) * ASPECT);
+    float d = texture2D(dep, at).r + 0.03;
+    soft += vec4(texture2D(img, at).rgb, 1.0) / (d * d * d * d);
+  }
+  return soft.rgb / soft.a;
 }
 void main() {
   vec2 q = vec2(v.x, 1.0 - v.y) * fit.xy + fit.zw;
@@ -64,8 +75,8 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
 }`;
 const ASPECT = 16 / 9, FOCAL_X = 0.615;
-const SMOOTH_S = 0.26, MAX_SPEED = 17;  // camera follow: settling time, and top speed in frames per second
-const JUMP = 30;                        // further than this (a menu link) dissolves instead of racing through the flight
+const SMOOTH_S = 0.26, MAX_SPEED = 26;  // camera follow: settling time, and top speed in frames per second
+const JUMP = 45;                        // further than this (a menu link) dissolves instead of racing through the flight
 const AHEAD = 12, BEHIND = 7, KEEP = 18;// frames held on the graphics card around the camera
 const THROUGH = 0.14;                   // how much of the way to the glass the camera covers while a window dissolves
 
@@ -99,7 +110,7 @@ export function createMotion(canvas, { reel, urls, goal, onMove, onLost }) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const corner = gl.getAttribLocation(prog, 'p');
   gl.enableVertexAttribArray(corner); gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-  const u = Object.fromEntries(['imgA', 'depA', 'imgB', 'depB', 'fit', 'rotA', 'rotB', 'movA', 'movB', 'lensA', 'lensB', 'mixB', 'eyes', 'eye', 'upA', 'upB', 'lifts'].map((n) => [n, gl.getUniformLocation(prog, n)]));
+  const u = Object.fromEntries(['imgA', 'depA', 'imgB', 'depB', 'fit', 'rotA', 'rotB', 'movA', 'movB', 'lens', 'lensA', 'lensB', 'mixB', 'eyes', 'eye', 'upA', 'upB', 'lifts'].map((n) => [n, gl.getUniformLocation(prog, n)]));
   ['imgA', 'depA', 'imgB', 'depB'].forEach((n, i) => gl.uniform1i(u[n], i));
 
   // ---------- Frames: fetched near the camera first, decoded off the main thread, one upload per drawn frame ----------
@@ -184,6 +195,7 @@ export function createMotion(canvas, { reel, urls, goal, onMove, onLost }) {
     const cam = cameraAt(at), w = clamp((at - i) / (j - i), 0, 1), nearest = Math.max(A && !A.room ? A.inv : 0, B && !B.room ? B.inv : 0) * 1.12;
     const m = (A && A.room) || (B && B.room) ? ease(clamp((w - 0.15) / 0.7, 0, 1)) : w;
     const a = A || B, b = B || A, lift = a.lift + (b.lift - a.lift) * w;
+    gl.uniform2f(u.lens, FOCAL_X, a.f + (b.f - a.f) * w);
     gl.uniform3f(u.lifts, lift, a.lift, b.lift); gl.uniform3fv(u.eye, cam.pos); gl.uniformMatrix3fv(u.eyes, false, cam.ax.flat());
     if (A && B) { place('A', A, cam, at, nearest); place('B', B, cam, at, nearest); gl.uniform1f(u.mixB, m); }
     else { place('A', A || B, cam, at, nearest); gl.uniform1f(u.mixB, 0); }

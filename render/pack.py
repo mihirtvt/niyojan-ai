@@ -3,7 +3,7 @@ Writes reel.js (every frame's camera, in flight order) and the WebP frames with 
 import json, os, subprocess, sys
 
 REEL = sys.argv[1]
-ROOMS = ('team', 't0630', 't1115')  # photographed as rooms of their own, see render.py
+ROOMS = ('t1115',)  # photographed as a room of its own, see render.py
 plan = json.load(open(f'{REEL}/order.json'))
 os.makedirs('assets/reel', exist_ok=True)
 
