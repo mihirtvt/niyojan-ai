@@ -90,6 +90,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
 body {
   margin: 0;
   background: var(--bg);
@@ -106,6 +108,8 @@ body {
 .shots { position: fixed; inset: 0; z-index: 0; }
 .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 61.5% 50%;
   opacity: 0; transition: opacity 0s 0.35s; } /* the old still stays put until the new one has covered it */
+.motion { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; opacity: 0; }   /* motion.js: the same stills, with a moving camera */
+.motion.is-on { opacity: 1; }
 .shot.is-on { z-index: 1; opacity: 1; transition: opacity 0.35s var(--ease); }
 /* Four hairline column guides over everything, as on an architect's sheet */
 body::after {
@@ -200,7 +204,8 @@ a { color: inherit; }
   border: 1px solid var(--rail); border-radius: 999px;
   font: 400 var(--step--2) var(--mono); color: var(--ink-soft);
 }
-.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 60%, transparent); }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 60%, transparent); animation: pulse 1.6s var(--ease) 3; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 .channels { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: var(--step--1); color: var(--ink); }
 .channels ul, .connects ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .channels li, .connects li {
@@ -213,9 +218,10 @@ a { color: inherit; }
 .float { position: absolute; top: 0; bottom: 0; right: var(--col-x); width: min(16rem, 17vw); pointer-events: none; }   /* width mirrored in scene.js resize() */
 .card {
   position: absolute; right: 0; width: 100%; padding: 1rem 1.1rem 1.1rem; border-radius: 18px;
+  animation: rise 0.7s var(--ease) both;
 }
-.card.voice { top: 22%; }
-.card.stat { top: 58%; right: 0; width: 100%; }
+.card.voice { top: 22%; animation-delay: 0.2s; }
+.card.stat { top: 58%; right: 0; width: 100%; animation-delay: 0.35s; }
 .card-k { display: flex; justify-content: space-between; font: 400 var(--step--2) var(--mono); color: var(--ink-soft); }
 .said { margin-top: 0.7rem; font-weight: 500; font-size: var(--step-0); letter-spacing: -0.01em; }
 .reply { display: flex; gap: 0.6rem; align-items: flex-start; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line); font-size: var(--step--1); color: var(--ink-soft); }
@@ -285,6 +291,7 @@ a { color: inherit; }
 .num { font: 700 20px var(--font); letter-spacing: -0.02em; fill: var(--c); text-anchor: middle; dominant-baseline: central; }
 [data-theme="dark"] .num { fill: color-mix(in srgb, var(--c) 40%, #FFFFFF); }
 .hub { fill: var(--card); filter: drop-shadow(0 8px 18px rgb(22 23 26 / 0.14)); }
+.hub-ring { fill: none; stroke: var(--signal); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
 .spokes { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .spokes li {
   position: absolute; width: 21%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 0.15rem;
@@ -302,6 +309,15 @@ a { color: inherit; }
 /* Pointing at a step lifts its wedge a little further out */
 .wheel:has(.w1:hover) .s1, .wheel:has(.w2:hover) .s2, .wheel:has(.w3:hover) .s3, .wheel:has(.w4:hover) .s4, .wheel:has(.w5:hover) .s5,
 .seg:hover { transform: translate(calc(var(--dx) * 2.6px), calc(var(--dy) * 2.6px)); }
+/* When the section comes into view or a tab opens: wedges unfold from the hub, rims draw 1 to 5, the result pulses once */
+.play .seg { animation: unfold 0.5s var(--ease) both; animation-delay: calc(var(--k) * 60ms); }
+.play .rim { animation: rim 0.45s cubic-bezier(0.65, 0, 0.35, 1) both; animation-delay: calc(var(--k) * 0.14s + 0.25s); }
+.play .spokes li, .play .hub-text { animation: fade 0.35s var(--ease) both; animation-delay: 0.15s; }
+.play .hub-ring { animation: ring 0.9s var(--ease) 1.2s; }
+@keyframes unfold { from { opacity: 0; transform: translate(0, 0) scale(0.6); } }
+@keyframes rim { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes ring { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.45); } }
 .seg { transform-box: view-box; transform-origin: 50% 50%; }
 /* Narrow: the wheel keeps its numbers and icons, the step names list underneath */
 @container flow (max-width: 30rem) {
@@ -337,6 +353,10 @@ a { color: inherit; }
 .bar i { display: block; height: 100%; background: var(--signal); border-radius: inherit; transform-origin: left; transform: scaleX(0); transition: transform 0.4s var(--ease); }
 
 /* Day rail: a timeline that appears while the day story is on screen */
+.legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; font-size: var(--step--1); }
+.legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); }
+.dot.alert { background: var(--alert); }
 .day-rail {
   position: fixed; right: var(--col-x); top: 50%; z-index: 5; display: grid; gap: 0.15rem;
   padding: 0.4rem; border-radius: 24px;

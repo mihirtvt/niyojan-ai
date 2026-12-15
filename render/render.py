@@ -339,5 +339,24 @@ scene.cycles.use_denoising = True; scene.cycles.max_bounces = 6; scene.cycles.tr
 scene.cycles.caustics_reflective = scene.cycles.caustics_refractive = False; scene.cycles.blur_glossy = 1.0
 scene.view_settings.view_transform = 'AgX'; scene.view_settings.look = 'AgX - Medium High Contrast'
 r.image_settings.file_format = 'PNG'; r.filepath = os.path.join(OUT, f'{STEP}.png')
+if os.environ.get('DEPTH'):
+    # Depth map for the page's camera motion: inverse depth, 1 = nearest, 0 = farthest, 8-bit grey
+    scene.compositing_node_group = None; scene.view_layers[0].use_pass_z = True
+    scene.cycles.samples = 1; scene.cycles.use_denoising = False; scene.cycles.use_adaptive_sampling = False; scene.cycles.max_bounces = 0
+    ng = bpy.data.node_groups.new('Z', 'CompositorNodeTree'); scene.compositing_node_group = ng
+    ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+    rl = ng.nodes.new('CompositorNodeRLayers'); go = ng.nodes.new('NodeGroupOutput')
+    ng.links.new(rl.outputs['Depth'], go.inputs[0])
+    r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_depth = '32'; r.filepath = os.path.join(OUT, f'{STEP}_z.exr')
+    bpy.ops.render.render(write_still=True)
+    im = bpy.data.images.load(r.filepath); w, h = im.size
+    z = np.array(im.pixels[:], dtype=np.float64).reshape(h, w, 4)[:, :, 0]
+    inv = 1 / np.clip(z, 0.1, 1e4)
+    lo, hi = np.percentile(inv, 0.5), np.percentile(inv, 99.5)
+    d = np.clip((inv - lo) / (hi - lo), 0, 1)
+    out = bpy.data.images.new('d', w, h, alpha=False); out.colorspace_settings.name = 'Non-Color'
+    out.pixels = np.dstack([d, d, d, np.ones_like(d)]).astype(np.float32).ravel().tolist()
+    out.filepath_raw = os.path.join(OUT, f'{STEP}_depth.png'); out.file_format = 'PNG'; out.save()
+    print('DEPTH', STEP, 'z', round(1 / hi, 1), round(1 / lo, 1)); sys.exit(0)
 bpy.ops.render.render(write_still=True)
 print('RENDERED', r.filepath)

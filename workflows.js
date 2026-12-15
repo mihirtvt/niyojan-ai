@@ -21,3 +21,10 @@ tabs.forEach((tab, i) => {
   });
 });
 
+// Play the wheel's unfold once the section is on screen (tab switches replay it, since shown panels restart animations).
+const sheet = document.querySelector('.flow-sheet');
+new IntersectionObserver(([e], io) => {
+  if (!e.isIntersecting) return;
+  sheet.classList.add('play');
+  io.disconnect();
+}, { threshold: 0.35 }).observe(sheet);
