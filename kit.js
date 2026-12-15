@@ -47,7 +47,9 @@ export function kit(group) {
 }
 
 /** A stylised figure, about 1.7 m, facing +z. pose: 'stand' | 'sit' | 'lie'. */
+const EXPORT = new URLSearchParams(location.search).has('export'); // photo-real renders leave the stylised figures out
 export function person(k, x, z, ry, top, { legs = M.navy, skin = M.skin, pose = 'stand', hat = false, y = 0 } = {}) {
+  if (EXPORT) return;
   k.at(x, z, ry, (p) => {
     if (pose === 'lie') {
       p.box(0.42, 0.22, 1.25, top, 0, 0, 0);

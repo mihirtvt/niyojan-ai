@@ -10,11 +10,26 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=fast1">
+<link rel="stylesheet" href="styles.css?v=photo2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<canvas id="scene" aria-hidden="true"></canvas>
+<div class="shots" aria-hidden="true">
+  <img class="shot is-on" data-shot="hero" src="assets/shots/hero.webp" fetchpriority="high" alt="" width="1600" height="900" decoding="async">
+  <img class="shot" data-shot="drift" data-src="assets/shots/drift.webp" alt="" width="1600" height="900" decoding="async">
+  <img class="shot" data-shot="shift" data-src="assets/shots/shift.webp" alt="" width="1600" height="900" decoding="async">
+  <img class="shot" data-shot="flow" data-src="assets/shots/flow.webp" alt="" width="1600" height="900" decoding="async">
+  <img class="shot" data-shot="team" data-src="assets/shots/team.webp" alt="" width="1600" height="900" decoding="async">
+  <img class="shot" data-shot="t0630" data-src="assets/shots/t0630.webp" alt="" width="1600" height="900" decoding="async">
+  <img class="shot" data-shot="t0800" data-src="assets/shots/t0800.webp" alt="" width="1600" height="900" decoding="async">
+  <img class="shot" data-shot="t1115" data-src="assets/shots/t1115.webp" alt="" width="1600" height="900" decoding="async">
+  <img class="shot" data-shot="t1400" data-src="assets/shots/t1400.webp" alt="" width="1600" height="900" decoding="async">
+  <img class="shot" data-shot="t1700" data-src="assets/shots/t1700.webp" alt="" width="1600" height="900" decoding="async">
+  <img class="shot" data-shot="t2330" data-src="assets/shots/t2330.webp" alt="" width="1600" height="900" decoding="async">
+  <img class="shot" data-shot="hood" data-src="assets/shots/hood.webp" alt="" width="1600" height="900" decoding="async">
+  <img class="shot" data-shot="robotics" data-src="assets/shots/robotics.webp" alt="" width="1600" height="900" decoding="async">
+  <img class="shot" data-shot="future" data-src="assets/shots/future.webp" alt="" width="1600" height="900" decoding="async">
+</div>
 
 <header class="nav">
   <a class="brand" href="#hero" aria-label="Niyojan home">
@@ -178,8 +193,8 @@
         <h3 id="m2">Housekeeping</h3>
         <p>Each housekeeper finds their rooms already assigned. As they finish, Manas sees each room, confirms it’s clean to spec and updates the PMS itself. No clipboard, no walk-through.</p>
         <div class="panel meter">
-          <div><span>Fourth floor verified</span><strong><output id="verified-count">0</output> of 12</strong></div>
-          <div class="bar" aria-hidden="true"><i id="verified-bar"></i></div>
+          <div><span>Fourth floor verified</span><strong><output id="verified-count">12</output> of 12</strong></div>
+          <div class="bar" aria-hidden="true"><i id="verified-bar" style="transform: none"></i></div>
         </div>
       </div>
     </article>
@@ -335,7 +350,7 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
-<script type="module" src="workflows.js?v=fast1"></script>
-<script type="module" src="scene.js?v=fast1"></script>
+<script type="module" src="workflows.js?v=photo2"></script>
+<script type="module" src="shots.js?v=photo2"></script>
 </body>
 </html>

@@ -102,6 +102,11 @@ body {
   transition: color 0.6s var(--ease);
 }
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+/* Photo-real stills, one per story step; the active one fades in over the last */
+.shots { position: fixed; inset: 0; z-index: 0; }
+.shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 61.5% 50%;
+  opacity: 0; transition: opacity 0s 0.35s; } /* the old still stays put until the new one has covered it */
+.shot.is-on { z-index: 1; opacity: 1; transition: opacity 0.35s var(--ease); }
 /* Four hairline column guides over everything, as on an architect's sheet */
 body::after {
   content: ""; position: fixed; inset: 0 var(--col-x); z-index: 1; pointer-events: none;
@@ -341,7 +346,7 @@ a { color: inherit; }
 body[data-in-day] .day-rail { opacity: 1; visibility: visible; transform: translate(0, -50%); }
 .day-rail a {
   display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.8rem; min-height: 40px;
-  border-radius: 999px; text-decoration: none; font-size: 0.82rem; color: var(--ink-soft);
+  border-radius: 999px; text-decoration: none; font-size: 0.82rem; color: var(--ink);
   transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
 }
 .day-rail a b { font: 500 0.8rem var(--mono); }

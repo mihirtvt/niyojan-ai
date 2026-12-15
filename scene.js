@@ -133,6 +133,7 @@ function loadModel(scene, floors, aniso) {
     shell.forEach((o) => o.removeFromParent());
     parts.forEach(([node, parent]) => parent.add(node));
     shadowDirty = true;
+    window.__modelReady = true;
   }, undefined, (err) => console.warn('Hotel model failed to load; keeping the procedural building.', err));
 }
 
@@ -195,6 +196,7 @@ function initScene(canvas) {
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
+  if (new URLSearchParams(location.search).has('export')) window.__three = { THREE, scene, camera, sun, hemi, core, setLook, get rooms() { return rooms; }, get live() { return live; } };
   let distMul = 1;
   function resize() {
     const w = innerWidth, h = innerHeight;
