@@ -1,8 +1,9 @@
 // Scroll picks the story step; each step shows its photo-real still, rendered in Blender from the 3D scene (see render/).
-// motion.js flies a camera from still to still as the page scrolls, along the frames listed in reel.js. Without WebGL, or
-// with reduced motion (unless the visitor asks for the flight), the plain stills take turns instead. Only the hero loads up front; the rest follow after page load.
-import { createMotion } from './motion.js?v=flight4';
-import { REEL } from './reel.js?v=flight4';
+// motion.js flies a camera from still to still as the page scrolls, along the frames listed in reel.js. Without WebGL the
+// plain stills crossfade instead. The flight runs for everyone, also where the device asks for less motion (owner's decision).
+// Only the hero loads up front; the rest follow after page load.
+import { createMotion } from './motion.js?v=flight5';
+import { REEL } from './reel.js?v=flight5';
 
 const SKY = {
   hero: '#E6E6E3', drift: '#DEDDDA', shift: '#E7E7E4', flow: '#E8E8E5', team: '#E6E6E3',
@@ -15,11 +16,6 @@ const stepEls = [...document.querySelectorAll('[data-step]')];
 const railLinks = [...document.querySelectorAll('.day-rail a')];
 const load = (img) => { if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; } };
 const exporting = new URLSearchParams(location.search).has('export');
-const reducesMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FLIGHT_KEY = 'camera-flight';
-let wantsFlight = false; // asked for on this page, although the device is set to show less motion
-try { wantsFlight = localStorage.getItem(FLIGHT_KEY) === 'on'; } catch (err) { console.warn('Saved motion choice not readable.', err); }
-const isStill = reducesMotion && !wantsFlight;
 const DRIFT = 0.05;      // share of each flight that happens while a section is being read, so the camera never stands still
 const stops = [...shots.keys()].map((name) => ({ name, at: REEL.findIndex((f) => f.name === name), top: 0, bottom: 1 })).filter((s) => s.at >= 0);
 let current = null;
@@ -36,7 +32,7 @@ function reelAt(y) {
   return a.at + (b.at - a.at) * (DRIFT * ((y - mid(a)) / gap) + (1 - DRIFT) * x * x * (3 - 2 * x));
 }
 
-let motion = isStill || exporting ? null : createMotion(document.querySelector('.motion'), {
+let motion = exporting ? null : createMotion(document.querySelector('.motion'), {
   reel: REEL,
   urls: ({ name }) => (shots.has(name) ? [`assets/shots/${name}.webp`, `assets/shots/depth/${name}.webp`] : [`assets/reel/${name}.webp`, `assets/reel/${name}_d.webp`]),
   goal: () => reelAt(scrollY + innerHeight * 0.5),
@@ -56,7 +52,7 @@ function dress(name) {
 const countEl = document.getElementById('verified-count');
 const barEl = document.getElementById('verified-bar');
 function countUp() {
-  if (isStill || countEl.dataset.done) return;
+  if (countEl.dataset.done) return;
   countEl.dataset.done = '';
   for (let n = 0; n <= 12; n++) setTimeout(() => { countEl.textContent = n; barEl.style.transform = `scaleX(${n / 12})`; }, 350 + n * 110);
 }
@@ -95,21 +91,11 @@ new ResizeObserver(measure).observe(document.body);
 addEventListener('scroll', pick, { passive: true });
 addEventListener('load', () => { if (motion) motion.start(); else shots.forEach(load); }, { once: true });
 measure();
-if (!isStill && !exporting) {
+if (!exporting) {
   import('lenis').then(({ default: Lenis }) => new Lenis({ autoRaf: true, anchors: true, lerp: 0.12 }))
     .catch((err) => console.warn('Smooth scrolling unavailable, using native scroll.', err));
 }
 
-// Devices set to show less motion get the stills, and a button to have the flight all the same
-const flightSwitch = document.querySelector('.flight-switch');
-if (reducesMotion && !exporting) {
-  flightSwitch.hidden = false;
-  flightSwitch.textContent = isStill ? 'Turn on camera motion' : 'Turn off camera motion';
-  flightSwitch.addEventListener('click', () => {
-    try { localStorage.setItem(FLIGHT_KEY, isStill ? 'on' : 'off'); } catch (err) { console.warn('Motion choice not saved.', err); return; }
-    location.reload();
-  });
-}
 
 // Re-rendering the stills: ?export loads the live 3D scene for render/export.mjs
 if (exporting) {
