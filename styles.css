@@ -17,7 +17,7 @@
 
   /* Glass, iOS style: a thin tint over a heavy blur. The blur averages the scene and the brightness lift keeps
      dark text ≥4.5:1 (measured per section by sampling the real render), so the hotel stays visible through it. */
-  --glass: rgb(255 255 255 / 0.5);
+  --glass: rgb(255 255 255 / 0.53);
   --blur: blur(28px) saturate(1.8) brightness(1.15);
   --glass-edge: rgb(255 255 255 / 0.6);
   --sheen: radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 55%);

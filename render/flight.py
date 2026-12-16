@@ -57,9 +57,13 @@ LEGS = [('hero', 'drift', 4), ('drift', 'shift', 7), ('shift', 'flow', 7), ('flo
         ('g_kitchen', 't0800', 8), ('t0800', 'g_316', 8), ('g_316', 't1400', 8), ('t1400', 't1700', 8), ('t1700', 't2330', 8),
         ('t2330', 'hood', 5), ('hood', 'robotics', 7), ('robotics', 'future', 6)]
 # closer frames where neighbours differ most: the light going into and out of the night, the swing round the hotel, and the rooms seen past the window bars
-EXTRA = {('flow', 'g_lobby'): (4.5, 5.5, 6.5, 7.25, 7.5, 7.75, 8.25, 8.5), ('g_lobby', 'w_corner'): (0.5, 0.75, 1.25, 1.5, 1.75, 2.25, 2.5, 2.75, 3.5, 4.5, 5.5, 6.5), ('w_corner', 'g_kitchen'): tuple(i + 0.5 for i in range(7)), ('g_kitchen', 't0800'): tuple(i + 0.5 for i in range(6)),
+EXTRA = {('hero', 'drift'): tuple(i + 0.5 for i in range(5)), ('drift', 'shift'): tuple(i + 0.5 for i in range(8)), ('shift', 'flow'): tuple(i + 0.5 for i in range(8)),
+         ('flow', 'g_lobby'): (0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.25, 7.5, 7.75, 8.25, 8.5), ('g_lobby', 'w_corner'): (0.5, 0.75, 1.25, 1.5, 1.75, 2.25, 2.5, 2.75, 3.5, 4.5, 5.5, 6.5), ('w_corner', 'g_kitchen'): tuple(i + 0.5 for i in range(7)), ('g_kitchen', 't0800'): tuple(i + 0.5 for i in range(9)),
          ('t1400', 't1700'): tuple(i + 0.5 for i in range(9)), ('t1700', 't2330'): (8.4, 8.75), ('robotics', 'future'): (0.15, 0.35, 0.6, 1.5)}
-between = lambda a, b, n: sorted((*range(1, n + 1), *EXTRA.get((a, b), ())))
+DENSE = int(os.environ.get('DENSE', '0'))   # pictures per step of every leg, evenly spaced, in place of the hand-placed ones: 5 gives about 600
+def between(a, b, n):
+    if not DENSE: return sorted((*range(1, n + 1), *EXTRA.get((a, b), ())))
+    return [k // DENSE if k % DENSE == 0 else round(k / DENSE, 2) for k in range(1, (n + 1) * DENSE)]
 mix = lambda a, b, u: a + (b - a) * u
 
 def blend_pose(a, b, u):
@@ -297,7 +301,7 @@ def apply(G, p, s):
 
 def settings(samples):
     r = scene.render; r.engine = 'CYCLES'; r.resolution_x = WIDTH; r.resolution_y = round(WIDTH * 9 / 16); r.resolution_percentage = 100; r.use_persistent_data = True
-    c = scene.cycles; c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.05; c.use_denoising = True
+    c = scene.cycles; c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.05; c.use_denoising = True; c.denoising_quality = 'BALANCED'   # as clean as HIGH here, in half the time
     c.max_bounces = 4; c.transmission_bounces = 4; c.sampling_pattern = 'TABULATED_SOBOL'; c.caustics_reflective = c.caustics_refractive = False; c.blur_glossy = 1.0
     scene.view_settings.view_transform = 'AgX'; scene.view_settings.look = 'AgX - Medium High Contrast'; scene.view_layers[0].use_pass_z = True
 
@@ -306,6 +310,7 @@ def depth_comp():
     rl = ng.nodes.new('CompositorNodeRLayers'); go = ng.nodes.new('NodeGroupOutput'); ng.links.new(rl.outputs['Depth'], go.inputs[0]); return ng
 
 BASE = os.environ.get('BASE')   # folder with earlier frames: only the ground floor is rendered anew and laid over them
+DEPTH = os.environ.get('DEPTH')   # folder with earlier frames of the same flight whose depth maps and cameras still hold
 def ground_floor(cam):
     """Where the ground floor's glass is in the picture: (x0, x1, y0, y1), None when out of view, all of it when the camera is close."""
     from bpy_extras.object_utils import world_to_camera_view
@@ -329,7 +334,7 @@ def lay_over(old, new, b, feather=10):
 
 def shoot(name, cam, color, zcomp, lift, panes):
     big = '-' not in name and name not in GATES   # places the page rests on get the full size
-    scene.render.resolution_x = 1600 if big else WIDTH; scene.render.resolution_y = round(scene.render.resolution_x * 9 / 16)
+    scene.render.resolution_x = max(WIDTH, 1600) if big else WIDTH; scene.render.resolution_y = round(scene.render.resolution_x * 9 / 16)
     r, c = scene.render, scene.cycles; base = os.path.join(REEL, name); t0 = time.time()
     scene.compositing_node_group = color; r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '8'; r.filepath = base + '.png'
     c.samples = SAMPLES * (3 if big else 1); c.use_denoising = True; c.use_adaptive_sampling = False
@@ -344,6 +349,10 @@ def shoot(name, cam, color, zcomp, lift, panes):
     bpy.ops.render.render(write_still=True); r.use_border = False
     if old: lay_over(old, base + '.png', part)
     t1 = time.time()
+    if DEPTH and os.path.exists(os.path.join(DEPTH, name + '.json')):
+        import shutil
+        for end in ('_depth.png', '.json'): shutil.copy2(os.path.join(DEPTH, name + end), base + end)
+        print(f'FRAME {name} color {t1 - t0:.0f}s', flush=True); return
     for o in panes: o.hide_render = True    # depth looks through the glass
     scene.compositing_node_group = zcomp; r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_depth = '32'; r.filepath = base + '_z.exr'
     c.samples = 1; c.use_denoising = False; bpy.ops.render.render(write_still=True)
@@ -369,7 +378,7 @@ if __name__ == '__main__' and not globals().get('NO_MAIN'):
     for a, b, n in LEGS:
         for x in [a] + [f'{a}-{b}-{i}' for i in between(a, b, n)] + [b]:
             if not order or order[-1] != x: order.append(x)
-        if b in INSIDE: order += order[-2:-n - 3:-1]   # back out the way it came
+        if b in INSIDE: order += order[-2:-len(between(a, b, n)) - 3:-1]   # back out the way it came
         if b in PORTALS: order += [WINDOWS[b][0], b]
     json.dump(dict(order=order, glass={k: GATES[k]['d'] for k in PORTALS}), open(os.path.join(REEL, 'order.json'), 'w'))
     if ONLY == 'order': sys.exit()

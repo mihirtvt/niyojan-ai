@@ -76,8 +76,9 @@ void main() {
 }`;
 const ASPECT = 16 / 9, FOCAL_X = 0.615;
 const SMOOTH_S = 0.26, MAX_SPEED = 26;  // camera follow: settling time, and top speed in frames per second
+const REST_S = 0.15;                     // a scroll position held this long counts as resting
 const JUMP = 45;                        // further than this (a menu link) dissolves instead of racing through the flight
-const AHEAD = 12, BEHIND = 7, KEEP = 18;// frames held on the graphics card around the camera
+const AHEAD = 11, BEHIND = 6, KEEP = 12;// frames held on the graphics card around the camera
 const THROUGH = 0.14;                   // how much of the way to the glass the camera covers while a window dissolves
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -116,7 +117,7 @@ export function createMotion(canvas, { reel, urls, goal, onMove, onLost }) {
   // ---------- Frames: fetched near the camera first, decoded off the main thread, one upload per drawn frame ----------
   const blobs = new Map(), maps = new Map(), textures = new Map(); // by name: the same view can appear twice on the reel
   const failed = new Set();
-  let busy = 0, at = goal(), speed = 0, raf = 0, last = 0, dirty = true, jumping = false;
+  let busy = 0, at = goal(), speed = 0, raf = 0, last = 0, dirty = true, jumping = false, aimed = at, still = 0;
   const near = (i) => { const d = i - at; return d >= 0 ? d : -d * 1.6; };
   const wanted = () => [...new Set(reel.map((f, i) => [near(i), f, i - at]).filter(([, , d]) => d > -BEHIND && d < AHEAD).sort((a, b) => a[0] - b[0]).map(([, f]) => f))];
   async function fetchFrame(f) {
@@ -126,7 +127,7 @@ export function createMotion(canvas, { reel, urls, goal, onMove, onLost }) {
         const parts = await Promise.all(urls(f).map(async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); return r.blob(); }));
         blobs.set(f.name, parts);
       }
-      if (wanted().includes(f)) maps.set(f.name, await Promise.all(blobs.get(f.name).map((b) => createImageBitmap(b))));
+      if (wanted().includes(f)) maps.set(f.name, await Promise.all(blobs.get(f.name).map((b, i) => createImageBitmap(b, i || innerWidth > 900 ? {} : { resizeWidth: 1280, resizeHeight: 720, resizeQuality: 'high' }))));
     } catch (err) { failed.add(f.name); console.warn('Frame not loaded.', err); }
     busy--; feed();
   }
@@ -204,7 +205,9 @@ export function createMotion(canvas, { reel, urls, goal, onMove, onLost }) {
   }
   const loaded = (i) => textures.has(reel[clamp(i, 0, reel.length - 1)].name);
   function follow(dt) { // critically damped: starts and stops gently however the reader scrolls
-    const to = goal(), gap = clamp(at - to, -MAX_SPEED * SMOOTH_S, MAX_SPEED * SMOOTH_S), om = 2 / SMOOTH_S, x = om * dt;
+    const aim = goal(); still = Math.abs(aim - aimed) < 1e-4 ? still + dt : 0; aimed = aim;
+    const to = still > REST_S ? Math.round(aim) : aim; // once the reader stops, glide onto the nearest rendered frame: the sharpest view there is
+    const gap = clamp(at - to, -MAX_SPEED * SMOOTH_S, MAX_SPEED * SMOOTH_S), om = 2 / SMOOTH_S, x = om * dt;
     const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), tmp = (speed + om * gap) * dt;
     speed = (speed - om * tmp) * decay;
     let next = at - gap + (gap + tmp) * decay;
@@ -212,7 +215,7 @@ export function createMotion(canvas, { reel, urls, goal, onMove, onLost }) {
     const step = Math.sign(next - at), ahead = step > 0 ? Math.floor(next) + 1 : Math.ceil(next) - 1;
     if (step && !loaded(ahead) && !failed.has(reel[clamp(ahead, 0, reel.length - 1)].name) && !loaded(ahead + step)) { next = at + (next - at) * 0.25; speed *= 0.8; } // wait for the film, gently
     at = next;
-    return Math.abs(to - at) > 0.0005 || Math.abs(speed) > 0.001;
+    return still <= REST_S || Math.abs(to - at) > 0.0005 || Math.abs(speed) > 0.001;
   }
   function jump() { // menu links: dissolve to the still of the new place, then pick the flight up from there
     jumping = true; canvas.classList.remove('is-on');
@@ -232,7 +235,7 @@ export function createMotion(canvas, { reel, urls, goal, onMove, onLost }) {
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    const ratio = Math.min(devicePixelRatio, 900 / h); // the frames are no finer than this
+    const ratio = Math.min(devicePixelRatio, 1080 / h); // the frames are no finer than this
     canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
     gl.viewport(0, 0, canvas.width, canvas.height);
     const cover = Math.max(w / ASPECT, h), sx = w / (ASPECT * cover), sy = h / cover;
