@@ -1,9 +1,15 @@
 // Scroll picks the story step; each step shows its photo-real still, rendered in Blender from the 3D scene (see render/).
-// motion.js flies a camera from still to still as the page scrolls, along the frames listed in reel.js. Without WebGL the
+// motion.js plays the rendered camera flight as the page scrolls, one picture at a time. If the pictures cannot be shown, the
 // plain stills crossfade instead. The flight runs for everyone, also where the device asks for less motion (owner's decision).
 // Only the hero loads up front; the rest follow after page load.
-import { createMotion } from './motion.js?v=flight5';
-import { REEL } from './reel.js?v=flight5';
+import { createMotion } from './motion.js?v=film2';
+
+// The picture of the film that shows each step (assets/film, cut by render/frames.py)
+const PICTURES = 1350;
+const FILM = {
+  hero: 0, drift: 66, shift: 152, flow: 238, team: 370, t0630: 576, t0800: 708, t1115: 817,
+  t1400: 926, t1700: 1019, t2330: 1112, hood: 1184, robotics: 1269, future: 1349,
+};
 
 const SKY = {
   hero: '#E6E6E3', drift: '#DEDDDA', shift: '#E7E7E4', flow: '#E8E8E5', team: '#E6E6E3',
@@ -17,11 +23,11 @@ const railLinks = [...document.querySelectorAll('.day-rail a')];
 const load = (img) => { if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; } };
 const exporting = new URLSearchParams(location.search).has('export');
 const DRIFT = 0.05;      // share of each flight that happens while a section is being read, so the camera never stands still
-const stops = [...shots.keys()].map((name) => ({ name, at: REEL.findIndex((f) => f.name === name), top: 0, bottom: 1 })).filter((s) => s.at >= 0);
+const stops = [...shots.keys()].map((name) => ({ name, at: FILM[name], top: 0, bottom: 1 }));
 let current = null;
 let shown = null;        // the step whose picture is on screen
 
-/** Place on the reel for a scroll position: a slow drift through each section, and the flight to the next one between them. */
+/** Place in the film for a scroll position: a slow drift through each section, and the flight to the next one between them. */
 function reelAt(y) {
   const mid = (s) => (s.top + s.bottom) / 2;
   const next = stops.findIndex((s) => mid(s) > y);
@@ -33,8 +39,8 @@ function reelAt(y) {
 }
 
 let motion = exporting ? null : createMotion(document.querySelector('.motion'), {
-  reel: REEL,
-  urls: ({ name }) => (shots.has(name) ? [`assets/shots/${name}.webp`, `assets/shots/depth/${name}.webp`] : [`assets/reel/${name}.webp`, `assets/reel/${name}_d.webp`]),
+  count: PICTURES,
+  url: (i) => `assets/film/${String(i).padStart(4, '0')}.avif`,
   goal: () => reelAt(scrollY + innerHeight * 0.5),
   onMove: (at) => dress(stops.reduce((best, s) => (Math.abs(s.at - at) < Math.abs(best.at - at) ? s : best)).name),
   onLost: () => { motion = null; shots.forEach(load); dress(current); },
