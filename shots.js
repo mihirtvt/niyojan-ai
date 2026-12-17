@@ -2,7 +2,7 @@
 // motion.js plays the rendered camera flight as the page scrolls, one picture at a time. If the pictures cannot be shown, the
 // plain stills crossfade instead. The flight runs for everyone, also where the device asks for less motion (owner's decision).
 // Only the hero loads up front; the rest follow after page load.
-import { createMotion } from './motion.js?v=film2';
+import { createMotion } from './motion.js?v=film3';
 
 // The picture of the film that shows each step (assets/film, cut by render/frames.py)
 const PICTURES = 1350;

@@ -1,13 +1,14 @@
 // The camera flight: pictures cut from the rendered film (render/frames.py), scrubbed by the scroll.
-// Pictures are fetched around the camera first, with every 16th of the whole film kept ready for quick moves, decoded off
-// the main thread and cropped to the window, so a phone holds only the part it shows.
+// Pictures are fetched around the camera first, then the stretch ahead, sparse before dense, so a slow connection shows a
+// coarser flight rather than a stuck one. They are decoded off the main thread and cropped to the window, so a phone holds only the part it shows.
 const WIDTH = 1920, HEIGHT = 1080, FOCAL_X = 0.615; // same focus as the stills (object-position in styles.css)
 const SMOOTH_S = 0.26, MAX_SPEED = 180;  // camera follow: settling time, and top speed in pictures per second
 const REST_S = 0.15;                     // a scroll position held this long counts as resting
 const JUMP = 330;                        // further than this (a menu link) dissolves instead of racing through the flight
 const AHEAD = 16, BEHIND = 6;            // decoded pictures held around the camera
-const FETCH_AHEAD = 60, COARSE = 16;     // downloaded around the camera, and the sparse set for the whole film
-const FETCHES = 6, DECODES = 6;          // at once
+const FETCH_AHEAD = 45, COARSE = 16;     // downloaded around the camera (counted in steps), and the sparse set for the whole film
+const FETCHES = 12, DECODES = 6;         // at once
+const FETCH_S = 0.2;                     // about how long a picture takes to download
 const DECODE_S = 0.05;                   // about how long a picture takes to decode
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -47,8 +48,11 @@ export function createMotion(canvas, { count, url, goal, onMove, onLost }) {
       if (decoding.size >= DECODES) break;
       if (blobs.has(i) && !held.has(i) && !decoding.has(i) && !failed.has(i)) decode(i);
     }
-    for (const i of [...near, ...sparse, ...around(FETCH_AHEAD, FETCH_AHEAD / 2, base)]) {
+    const reach = lead > 0 ? lead / DECODE_S * FETCH_S : lead;
+    const [rough, finer, full] = [4, 2, 1].map((dense) => around(FETCH_AHEAD, FETCH_AHEAD / 3, dense * base));
+    for (const i of [...rough.slice(0, AHEAD), ...near, ...sparse, ...rough, ...finer, ...full]) {
       if (fetching.size >= FETCHES) break;
+      if ((i - at) * way < reach && !sparse.includes(i)) continue; // the camera would be past it before it is in
       if (!blobs.has(i) && !fetching.has(i) && !failed.has(i)) load(i);
     }
   }
