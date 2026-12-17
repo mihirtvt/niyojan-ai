@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=flight5">
+<link rel="stylesheet" href="styles.css?v=talk1">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -275,7 +275,7 @@
       <h2 id="robotics-h">The eyes that hold the standard today train the robots of tomorrow.</h2>
       <p>Every task Manas verifies is also a record of the work done right by a skilled human hand. That’s some of the rarest data in robotics, captured through work Manas already oversees.</p>
       <p>The people who do the work aren’t replaced. They’re the experts the next generation of machines will learn from.</p>
-      <div class="actions"><a class="btn" href="https://www.niyojan.ai/#bridge">Talk to us about robotics data</a></div>
+      <div class="actions"><button type="button" popovertarget="talk" class="btn">Talk to us about robotics data</button></div>
     </div>
   </section>
 
@@ -285,8 +285,8 @@
       <p>One mind running your hotel to one standard, every shift. In time, one brain running both the digital and the physical hotel.</p>
       <ul class="paths">
         <li><a class="panel" href="partner-hotels.html"><span>Partner hotels</span><strong>See what your hotel can earn</strong><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg></a></li>
-        <li><a class="panel" href="https://www.niyojan.ai/#request-access"><span>Operators</span><strong>Bring Manas to your hotel</strong><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg></a></li>
-        <li><a class="panel" href="https://www.niyojan.ai/#bridge"><span>Robotics labs and investors</span><strong>Build the future with us</strong><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg></a></li>
+        <li><button type="button" popovertarget="talk" class="panel"><span>Operators</span><strong>Bring Manas to your hotel</strong><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg></button></li>
+        <li><button type="button" popovertarget="talk" class="panel"><span>Robotics labs and investors</span><strong>Build the future with us</strong><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg></button></li>
       </ul>
     </div>
   </section>
@@ -339,11 +339,18 @@
     <nav aria-label="Work with us">
       <h2>Work with us</h2>
       <a href="partner-hotels.html">Partner hotels</a>
-      <a href="https://www.niyojan.ai/#request-access">Bring Manas to your hotel</a>
-      <a href="https://www.niyojan.ai/#bridge">Robotics labs and investors</a>
+      <button type="button" popovertarget="talk">Bring Manas to your hotel</button>
+      <button type="button" popovertarget="talk">Robotics labs and investors</button>
     </nav>
   </div>
 </footer>
+
+<div class="talk sheet" id="talk" popover role="dialog" aria-labelledby="talk-h">
+  <h2 id="talk-h">Talk to us</h2>
+  <p>Write to us about your hotel, robotics data or investing.</p>
+  <a class="talk-mail" href="mailto:jeyul@niyojan.ai">jeyul@niyojan.ai</a>
+  <button type="button" class="btn btn-sm" popovertarget="talk" popovertargetaction="hide">Close</button>
+</div>
 
 <script type="importmap">
 { "imports": {
