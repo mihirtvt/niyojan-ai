@@ -2,9 +2,3 @@
 *.mp4
 blender/
 .claude/
-
-# Render inputs and raw frames (rebuild with render/)
-render/assets/
-render/out/
-render/final/
-render/reel/

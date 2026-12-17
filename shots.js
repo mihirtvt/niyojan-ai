@@ -1,16 +1,6 @@
-// Scroll picks the story step; each step shows its photo-real still, rendered in Blender from the 3D scene (see render/).
-// motion.js plays the rendered camera flight as the page scrolls, one picture at a time. If the pictures cannot be shown, the
-// plain stills crossfade instead. The flight runs for everyone, also where the device asks for less motion (owner's decision).
-// Only the hero loads up front; the rest follow after page load.
-import { createMotion } from './motion.js?v=film3';
-
-// The picture of the film that shows each step (assets/film, cut by render/frames.py)
-const PICTURES = 1350;
-const FILM = {
-  hero: 0, drift: 66, shift: 152, flow: 238, team: 370, t0630: 576, t0800: 708, t1115: 817,
-  t1400: 926, t1700: 1019, t2330: 1112, hood: 1184, robotics: 1269, future: 1349,
-};
-
+// Scroll picks the story step. Behind the page live.js draws the hotel in 3D, live, and flies its camera along with the scroll.
+// Each step also has a still of that same scene: it shows until the live one is ready, and stays if the browser cannot draw 3D.
+// The flight runs for everyone, also where the device asks for less motion (owner's decision).
 const SKY = {
   hero: '#E6E6E3', drift: '#DEDDDA', shift: '#E7E7E4', flow: '#E8E8E5', team: '#E6E6E3',
   t0630: '#E8E2DB', t0800: '#E7E7E4', t1115: '#E8E8E5', t1400: '#E7E7E4', t1700: '#E6DED5',
@@ -21,14 +11,13 @@ const shots = new Map([...document.querySelectorAll('.shot')].map((img) => [img.
 const stepEls = [...document.querySelectorAll('[data-step]')];
 const railLinks = [...document.querySelectorAll('.day-rail a')];
 const load = (img) => { if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; } };
-const exporting = new URLSearchParams(location.search).has('export');
-const DRIFT = 0.05;      // share of each flight that happens while a section is being read, so the camera never stands still
-const stops = [...shots.keys()].map((name) => ({ name, at: FILM[name], top: 0, bottom: 1 }));
+const DRIFT = 0.05;      // share of each flight that happens while a section is being read, so the camera moves with every scroll
+const stops = [...shots.keys()].map((name) => ({ name, at: 0, top: 0, bottom: 1 })); // at: the step's place on the camera route (city/path.js)
 let current = null;
 let shown = null;        // the step whose picture is on screen
 
-/** Place in the film for a scroll position: a slow drift through each section, and the flight to the next one between them. */
-function reelAt(y) {
+/** Place on the route for a scroll position: a slow drift through each section, and the flight to the next one between them. */
+function routeAt(y) {
   const mid = (s) => (s.top + s.bottom) / 2;
   const next = stops.findIndex((s) => mid(s) > y);
   if (next === 0) return stops[0].at;
@@ -38,13 +27,21 @@ function reelAt(y) {
   return a.at + (b.at - a.at) * (DRIFT * ((y - mid(a)) / gap) + (1 - DRIFT) * x * x * (3 - 2 * x));
 }
 
-let motion = exporting ? null : createMotion(document.querySelector('.motion'), {
-  count: PICTURES,
-  url: (i) => `assets/film/${String(i).padStart(4, '0')}.avif`,
-  goal: () => reelAt(scrollY + innerHeight * 0.5),
-  onMove: (at) => dress(stops.reduce((best, s) => (Math.abs(s.at - at) < Math.abs(best.at - at) ? s : best)).name),
-  onLost: () => { motion = null; shots.forEach(load); dress(current); },
-});
+let live = null;
+const canvas = document.querySelector('.motion');
+const stillsOnly = () => { live = null; canvas.remove(); shots.forEach(load); dress(current); };
+async function goLive() {
+  try {
+    const { createLive, PLACE_AT } = await import('./live.js?v=city1');
+    stops.forEach((s) => { s.at = PLACE_AT[s.name]; });
+    live = await createLive(canvas, {
+      goal: () => routeAt(scrollY + innerHeight * 0.5),
+      onMove: (at) => dress(stops.reduce((best, s) => (Math.abs(s.at - at) < Math.abs(best.at - at) ? s : best)).name),
+      onLost: stillsOnly,
+    });
+    live.wake(); canvas.classList.add('is-on');
+  } catch (err) { console.warn('Live 3D unavailable, showing stills.', err); stillsOnly(); }
+}
 
 /** Page colours follow the picture, so they change as it takes over rather than when the scroll crosses the line. */
 function dress(name) {
@@ -66,10 +63,10 @@ function countUp() {
 function setStep(name) {
   if (!name || name === current) return;
   current = name;
-  if (!motion) dress(name);
+  if (!live) dress(name);
   shots.forEach((img, key) => {
     const on = key === name;
-    if (on) load(img);
+    if (on && !live) load(img);
     img.classList.toggle('is-on', on);
   });
   if (name === 't0800') countUp();
@@ -91,22 +88,12 @@ function pick() {
   const mid = scrollY + innerHeight * 0.5;
   const hit = ranges.find(([top, bottom]) => top <= mid && bottom >= mid);
   if (hit) setStep(hit[2]);
-  motion?.wake();
+  live?.wake();
 }
 new ResizeObserver(measure).observe(document.body);
 addEventListener('scroll', pick, { passive: true });
-addEventListener('load', () => { if (motion) motion.start(); else shots.forEach(load); }, { once: true });
+addEventListener('load', goLive, { once: true });
 measure();
-if (!exporting) {
-  import('lenis').then(({ default: Lenis }) => new Lenis({ autoRaf: true, anchors: true, lerp: 0.12 }))
-    .catch((err) => console.warn('Smooth scrolling unavailable, using native scroll.', err));
-}
+import('lenis').then(({ default: Lenis }) => new Lenis({ autoRaf: true, anchors: true, lerp: 0.15 }))
+  .catch((err) => console.warn('Smooth scrolling unavailable, using native scroll.', err));
 
-
-// Re-rendering the stills: ?export loads the live 3D scene for render/export.mjs
-if (exporting) {
-  const canvas = Object.assign(document.createElement('canvas'), { id: 'scene' });
-  document.querySelector('.shots').remove();
-  document.body.prepend(canvas);
-  import('./scene.js');
-}
