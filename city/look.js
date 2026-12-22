@@ -1,5 +1,5 @@
 // What everything is made of, and how light falls on it. One small shader family draws the whole city in a single pass:
-// light from the sky and from lamps comes from the light map (baked once by tools/bake.mjs), the sun and its shadows are live,
+// light from the sky and from lamps comes from the light map (baked once by tools/bake.mjs), the sun is live and throws no shadows,
 // and reflections come from a picture the scene takes of its own surroundings.
 import * as THREE from 'three';
 
@@ -29,20 +29,13 @@ export const PAINTED = ['plaster', 'asphalt', 'paving', 'grass', 'deck', 'oak'];
 export const SKY_SCALE = 1.25, LAMP_SCALE = 2.5;    // what a full-bright light map pixel stands for (both stored as square roots)
 
 const COMMON = /* glsl */`
-precision highp float; precision highp int; precision highp sampler2DShadow;
+precision highp float; precision highp int; precision highp sampler3D;
 uniform vec3 uSun, uSunCol, uSkyCol, uHaze, uEye; uniform float uNight, uExposure, uMirror, uRaw;
-uniform sampler2DShadow uShadeNear, uShadeFar; uniform mat4 uToNear, uToFar; uniform vec2 uSoft; uniform samplerCube uDay, uDark;
+uniform samplerCube uDay, uDark; uniform sampler2D uNoise; uniform sampler3D uFilm;
 uniform vec3 uBoxLo, uBoxHi, uBoxAt; uniform float uInside, uLampGain;
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return textureLod(uNoise, (i + f + .5) / 256., 0.).r; }
 float lum(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); }
-float shade(vec3 p, vec3 n) {
-  if (uInside > 1.5) return 0.;
-  vec3 q = p + n * .035; vec4 s = uToNear * vec4(q, 1.); vec2 a = abs(s.xy - .5);
-  if (max(a.x, a.y) < .495) { float z = s.z - .0006, o = uSoft.x; return (texture(uShadeNear, vec3(s.xy, z)) * 2. + texture(uShadeNear, vec3(s.xy + vec2(o, o * .4), z)) + texture(uShadeNear, vec3(s.xy + vec2(-o * .4, o), z)) + texture(uShadeNear, vec3(s.xy + vec2(-o, -o * .4), z)) + texture(uShadeNear, vec3(s.xy + vec2(o * .4, -o), z))) / 6.; }
-  s = uToFar * vec4(p + n * .12, 1.); a = abs(s.xy - .5); if (max(a.x, a.y) > .495) return 1.;
-  float z = s.z - .0008, o = uSoft.y; return (texture(uShadeFar, vec3(s.xy + vec2(o, o * .4), z)) + texture(uShadeFar, vec3(s.xy + vec2(-o * .4, o), z)) + texture(uShadeFar, vec3(s.xy + vec2(-o, -o * .4), z)) + texture(uShadeFar, vec3(s.xy + vec2(o * .4, -o), z))) * .25;
-}
 vec3 around(vec3 p, vec3 r, float rough) { // what a surface at p sees in direction r
   if (uInside > .5) { vec3 k = max((uBoxHi - p) / r, (uBoxLo - p) / r); r = p + r * min(min(k.x, k.y), k.z) - uBoxAt; }
   float lod = rough * 5.5;
@@ -51,16 +44,7 @@ vec3 around(vec3 p, vec3 r, float rough) { // what a surface at p sees in direct
 }
 vec2 split(float rough, float nv) { vec4 r = rough * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); float a = min(r.x * r.x, exp2(-9.28 * nv)) * r.x + r.y; return vec2(-1.04, 1.04) * a + r.zw; }
 float glint(vec3 n, vec3 v, float rough) { vec3 h = normalize(uSun + v); float a = max(rough * rough, .004), d = dot(n, h) * dot(n, h) * (a * a - 1.) + 1., l = max(dot(uSun, h), .1); return a * a / (4. * 3.1416 * d * d * l * l * (rough + .5)); }
-vec3 film(vec3 c) { // AgX, with a little more contrast
-  c = mat3(.6274, .0691, .0164, .3293, .9195, .0880, .0433, .0113, .8956) * (c * uExposure);
-  c = mat3(.856627153, .137318973, .111898212, .0951212405, .761241991, .0767994186, .0482516061, .101439036, .811302368) * c;
-  c = clamp((log2(max(c, 1e-10)) + 12.47393) / 16.5, 0., 1.); vec3 x2 = c * c, x4 = x2 * x2;
-  c = 15.5 * x4 * x2 - 40.14 * x4 * c + 31.96 * x4 - 6.868 * x2 * c + .4298 * x2 + .1191 * c - .00232;
-  c = pow(max(c, 0.), vec3(1.22)); c = mix(vec3(lum(c)), c, 1.2) * 1.06;
-  c = mat3(1.1271005818, -.1413297634, -.1413297634, -.1106066431, 1.1578237022, -.1106066431, -.0164939387, -.0164939387, 1.2519364065) * c;
-  c = pow(max(c, 0.), vec3(2.2)); c = mat3(1.6605, -.1246, -.0182, -.5876, 1.1329, -.1006, -.0728, -.0083, 1.1187) * c; c = clamp(c, 0., 1.);
-  return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c));
-}
+vec3 film(vec3 c) { return textureLod(uFilm, (log2(max(c * uExposure, 1e-10)) + 12.47393) / 16.5 * (47. / 48.) + .5 / 48., 0.).rgb; } // filmCube, looked up
 out vec4 outCol;
 void finish(vec3 c, vec3 p, float alpha) {
   if (uRaw > .5) { outCol = vec4(min(c, 60.), 1.); return; } // the scene photographing itself for its reflections
@@ -77,7 +61,7 @@ in vec3 vP, vN; in vec2 vT, vL;
 uniform sampler2D uTex, uBump, uSkyMap, uLampMap; uniform vec3 uCol; uniform vec4 uMat; uniform vec4 uJoint; uniform vec3 uMore; uniform vec4 uVein; uniform float uGrain; // uMat: repeats per metre, bump, roughness, metal; uMore: tone, glow, pattern strength or wide variation
 void main() {
   vec3 n = normalize(vN), g = n, v = normalize(uEye - vP), col = uCol, glow = vec3(0.); float rough = uMat.z, metal = uMat.w, sunny = 1., shine = 1.;
-  vec3 sky = texture(uSkyMap, vL).rgb, lamp = texture(uLampMap, vL).rgb; sky *= sky * ${SKY_SCALE}; lamp *= lamp * ${LAMP_SCALE} * uLampGain;
+  vec3 sky = texture(uSkyMap, vL).rgb, lamp = texture(uLampMap, vL).rgb; sky *= sky * ${SKY_SCALE}; lamp *= lamp * ${LAMP_SCALE} * uLampGain; if (uInside < .5) sky = sky * .78 + .22; // no corner outside goes black
 #ifdef TEXTURED
   vec2 t = vT * uMat.x; vec3 tex = texture(uTex, t).rgb * 2.; float wide = 1.;
   #ifndef WIDE
@@ -136,7 +120,7 @@ void main() {
   #else
     vec3 tint = vec3(1.);
   #endif
-    float seen = clamp(lum(sky) * 1.4, .15, 1.); vec3 glassCol = room + around(vP, r, REACH) * fr * tint * seen; glassCol += uSunCol * glint(pn, v, .12) * fr * (pane > .5 ? shade(vP, g) : 0.) * .25;
+    float seen = clamp(lum(sky) * 1.4, .15, 1.); vec3 glassCol = room + around(vP, r, REACH) * fr * tint * seen; glassCol += uSunCol * glint(pn, v, .12) * fr * step(.5, pane) * .25;
     glow = glassCol * pane * (1. - bar); col = mix(col, jamb, hole - pane); col = mix(col, vec3(.02, .021, .024), bar * pane); col *= 1. - pane * (1. - bar); shine = 1. - hole; sunny = 1. - (hole - pane) * .55;
   }
 #endif
@@ -146,7 +130,7 @@ void main() {
     vec2 s = vec2(ax - a, ay - a) / .06; n = normalize(vec3(-s.x * .05, 1., s.y * .05)); vec3 in_ = refract(-v, n, .75); vec2 fl = p + vec2(in_.x, -in_.z) / max(-in_.y, .2) * 1.35; vec2 q = abs(fract(fl / .3) - .5), w = fwidth(fl / .3); float line = 1. - smoothstep(0., 1., (.5 - max(q.x, q.y)) / (max(w.x, w.y) + .05));
     float c1 = abs(vnoise(fl * 1.6 + a) - .5), c2 = abs(vnoise(fl * 2.3 - a + 4.) - .5); float ca = pow(1. - min(1., min(c1, c2) * 5.), 3.); col = vec3(.10, .47, .53) * (1. - line * .22) * mix(1., .8, smoothstep(2., 10., abs(fl.y))); sunny = .55 + ca * 1.3; }
 #endif
-  float nl = max(dot(n, uSun), 0.) * smoothstep(-.02, .12, dot(g, uSun)), sh = nl > 0. && uInside < 1.5 ? shade(vP, g) : 0.; vec3 sun = uSunCol * nl * sh * sunny;
+  float nl = max(dot(n, uSun), 0.) * smoothstep(-.02, .12, dot(g, uSun)), sh = uInside < .5 ? 1. : 0.; vec3 sun = uSunCol * nl * sh * sunny;
   vec3 soft = sky * (uSkyCol * (.92 + .08 * n.y) + uSunCol * .085), all = soft + lamp + sun;
   float nv = clamp(dot(n, v), .02, 1.); vec3 f0 = mix(vec3(.04), col, metal); vec2 ab = split(rough, nv); vec3 spec = f0 * ab.x + ab.y;
   float open = clamp(lum(sky * mix(1., .0, uNight) + lamp) * 1.5 + .12, 0., 1.); vec3 mir = around(vP, reflect(-v, n), rough) * open;
@@ -182,7 +166,7 @@ void main() { // a furnished room behind every pane, worked out per pixel: walls
   vec3 c = al * (vGlow * (.5 + .34 / (.22 + ld * ld * 2.)) + vGlow * .05 / (.02 + dot(bq, bq)) + day * uSkyCol * .6);
   // curtains just behind the pane: one side drawn part-way, its folds lit from the room
   vec2 cp = vT + d.xy / d.z * .05; float wide = size.x * (.2 + .34 * id), side = step(.5, hash(vec2(vId, 17.))), cx = mix(cp.x, size.x - cp.x, side), thin = size.x - cx, cover = max(clamp((wide - cx) / w.x + .5, 0., 1.), clamp((.09 - thin) / w.x + .5, 0., 1.));
-  float fold = .74 + .26 * sin(cx * 95. + sin(cx * 21.) * 1.6); float sh = dot(vN, uSun) > 0. ? shade(vP, vN) * dot(vN, uSun) : 0.; vec3 cloth = vec3(.82, .79, .73) * fold * (vGlow * (.95 + .3 * cp.y) + uSkyCol * .20 + uSunCol * sh * .22); c = mix(c, cloth, cover);
+  float fold = .74 + .26 * sin(cx * 95. + sin(cx * 21.) * 1.6); float sh = max(dot(vN, uSun), 0.); vec3 cloth = vec3(.82, .79, .73) * fold * (vGlow * (.95 + .3 * cp.y) + uSkyCol * .20 + uSunCol * sh * .22); c = mix(c, cloth, cover);
   c *= .55 + .45 * smoothstep(0., .07, size.y - vT.y) * smoothstep(0., .04, min(vT.x, size.x - vT.x));  // the reveal shades the edge of the pane
   vec3 pn = normalize(vN + vec3(id - .5, id2 - .5, id2 - .5) * .02), r = reflect(-v, pn); float fr = .05 + .95 * pow(1. - clamp(dot(v, pn), 0., 1.), 5.); c += around(vP, r, .02) * fr + uSunCol * glint(pn, v, .1) * fr * sh * .2;
   finish(c, vP, uFade);
@@ -199,7 +183,7 @@ void main() { vec4 p = instanceMatrix * vec4(position, 1.); vP = p.xyz; vN = nor
 const LEAF = /* glsl */`
 in vec3 vP, vN; in vec2 vT; in float vAo; flat in float vTone; uniform sampler2D uTex; uniform float uGloom;
 void main() { vec4 tx = texture(uTex, vT); vec2 s = fwidth(vT) * 1024.; float mip = max(0., log2(max(s.x, s.y))), a = tx.a * (1. + mip * .22); a = clamp((a - .5) / max(fwidth(a), 1e-4) + .5, 0., 1.); if (a < .5) discard;
-  vec3 n = normalize(vN), v = normalize(uEye - vP), col = tx.rgb / max(tx.a, .3) * mix(vec3(1.02, 1.04, .88), vec3(.86, .98, .92), vTone); float nl = dot(n, uSun), sh = uInside < 1.5 ? shade(vP, n * 2.) : 0.;
+  vec3 n = normalize(vN), v = normalize(uEye - vP), col = tx.rgb / max(tx.a, .3) * mix(vec3(1.02, 1.04, .88), vec3(.86, .98, .92), vTone); float nl = dot(n, uSun), sh = uInside < .5 ? step(.5, uGloom) : 0.;
   float through = pow(clamp(dot(-v, uSun), 0., 1.), 3.) * .5 + .18; vec3 sun = uSunCol * sh * (max(nl * .8 + .2, 0.) + through * vec3(.75, 1., .25)) * mix(.45, 1., vAo);
   vec3 c = col * (sun + (uSkyCol * (.62 + .38 * n.y) + uSunCol * .07) * (.15 + vAo) * uGloom + (uInside > .5 ? vec3(.62, .58, .52) * vAo : vec3(0.))) + uSunCol * sh * glint(n, v, .5) * .03 * vAo;
   finish(c, vP, 1.); }`;
@@ -222,10 +206,31 @@ const GLOW = 'in vec2 vC; in vec4 vTone; uniform float uThreads; void main() { f
 const CORE_VERT = 'out vec3 vP, vN; uniform float uOpen; void main() { vP = position + vec3(0., uOpen * 7.65, 0.); vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }';
 const CORE = 'in vec3 vP, vN; uniform vec3 uCol; void main() { vec3 n = normalize(vN), v = normalize(uEye - vP); float nv = clamp(dot(n, v), 0., 1.); vec3 c = uCol * (.52 + .5 * nv) * mix(1., .9, uNight) + around(vP, reflect(-v, n), .12) * (.05 + .95 * pow(1. - nv, 5.)) * .7 + uSunCol * max(dot(n, uSun), 0.) * .10 * uCol; finish(c, vP, 1.); }';
 
+/** AgX, with a little more contrast: how light becomes a screen colour, worked out once for a cube of 48 steps a side */
+function filmCube() {
+  const N = 48, out = new Uint8Array(N ** 3 * 4), c = new THREE.Vector3(), by = (...m) => new THREE.Matrix3().fromArray(m), each = (f) => c.set(f(c.x), f(c.y), f(c.z));
+  const wide = by(.6274, .0691, .0164, .3293, .9195, .0880, .0433, .0113, .8956), into = by(.856627153, .137318973, .111898212, .0951212405, .761241991, .0767994186, .0482516061, .101439036, .811302368);
+  const back = by(1.1271005818, -.1413297634, -.1413297634, -.1106066431, 1.1578237022, -.1106066431, -.0164939387, -.0164939387, 1.2519364065), narrow = by(1.6605, -.1246, -.0182, -.5876, 1.1329, -.1006, -.0728, -.0083, 1.1187);
+  const light = (i) => 2 ** (i / (N - 1) * 16.5 - 12.47393), clamp = (x) => Math.max(0, Math.min(1, x));
+  for (let b = 0, o = 0; b < N; b++) for (let g = 0; g < N; g++) for (let r = 0; r < N; r++) {
+    c.set(light(r), light(g), light(b)).applyMatrix3(wide).applyMatrix3(into);
+    each((x) => { x = clamp((Math.log2(Math.max(x, 1e-10)) + 12.47393) / 16.5); const x2 = x * x, x4 = x2 * x2; return Math.max(0, 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + .4298 * x2 + .1191 * x - .00232) ** 1.22; });
+    const grey = c.x * .2126 + c.y * .7152 + c.z * .0722; each((x) => (grey + (x - grey) * 1.2) * 1.06);
+    c.applyMatrix3(back); each((x) => Math.max(x, 0) ** 2.2); c.applyMatrix3(narrow); each((x) => { x = clamp(x); return x < .0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - .055; });
+    out.set([c.x * 255 + .5, c.y * 255 + .5, c.z * 255 + .5, 255], o); o += 4;
+  }
+  return Object.assign(new THREE.Data3DTexture(out, N, N, N), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, unpackAlignment: 1, needsUpdate: true });
+}
+/** Random greys, one per step of vnoise */
+function noiseSheet() {
+  let x = 7; const dots = Uint8Array.from({ length: 256 * 256 }, () => ((x = Math.imul(x, 1664525) + 1013904223 | 0) >>> 24));
+  return Object.assign(new THREE.DataTexture(dots, 256, 256, THREE.RedFormat), { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, needsUpdate: true });
+}
+
 /** Everything the shaders share; live.js writes these every frame. */
 export const shared = Object.fromEntries(Object.entries({
   uSun: new THREE.Vector3(0.6, 0.5, 0.5), uSunCol: new THREE.Vector3(3, 3, 3), uSkyCol: new THREE.Vector3(1, 1, 1), uHaze: new THREE.Vector3(0.9, 0.9, 0.9), uEye: new THREE.Vector3(), uNight: 0, uExposure: 1, uMirror: 1, uRaw: 0, uOpen: 0, uThreads: 0, uPixel: new THREE.Vector2(0.001, 0.001),
-  uShadeNear: null, uShadeFar: null, uToNear: new THREE.Matrix4(), uToFar: new THREE.Matrix4(), uSoft: new THREE.Vector2(0.0007, 0.0006), uRooms: new Float32Array(324), uSkyMap: null, uLampMap: null, uDay: null, uDark: null,
+  uNoise: noiseSheet(), uFilm: filmCube(), uRooms: new Float32Array(324), uSkyMap: null, uLampMap: null, uDay: null, uDark: null,
 }).map(([k, value]) => [k, { value }]));
 
 /** Places with their own reflections: 'out' is the street, the rest are the rooms. */
@@ -268,7 +273,6 @@ void main() {
   finish(c, vP, 1.);
 }`;
 export const robotLook = (heart) => make(ROBOT_VERT, ROBOT, { uFocus: { value: 0 }, uHeart: { value: heart } }, '@lobby');
-/** Shadow pass: solid things, and leaves with their holes */
-export const shadowLook = (sheet) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: sheet ? { uTex: { value: sheet } } : shared,
-  vertexShader: sheet ? 'out vec2 vT; void main() { vT = uv; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.); }' : 'in float lift; uniform float uOpen; invariant gl_Position; void main() { vec3 p = position; p.y += lift * uOpen * .85; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }',
-  fragmentShader: sheet ? 'in vec2 vT; uniform sampler2D uTex; out vec4 o; void main() { if (texture(uTex, vT).a < .45) discard; o = vec4(1.); }' : 'out vec4 o; void main() { o = vec4(1.); }' });
+/** Depth alone */
+export const depthLook = () => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, colorWrite: false, uniforms: shared,
+  vertexShader: 'in float lift; uniform float uOpen; invariant gl_Position; void main() { vec3 p = position; p.y += lift * uOpen * .85; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }', fragmentShader: 'void main() {}' });

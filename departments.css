@@ -1,0 +1,135 @@
+/* Department pages. departments.html is the hotel cut open: white lines on black, ridden down by lift; teal is only ever Manas.
+   Each department's own page is daylight like the rest of the site, with its room in a dark panel. */
+.walk, .stage { --sheet: #000; --line-art: #E4E9E8; --tone: #22282A; --signal: #2FD6BF; }
+.walk { background: #000; }
+.walk::after, .dept::after { display: none; }   /* no column guides behind line drawings */
+.walk .nav { background: #000; border-color: transparent; }
+.nav-links [aria-current] { color: var(--ink); background: var(--track); font-weight: 500; }
+
+/* ---------- Drawings ---------- */
+.art { display: block; width: 100%; fill: var(--sheet); stroke: var(--line-art); stroke-width: 1.6; stroke-linejoin: round; }
+.art .d { stroke-opacity: 0.36; }
+.art .h { fill: var(--tone); }
+.art .n, .art .tube, .art .core { fill: none; }
+.art .t { stroke: var(--signal); stroke-width: 2; }
+.art .tube, .art .core { stroke-linecap: round; }
+.art .core { stroke: var(--sheet); }
+.art .dash { stroke-dasharray: 0.03 0.02; }
+/* Each room sketches itself in, step by step, when it comes into view */
+@media screen {   /* on paper everything is simply there */
+.js .art .k { opacity: 0; }
+.js .is-in .art .k { opacity: 1; transition: opacity 0.35s var(--ease) var(--d); }
+.js .floor:not(.drawn) .art :is(path, rect, ellipse):not(.core, .dash) { stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
+.js .floor.is-in:not(.drawn) .art :is(path, rect, ellipse):not(.core, .dash) { stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s var(--ease) var(--d); }
+}
+.art .k { --d: 0s; }
+.art .k:nth-child(2) { --d: 0.08s; } .art .k:nth-child(3) { --d: 0.16s; } .art .k:nth-child(4) { --d: 0.24s; } .art .k:nth-child(5) { --d: 0.32s; }
+.art .k:nth-child(6) { --d: 0.4s; } .art .k:nth-child(7) { --d: 0.48s; } .art .k:nth-child(8) { --d: 0.56s; } .art .k:nth-child(n + 9) { --d: 0.64s; }
+
+/* ---------- The hotel, cut open ---------- */
+.roof { padding-top: 9rem; }
+.roof-copy { padding-inline: var(--col-x); }
+.roof h1 { max-width: 12ch; }
+.roof .lede { max-width: 34rem; margin-top: 1.5rem; }
+.roof .building { margin: 1rem 0 0 calc(var(--col-x) + 13.5rem); border: 0; }
+.tower { display: grid; grid-template-columns: 11.5rem 2rem 1fr; padding-left: var(--col-x); }
+.lift { position: sticky; top: calc(50vh - 9rem); align-self: start; display: grid; }
+.lift a { display: flex; align-items: center; min-height: 44px; font-size: var(--step--1); color: var(--ink-soft); text-decoration: none; transition: color 0.3s var(--ease); }
+.lift a:hover { color: var(--ink); }
+.lift a::before { content: ""; width: 1.1rem; height: 1px; margin-right: 0.6rem; margin-left: -1.7rem; background: var(--signal); transform: scaleX(0); transform-origin: left; transition: transform 0.4s var(--ease); }
+.lift a[aria-current] { color: var(--ink); font-weight: 500; }
+.lift a { padding-left: 1.7rem; margin-left: -1.7rem; transition: color 0.3s var(--ease), transform 0.4s var(--ease); }
+.lift a[aria-current] { transform: translateX(1.7rem); }
+.lift a[aria-current]::before { transform: none; }
+/* Manas is the lift: one teal thread through every floor, and the light that rides it stays level with the reader */
+.shaft { position: relative; margin-top: -4rem; background: linear-gradient(var(--signal), var(--signal)) 50% 0 / 1px 100% no-repeat; }
+.car { position: sticky; top: 50vh; display: block; width: 15px; height: 15px; margin-inline: auto; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 7px #000, 0 0 0 8px var(--signal); }
+.floor { scroll-margin-top: -2rem; }
+.walk .floor { display: grid; grid-template-columns: 21rem minmax(0, 1fr); }
+.building { border-left: 1px solid var(--line-art); }
+.walk .note { position: sticky; top: calc(50vh - 11rem); z-index: 1; align-self: start; margin: 32vh -1.5rem 6rem 1.5rem; }
+.note { padding: 1.4rem 1.5rem 1.2rem; border-radius: var(--r-tile); background: #121516; border: 1px solid rgb(255 255 255 / 0.16); color: var(--ink); }
+.note h2 { font-size: var(--step-2); line-height: 1.12; margin-top: 0.3rem; }
+.note > p:not(.where) { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; color: var(--ink-soft); }
+.where { font-size: var(--step--1); color: var(--signal-ink); }
+.log { margin: 1rem 0 0; padding: 0; list-style: none; font-size: var(--step--1); }
+.log li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 2.6rem; border-top: 1px solid var(--line); }
+.state { position: relative; flex: none; display: grid; justify-items: end; }
+.state > * { grid-area: 1 / 1; }
+.state b { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 500; color: var(--signal-ink); }
+.state svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.was { font-style: normal; color: var(--ink-soft); opacity: 0; }
+@media screen {
+.js .log li { opacity: 0; } .js .log b { opacity: 0; } .js .log .was { opacity: 1; }
+.js .is-in .log li { opacity: 1; transition: opacity 0.4s var(--ease) var(--at); }
+.js .is-in .log b { opacity: 1; transition: opacity 0.35s var(--ease) calc(var(--at) + 0.9s); }
+.js .is-in .log .was { opacity: 0; transition: opacity 0.35s var(--ease) calc(var(--at) + 0.75s); }
+}
+.log li { --at: 0.5s; } .log li:nth-child(2) { --at: 1s; } .log li:nth-child(3) { --at: 1.5s; }
+.more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.4rem; font-size: var(--step--1); font-weight: 500; text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: var(--signal); }
+.for { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.end { padding: 9rem var(--col-x) 8rem; border-top: 1px solid var(--line-art); }
+.end .lede { margin: 1.25rem 0 2rem; }
+.end h2 { max-width: 16ch; }
+
+/* ---------- One department ---------- */
+.dept main { padding: 0 var(--col-x); }
+.intro { padding: 9rem 0 3.5rem; }
+.crumb { display: flex; align-items: center; gap: 0.6rem; font-size: var(--step--1); color: var(--ink-soft); }
+.crumb a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.intro h1 { max-width: 15ch; margin-top: 0.75rem; font-size: clamp(2.75rem, 1rem + 4vw, 5.25rem); }
+.intro .lede { max-width: 38rem; margin-top: 1.5rem; }
+.dept .btn-ghost { border-color: var(--ink-soft); }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; align-items: center; gap: 2.5rem; padding: 2.5rem 2.5rem 2.5rem 0; border-radius: var(--r-sheet); overflow: hidden; background: #000; }
+.run { padding: 7rem 0 0; }
+.line { display: grid; grid-template-columns: repeat(6, 1fr); margin: 3rem 0 0; padding: 0; list-style: none; }
+.line li { position: relative; display: grid; align-content: start; gap: 0.15rem; padding: 1.75rem 1.25rem 0 0; border-top: 2px solid var(--ink); }
+.line li::before { content: ""; position: absolute; left: 0; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 2px solid var(--ink); }
+.line .by-manas::before { background: var(--signal); border-color: var(--signal); }
+.line .result { border-color: transparent; }
+.line .result::before { background: var(--ink); }
+.line b { font-size: var(--step--1); font-weight: 500; color: var(--ink-soft); }
+.line .by-manas b { color: var(--signal-ink); }
+.line span { font-size: var(--step-1); font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; }
+.line small { margin-top: 0.3rem; font-size: var(--step--1); color: var(--ink-soft); }
+.say { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem; padding: 7rem 0; }
+.say h2 { max-width: 12ch; }
+.say .chat { margin: 0; padding: 1.75rem; background: #fff; }
+.say .msg.manas p { background: var(--bg); box-shadow: none; }
+.who-says { margin: 0 0.3rem 0.3rem; font-size: var(--step--1); color: var(--ink-soft); }
+.others { padding: 0 0 5rem; }
+.others h2 { max-width: 18ch; }
+.others ul { margin: 2.5rem 0 0; padding: 0; list-style: none; }
+.others a { display: grid; grid-template-columns: 1fr 1.4fr; gap: 1rem 2rem; align-items: baseline; padding: 1.3rem 0; border-top: 1px solid var(--rail); text-decoration: none; }
+.others li:last-child a { border-bottom: 1px solid var(--rail); }
+.others b { font-size: var(--step-2); font-weight: 500; letter-spacing: -0.025em; transition: transform 0.35s var(--ease); }
+.others span { color: var(--ink-soft); }
+.others a:hover b { transform: translateX(0.6rem); color: var(--signal-ink); }
+
+@media (max-width: 1200px) {
+  .tower { grid-template-columns: 2rem 1fr; }
+  .lift { display: none; }
+  .roof .building { margin-left: calc(var(--col-x) + 2rem); }
+}
+@media (max-width: 900px) {
+  .roof { padding-top: 7rem; }
+  .tower { padding-left: 0.5rem; grid-template-columns: 1.75rem 1fr; }
+  .roof .building { margin-left: 2.25rem; }
+  .shaft { margin-top: 0; }
+  .walk .floor { display: flex; flex-direction: column-reverse; padding-bottom: 3.5rem; }
+  .walk .note { position: static; align-self: stretch; margin: 0 1rem 0 0.75rem; }
+  .building, .stage { overflow: hidden; }
+  .building .art, .stage .art { width: 190%; margin-left: calc(50% - var(--focus, 0.3) * 190%); }  /* the middle of the action, large enough to read */
+  .walk .floor .building { border: 0; }
+  .end { padding-block: 5rem; }
+  .intro { padding: 6.5rem 0 2.5rem; }
+  .stage { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 1rem 0; }
+  .stage .note { margin: 0 1rem; }
+  .run { padding-top: 4.5rem; }
+  .line { grid-template-columns: 1fr; margin-left: 8px; }
+  .line li { padding: 0 0 1.6rem 1.75rem; border-top: 0; border-left: 2px solid var(--ink); }
+  .line li::before { left: -9px; top: 2px; }
+  .say { grid-template-columns: 1fr; gap: 2rem; padding: 4.5rem 0; }
+  .say .chat { padding: 1.1rem; }
+  .others a { grid-template-columns: 1fr; gap: 0.25rem; }
+}

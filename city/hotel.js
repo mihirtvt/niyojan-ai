@@ -31,6 +31,7 @@ function windows() {
   return g;
 }
 
+const BAR = 0.026;                        // the thinnest bar outside: at least one screen pixel from where the camera stands, or it breaks into dashes
 function storey(world, f) {
   const k = kit(world, undefined, { lift: f, fine: 9 }), y = LOBBY_H + (f - 1) * FLOOR_H;
   const ring = (out, y0, y1, mat = 'stone') => k.span(-H - out, H + out, y0, y1, -H - out, H + out, mat, { fine: 6 });
@@ -56,17 +57,17 @@ function storey(world, f) {
       if (i === BAYS) continue;
       const l = x + 0.07, r = x + BAY - 0.07, z0 = H - INSET - 0.01, z1 = H - INSET + 0.03, bar = { fine: 4 };
       s.span(l, r, y0, y0 + 0.025, z0, z1, 'bronze', bar); s.span(l, r, y1 - 0.025, y1, z0, z1, 'bronze', bar);
-      s.span(l, l + 0.022, y0, y1, z0, z1, 'bronze', bar); s.span(r - 0.022, r, y0, y1, z0, z1, 'bronze', bar);
+      s.span(l, l + BAR, y0, y1, z0, z1, 'bronze', bar); s.span(r - BAR, r, y0, y1, z0, z1, 'bronze', bar);
       const m = l + (r - l) * (hash(f * 7 + i) > 0.5 || (f === 3 && i === 4) ? 0.36 : 0.64); // the camera passes through 316 on its wide side
-      s.span(m - 0.011, m + 0.011, y0, y1, z0, z1 - 0.008, 'bronze', bar);
-      s.span(l, r, y0 + WIN_H * 0.36, y0 + WIN_H * 0.36 + 0.018, z0, z1 - 0.008, 'bronze', bar);
+      s.span(m - BAR / 2, m + BAR / 2, y0, y1, z0, z1 - 0.008, 'bronze', bar);
+      s.span(l, r, y0 + WIN_H * 0.36, y0 + WIN_H * 0.36 + BAR, z0, z1 - 0.008, 'bronze', bar);
       if (f < 2 || (i !== 0 && i !== BAYS - 1)) continue;               // balconies on the corner bays
       const b0 = x + 0.01, b1 = x + BAY - 0.01, out = H + 0.3, rail = { fine: 2 };
       s.span(b0, b1, y0 - 0.06, y0 - 0.005, H - 0.02, out + 0.03, 'trim', { fine: 7 });
       for (const q of [x + 0.2, x + BAY - 0.2]) s.span(q - 0.035, q + 0.035, y0 - 0.17, y0 - 0.06, H, H + 0.2, 'trim', { fine: 4 });
-      for (const [h0, h1] of [[0.02, 0.035], [0.3, 0.325]]) { s.span(b0, b1, y0 + h0, y0 + h1, out - 0.012, out + 0.012, 'bronze', rail); for (const q of [b0 + 0.012, b1 - 0.012]) s.span(q - 0.012, q + 0.012, y0 + h0, y0 + h1, H + 0.05, out, 'bronze', rail); }
-      for (let q = 0; q <= 16; q++) { const px = b0 + 0.012 + q * (b1 - b0 - 0.024) / 16; s.span(px - 0.005, px + 0.005, y0, y0 + 0.31, out - 0.005, out + 0.005, 'bronze', rail); }
-      for (const q of [b0 + 0.012, b1 - 0.012]) for (const d of [0.12, 0.21]) s.span(q - 0.005, q + 0.005, y0, y0 + 0.31, H + d - 0.005, H + d + 0.005, 'bronze', rail);
+      for (const [h0, h1] of [[0.02, 0.02 + BAR], [0.3, 0.33]]) { s.span(b0, b1, y0 + h0, y0 + h1, out - 0.012, out + 0.012, 'bronze', rail); for (const q of [b0 + 0.012, b1 - 0.012]) s.span(q - 0.012, q + 0.012, y0 + h0, y0 + h1, H + 0.05, out, 'bronze', rail); }
+      for (let q = 0; q <= 10; q++) { const px = b0 + BAR / 2 + q * (b1 - b0 - BAR) / 10; s.span(px - BAR / 2, px + BAR / 2, y0, y0 + 0.31, out - 0.008, out + 0.008, 'bronze', rail); }
+      for (const q of [b0 + 0.012, b1 - 0.012]) for (const d of [0.11, 0.21]) s.span(q - 0.008, q + 0.008, y0, y0 + 0.31, H + d - BAR / 2, H + d + BAR / 2, 'bronze', rail);
     }
   }));
 }
