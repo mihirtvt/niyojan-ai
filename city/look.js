@@ -5,7 +5,7 @@ import * as THREE from 'three';
 
 // c colour, t texture, k how much of its colour pattern shows, s metres per repeat, n bump, r roughness, m metal, e glow, j joints [width, height, offset per row, gap, tone] in metres
 export const LOOK = {
-  stone: { c: '#cfcecb', t: 'plaster', s: 2.4, k: 0.7, n: 0.5, r: 0.72 }, trim: { c: '#dddbd6', t: 'plaster', s: 1.8, k: 0.5, n: 0.35, r: 0.62 }, render: { c: '#cfcdc8', t: 'plaster', s: 3, k: 0.7, n: 0.6, r: 0.85 },
+  stone: { c: '#c6c3bd', t: 'plaster', s: 2.4, k: 0.85, n: 0.6, r: 0.74, j: [1.32, 0.46, 0.5, 0.012, 0.075], old: true }, trim: { c: '#dddbd6', t: 'plaster', s: 1.8, k: 0.5, n: 0.35, r: 0.62 }, render: { c: '#cfcdc8', t: 'plaster', s: 3, k: 0.7, n: 0.6, r: 0.85 },
   bronze: { c: '#26272a', r: 0.36, m: 0.6 }, brass: { c: '#c79a5b', r: 0.28, m: 1 }, copper: { c: '#c07a50', r: 0.24, m: 1 }, steel: { c: '#b9bec3', r: 0.34, m: 0.95 }, steelTop: { c: '#ced2d6', r: 0.2, m: 1 }, iron: { c: '#1d1f22', r: 0.5, m: 0.3 }, fin: { c: '#3d434b', r: 0.38, m: 0.7 },
   gravel: { c: '#a3a19c', t: 'asphalt', s: 2, n: 0.9, r: 0.95 }, solar: { c: '#1b2636', r: 0.12 },
   plinth: { c: '#c5c3be', t: 'paving', s: 2, n: 0.5, r: 0.6, j: [1.2, 0.6, 0.5, 0.008, 0.07] }, forecourt: { c: '#bcb7ae', t: 'paving', s: 2.2, n: 0.6, r: 0.72, j: [1.2, 0.6, 0.5, 0.01, 0.12] },
@@ -15,8 +15,11 @@ export const LOOK = {
   deck: { c: '#a3764f', t: 'deck', s: 2.6, n: 1, r: 0.62 }, oakdeck: { c: '#b68a60', t: 'deck', s: 2.4, n: 1, r: 0.62 }, teak: { c: '#946640', t: 'oak', s: 1.4, n: 0.5, r: 0.55 }, wood: { c: '#a37a4e', t: 'oak', s: 1.2, n: 0.8, r: 0.7 }, walnut: { c: '#6d4730', t: 'oak', s: 1.6, n: 0.35, r: 0.4 },
   linen: { c: '#eae7e0', t: 'plaster', s: 0.7, k: 0.12, n: 0.6, r: 0.95 }, canvas: { c: '#f1eee7', t: 'plaster', s: 1.2, k: 0.25, n: 0.3, r: 0.9 }, canvasIn: { c: '#d8d0c2', r: 0.95, e: 0.1 }, towel: { c: '#2fb5a6', t: 'plaster', s: 0.6, k: 0.3, n: 0.8, r: 0.95 }, white: { c: '#efeeea', r: 0.42 },
   planter: { c: '#c9c6bf', t: 'plaster', s: 1.6, k: 0.6, n: 0.8, r: 0.8 }, rubber: { c: '#1a1b1d', r: 0.75 }, screen: { c: '#0d1014', r: 0.08 }, card: { c: '#b58c5e', t: 'plaster', s: 1, k: 0.5, n: 0.3, r: 0.9 }, tape: { c: '#cbb488', r: 0.4 }, bin: { c: '#4d6152', r: 0.5 }, bottle: { c: '#2f5a43', r: 0.1 },
+  carblack: { c: '#0e1013', r: 0.12 }, carwhite: { c: '#e4e5e5', r: 0.14 }, cargrey: { c: '#6d7278', r: 0.16, m: 0.4 }, carblue: { c: '#1d3350', r: 0.13 }, carred: { c: '#7c1f1c', r: 0.13 }, taxi: { c: '#e0a01c', r: 0.16 }, carglass: { c: '#0b0f12', r: 0.04 }, tail: { c: '#8f1712', r: 0.2, e: 0.5 },
+  carpet: { c: '#17564f', t: 'plaster', s: 0.5, k: 0.4, n: 1.2, r: 1 }, sign: { c: '#fff1dc', r: 0.4, e: 2.4, night: true }, lantern: { c: '#ffe7c4', r: 0.3, e: 1.3 },
+  slatback: { c: '#2a221d', t: 'oak', s: 1.6, n: 0.3, r: 0.5 }, greenstone: { c: '#1c4840', t: 'plaster', s: 1.6, k: 0.2, n: 0.04, r: 0.14 },
   lamphead: { c: '#e9e7e2', r: 0.3, e: 5, night: true }, lamp: { c: '#fff3e0', r: 0.4, e: 5 }, strip: { c: '#ffe2b8', r: 0.4, e: 2.2 }, globe: { c: '#fff4e2', r: 0.25, e: 1.15 }, shade: { c: '#f6e6cd', r: 0.9, e: 0.95 }, signal: { c: '#35d8c4', r: 0.3, e: 0.95 }, daylight: { c: '#eef4f8', r: 1, e: 1.5, day: true }, sheer: { c: '#f3f3ef', r: 0.95, e: 0.42, day: true },
-  marble: { c: '#d6d5d1', t: 'plaster', s: 3, k: 0.3, n: 0.04, r: 0.13, j: [0.8, 0.8, 0, 0.004, 0.035] }, marbledesk: { c: '#e2e0db', t: 'plaster', s: 1.6, k: 0.12, n: 0.1, r: 0.3 }, quarry: { c: '#97999a', t: 'plaster', s: 1.6, k: 0.5, n: 0.3, r: 0.32, j: [0.4, 0.4, 0, 0.006, 0.08] }, bathtile: { c: '#c9cac8', t: 'plaster', s: 2, k: 0.25, n: 0.1, r: 0.2, j: [0.6, 0.6, 0, 0.004, 0.05] }, metro: { c: '#eeede8', r: 0.14, j: [0.2, 0.1, 0.5, 0.004, 0.05] },
+  marble: { c: '#d9d8d5', t: 'plaster', s: 3, k: 0.2, n: 0.02, r: 0.1, j: [1.2, 1.2, 0, 0.004, 0.03], v: ['#85888b', 0.42, 0.8] }, marbledesk: { c: '#e6e5e2', t: 'plaster', s: 1.6, k: 0.1, n: 0.05, r: 0.16, v: ['#8b8d90', 0.5, 1.5] }, quarry: { c: '#97999a', t: 'plaster', s: 1.6, k: 0.5, n: 0.3, r: 0.32, j: [0.4, 0.4, 0, 0.006, 0.08] }, bathtile: { c: '#c9cac8', t: 'plaster', s: 2, k: 0.25, n: 0.1, r: 0.2, j: [0.6, 0.6, 0, 0.004, 0.05] }, metro: { c: '#eeede8', r: 0.14, j: [0.2, 0.1, 0.5, 0.004, 0.05] },
   wall: { c: '#e2dfd9', t: 'plaster', s: 2.6, k: 0.16, n: 0.25, r: 0.92 }, ceiling: { c: '#eceae6', t: 'plaster', s: 3, k: 0.08, n: 0.15, r: 0.95 }, rug: { c: '#a9afb4', t: 'plaster', s: 0.5, k: 0.45, n: 1.6, r: 1 }, oakfloor: { c: '#a97c52', t: 'oak', s: 1.9, n: 0.6, r: 0.36 },
   sage: { c: '#7f9274', t: 'plaster', s: 0.5, k: 0.3, n: 0.7, r: 0.95 }, bluegrey: { c: '#7f8c9a', t: 'plaster', s: 0.5, k: 0.3, n: 0.7, r: 0.95 }, duvet: { c: '#f0eee9', t: 'plaster', s: 0.9, k: 0.1, n: 0.7, r: 0.95 }, shell: { c: '#22262c', r: 0.32 }, canvasbag: { c: '#b9b09d', t: 'plaster', s: 0.5, k: 0.5, n: 1, r: 1 },
   mirror: { c: '#dfe3e5', r: 0.02, m: 1 }, basin: { c: '#8fa5ab', r: 0.05 }, puddle: { c: '#8a8f8e', r: 0.02 }, crust: { c: '#b0713a', t: 'plaster', s: 0.3, n: 2, r: 0.8 }, egg: { c: '#d9b592', t: 'plaster', s: 0.25, k: 0.5, n: 0.25, r: 0.5 }, yolk: { c: '#eda92c', r: 0.3 }, tomato: { c: '#b8321f', r: 0.25 }, herb: { c: '#4d7034', r: 0.6 }, sauce: { c: '#c9742f', r: 0.2 }, jar: { c: '#8c6a45', r: 0.12 },
@@ -71,7 +74,7 @@ void main() { vec3 p = position; p.y += lift * uOpen * .85; vP = p; vN = normal;
 
 const SURFACE = /* glsl */`
 in vec3 vP, vN; in vec2 vT, vL;
-uniform sampler2D uTex, uBump, uSkyMap, uLampMap; uniform vec3 uCol; uniform vec4 uMat; uniform vec4 uJoint; uniform vec3 uMore; // uMat: repeats per metre, bump, roughness, metal; uMore: tone, glow, pattern strength or wide variation
+uniform sampler2D uTex, uBump, uSkyMap, uLampMap; uniform vec3 uCol; uniform vec4 uMat; uniform vec4 uJoint; uniform vec3 uMore; uniform vec4 uVein; uniform float uGrain; // uMat: repeats per metre, bump, roughness, metal; uMore: tone, glow, pattern strength or wide variation
 void main() {
   vec3 n = normalize(vN), g = n, v = normalize(uEye - vP), col = uCol, glow = vec3(0.); float rough = uMat.z, metal = uMat.w, sunny = 1., shine = 1.;
   vec3 sky = texture(uSkyMap, vL).rgb, lamp = texture(uLampMap, vL).rgb; sky *= sky * ${SKY_SCALE}; lamp *= lamp * ${LAMP_SCALE} * uLampGain;
@@ -88,6 +91,13 @@ void main() {
   vec3 b = texture(uBump, t).xyz * 2. - 1.; vec3 T = (dp1 * d2.y - dp2 * d1.y) * sign(det), B = (dp2 * d1.x - dp1 * d2.x) * sign(det); float q = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-20));
   n = normalize(n * b.z + (T * b.x + B * b.y) * q * uMat.y);
 #endif
+#ifdef VEINS
+  { vec2 q = vT * uGrain; float a = vnoise(q * .9) * 2.2 + vnoise(q * 2.3) * .8, w = fwidth(q.x) + fwidth(q.y); float one = abs(vnoise(q * vec2(.8, 1.3) + a) - .5), two = abs(vnoise(q * vec2(2.1, 1.6) - a * 1.4) - .5);
+    col = mix(col, uVein.rgb, uVein.a * (smoothstep(.055 + w, 0., one) * .85 + smoothstep(.03 + w, 0., two) * .45)); col *= .94 + .12 * vnoise(q * .6 + 5.); }
+#endif
+#ifdef OLD
+  { float run = vnoise(vec2(vT.x * 2.6, vT.y * .22)) * .6 + vnoise(vec2(vT.x * 8., vT.y * .35)) * .4; col *= mix(vec3(1.05, 1.045, 1.03), vec3(.80, .795, .78), smoothstep(.35, .85, run) * .75); } // rain has run down it for years
+#endif
 #ifdef JOINTS
   { vec2 q = vT / uJoint.xy; q.x += mod(floor(q.y), 2.) * uJoint.z; vec2 f = fract(q), w = fwidth(vT) + 1e-5, d = min(f, 1. - f) * uJoint.xy; vec2 e = (1. - smoothstep(vec2(uJoint.w * .5), uJoint.w * .5 + w, d)) * min(vec2(1.), uJoint.w / w * 1.6);
     float gap = max(e.x, e.y), tone = hash(floor(q) + 7.); col *= 1. + (tone - .5) * 2. * uMore.x; col = mix(col, col * .42, gap * .85); rough = mix(rough * (.9 + .2 * tone), .95, gap); shine = 1. - gap * .7; }
@@ -98,6 +108,11 @@ void main() {
 #endif
 #if defined(BLOCK) || defined(TOWER)
   { // Windows cut into the wall: the ray is followed into the recess, so jambs, sills and panes shift as the camera moves
+  #ifdef BLOCK
+    { float b = hash(vec2(floor(vT.x / 64.), 11.)); vec3 made = b < .34 ? vec3(.36, .205, .155) : b < .5 ? vec3(.50, .42, .33) : b < .62 ? vec3(.34, .33, .32) : vec3(.70, .69, .665); // brick, buff brick, dark render, pale stone
+      vec2 q = vT * vec2(1.2, 1.1) * 3.333 / vec2(.44, .15), w = fwidth(q); q.x += mod(floor(q.y), 2.) * .5; float seen = 1. - smoothstep(.25, .9, max(w.x, w.y)); vec2 f = abs(fract(q) - .5); float gap = max(smoothstep(.5 - .03 - w.x, .5, f.x), smoothstep(.5 - .07 - w.y, .5, f.y));
+      if (b < .5) made *= mix(1., (.82 + .36 * hash(floor(q))) * mix(1., .72, gap), seen); col = made * (.88 + .24 * vnoise(vT * vec2(.9, .25))); }
+  #endif
     vec3 T = normalize(vec3(g.z, 0., -g.x)); vec2 unit = vec2(1.2, 1.1), w = fwidth(vT) + 1e-5, cell = floor(vT), f = fract(vT); float shop = step(cell.y, .5), near = 1. - smoothstep(.12, .45, max(w.x, w.y));
   #ifdef BLOCK
     #define REACH .06
@@ -194,7 +209,7 @@ in vec3 vDir; uniform float uPlain;
 float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * vnoise(p); p = p * 2.03 + 11.7; a *= .5; } return s; }
 void main() { vec3 d = normalize(vDir); float up = max(d.y, 0.); vec2 q = d.xz / (up + .16); float c = fbm(q * 1.1 + 3.), c2 = fbm(q * 2.6 + c * 1.5); float cloud = smoothstep(.36, .72, c * .65 + c2 * .35);
   if (uRaw > .5) { vec3 day = mix(vec3(.62, .70, .82), vec3(1.15), cloud) * mix(1.05, .85, up); day += uSunCol * pow(max(dot(d, uSun), 0.), 24.) * .5; vec3 dark = vec3(.012, .016, .030) * (1.4 - up); outCol = vec4(mix(day, dark, uNight) * (d.y < 0. ? .35 : 1.), 1.); return; }
-  float fade = smoothstep(.0, .22, up); vec3 day = uHaze * mix(vec3(1.), mix(vec3(.90, .925, .955), vec3(1.005), cloud), fade), dark = uHaze * mix(vec3(1.), mix(vec3(.62, .68, .86), vec3(.80, .84, .95), cloud), fade); outCol = vec4(mix(day, dark, uNight), 1.); }`;
+  float fade = smoothstep(.0, .22, up); vec3 day = uHaze * mix(vec3(1.), mix(vec3(.70, .83, .97), vec3(1.03), cloud), fade), dark = uHaze * mix(vec3(1.), mix(vec3(.62, .68, .86), vec3(.80, .84, .95), cloud), fade); outCol = vec4(mix(day, dark, uNight), 1.); }`;
 const SKY_VERT = 'out vec3 vDir; void main() { vDir = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; }';
 
 const THREAD_VERT = /* glsl */`
@@ -225,8 +240,8 @@ const make = (vertexShader, body, uniforms, zone, defines = {}, more = {}) => ne
 export function surface(name, textures) {
   const [key, z] = name.split('@'), L = LOOK[key], zone = z ? '@' + z : ''; if (!L) throw new Error(`No look for ${key}`);
   const defines = {}, j = L.j ?? [1, 1, 0, 0, 0];
-  if (L.t && !L.kind) defines.TEXTURED = ''; if (L.wide) defines.WIDE = ''; if (L.j) defines.JOINTS = ''; if (L.kind) defines[L.kind] = ''; if (L.e) defines.GLOWS = ''; if (L.night) defines.NIGHTLAMP = ''; if (L.day) defines.DAYLAMP = '';
-  return make(VERT, SURFACE, { uTex: { value: textures[L.t]?.map ?? null }, uBump: { value: textures[L.t]?.bump ?? null }, uCol: { value: new THREE.Color(L.c) }, uMat: { value: new THREE.Vector4(1 / (L.s ?? 1), L.n ?? 0, L.r ?? 0.8, L.m ?? 0) }, uJoint: { value: new THREE.Vector4(j[0], j[1], j[2], j[3]) }, uMore: { value: new THREE.Vector3(j[4], L.e ?? 0, L.wide ?? L.k ?? 1) } }, zone, defines);
+  if (L.t && !L.kind) defines.TEXTURED = ''; if (L.wide) defines.WIDE = ''; if (L.j) defines.JOINTS = ''; if (L.v) defines.VEINS = ''; if (L.old) defines.OLD = ''; if (L.kind) defines[L.kind] = ''; if (L.e) defines.GLOWS = ''; if (L.night) defines.NIGHTLAMP = ''; if (L.day) defines.DAYLAMP = '';
+  return make(VERT, SURFACE, { uTex: { value: textures[L.t]?.map ?? null }, uBump: { value: textures[L.t]?.bump ?? null }, uCol: { value: new THREE.Color(L.c) }, uMat: { value: new THREE.Vector4(1 / (L.s ?? 1), L.n ?? 0, L.r ?? 0.8, L.m ?? 0) }, uJoint: { value: new THREE.Vector4(j[0], j[1], j[2], j[3]) }, uMore: { value: new THREE.Vector3(j[4], L.e ?? 0, L.wide ?? L.k ?? 1) }, uVein: { value: L.v ? new THREE.Vector4(...new THREE.Color(L.v[0]).toArray(), L.v[1]) : new THREE.Vector4() }, uGrain: { value: L.v?.[2] ?? 1 } }, zone, defines);
 }
 export const windowsLook = () => make(ROOM_VERT, ROOM, { uFade: { value: 1 } }, '');
 export const glassLook = (zone, tint = 0.04) => make(GLASS_VERT, GLASS, { uTint: { value: tint } }, zone, {}, { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
@@ -236,6 +251,23 @@ const ADD = { transparent: true, depthWrite: false, blending: THREE.CustomBlendi
 export const threadLook = () => make(THREAD_VERT, THREAD, { uWide: { value: 0.016 } }, '', {}, { ...ADD, side: THREE.DoubleSide });
 export const glowLook = () => make(GLOW_VERT, GLOW, {}, '', {}, ADD);
 export const coreLook = () => make(CORE_VERT, CORE, { uCol: { value: new THREE.Color('#46dccb') } }, '');
+// The robot moves, so it has no light map: it is lit by the room around it (the room's own picture), a window on its left and a warm lamp
+const ROBOT_VERT = /* glsl */`
+in vec4 paint; in vec2 more; out vec3 vP, vN; out vec4 vPaint; out vec2 vMore;
+void main() { vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; vN = mat3(modelMatrix) * normal; vPaint = paint; vMore = more; gl_Position = projectionMatrix * viewMatrix * p; }`;
+const ROBOT = /* glsl */`
+in vec3 vP, vN; in vec4 vPaint; in vec2 vMore; uniform float uFocus; uniform vec3 uHeart;
+void main() {
+  vec3 n = normalize(vN), v = normalize(uEye - vP), col = vPaint.rgb, r = reflect(-v, n); float rough = vPaint.a, metal = vMore.x, nv = clamp(dot(n, v), .02, 1.);
+  vec3 d = uHeart - vP; float near = max(dot(n, normalize(d)), 0.) * min(1., .012 / dot(d, d)), open = 1. - .6 * near; // the chest keeps light off the insides of the arms
+  float key = max(dot(n, normalize(vec3(-.62, .52, .6))) * .8 + .2, 0.), warm = max(dot(n, normalize(vec3(.7, .65, .1))), 0.), day = 1. - uNight;
+  vec3 all = around(vP, n, 1.25) * 1.05 * mix(.62, 1.1, n.y * .5 + .5) + vec3(.92, .97, 1.) * key * mix(.16, .5, day) + vec3(1., .82, .62) * warm * .2; all *= open;
+  vec2 ab = split(rough, nv); vec3 spec = mix(vec3(.04), col, metal) * ab.x + ab.y;
+  vec3 h = normalize(normalize(vec3(-.62, .52, .6)) + v); float shine = pow(max(dot(n, h), 0.), mix(220., 8., rough)) * mix(1.4, .05, rough);
+  vec3 c = col * (1. - metal) * all + around(vP, r, rough) * spec * open + spec * shine * day + col * vMore.y + vec3(.10, .80, .70) * uFocus * pow(1. - nv, 2.5) * .55;
+  finish(c, vP, 1.);
+}`;
+export const robotLook = (heart) => make(ROBOT_VERT, ROBOT, { uFocus: { value: 0 }, uHeart: { value: heart } }, '@lobby');
 /** Shadow pass: solid things, and leaves with their holes */
 export const shadowLook = (sheet) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: sheet ? { uTex: { value: sheet } } : shared,
   vertexShader: sheet ? 'out vec2 vT; void main() { vT = uv; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.); }' : 'in float lift; uniform float uOpen; invariant gl_Position; void main() { vec3 p = position; p.y += lift * uOpen * .85; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }',

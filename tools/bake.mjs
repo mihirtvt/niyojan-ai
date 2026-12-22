@@ -70,11 +70,12 @@ function buildTree({ n, tri }) {
 /** Which texel lies where: position and normal for every covered texel of the light map. */
 function layOut({ n, tri, luv, nor }) {
   const at = share(Float32Array, SIZE * SIZE * 3), up = share(Float32Array, SIZE * SIZE * 3), on = share(Uint8Array, SIZE * SIZE);
-  for (let t = 0; t < n; t++) {
+  for (const slack of [0.02, 0.35]) for (let t = 0; t < n; t++) { // the second time round: texels just past the rounded edge of a thin face
     const u = luv.subarray(t * 6, t * 6 + 6); if (u[0] < 0) continue;
     const x0 = u[0] * SIZE - 0.5, y0 = u[1] * SIZE - 0.5, x1 = u[2] * SIZE - 0.5 - x0, y1 = u[3] * SIZE - 0.5 - y0, x2 = u[4] * SIZE - 0.5 - x0, y2 = u[5] * SIZE - 0.5 - y0, det = x1 * y2 - x2 * y1; if (Math.abs(det) < 1e-9) continue;
-    for (let y = Math.max(0, Math.ceil(Math.min(0, y1, y2) + y0 - 0.02)); y <= Math.min(0, y1, y2) + y0 + Math.max(0, y1, y2) - Math.min(0, y1, y2) + 0.02; y++) for (let x = Math.max(0, Math.ceil(Math.min(0, x1, x2) + x0 - 0.02)); x <= Math.max(0, x1, x2) + x0 + 0.02; x++) {
-      let b = ((x - x0) * y2 - (y - y0) * x2) / det, c = ((y - y0) * x1 - (x - x0) * y1) / det, a = 1 - b - c; if (a < -0.03 || b < -0.03 || c < -0.03) continue;
+    for (let y = Math.max(0, Math.ceil(Math.min(0, y1, y2) + y0 - slack)); y <= Math.min(0, y1, y2) + y0 + Math.max(0, y1, y2) - Math.min(0, y1, y2) + slack; y++) for (let x = Math.max(0, Math.ceil(Math.min(0, x1, x2) + x0 - slack)); x <= Math.max(0, x1, x2) + x0 + slack; x++) {
+      let b = ((x - x0) * y2 - (y - y0) * x2) / det, c = ((y - y0) * x1 - (x - x0) * y1) / det, a = 1 - b - c;
+      if (slack > 0.1) { if (on[y * SIZE + x]) continue; [a, b, c] = [a, b, c].map((q) => Math.max(0, q)); const all = a + b + c; a /= all; b /= all; c /= all; } else if (a < -0.03 || b < -0.03 || c < -0.03) continue;
       a = a * 0.97 + 0.01; b = b * 0.97 + 0.01; c = c * 0.97 + 0.01; const i = y * SIZE + x, sum = a + b + c; on[i] = 1; // a touch inside the edge
       for (let k = 0; k < 3; k++) { at[i * 3 + k] = (a * tri[t * 9 + k] + b * tri[t * 9 + 3 + k] + c * tri[t * 9 + 6 + k]) / sum; up[i * 3 + k] = a * nor[t * 9 + k] + b * nor[t * 9 + 3 + k] + c * nor[t * 9 + 6 + k]; }
       const l = Math.hypot(up[i * 3], up[i * 3 + 1], up[i * 3 + 2]) || 1; up[i * 3] /= l; up[i * 3 + 1] /= l; up[i * 3 + 2] /= l;

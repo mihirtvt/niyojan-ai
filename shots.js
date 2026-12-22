@@ -3,12 +3,17 @@
 // The flight runs for everyone, also where the device asks for less motion (owner's decision).
 const SKY = {
   hero: '#E6E6E3', drift: '#DEDDDA', shift: '#E7E7E4', flow: '#E8E8E5', team: '#E6E6E3',
+  job1: '#E6E6E3', job2: '#E6E6E3', job3: '#E6E6E3', job4: '#E6E6E3', job5: '#E6E6E3', job6: '#E6E6E3',
   t0630: '#E8E2DB', t0800: '#E7E7E4', t1115: '#E8E8E5', t1400: '#E7E7E4', t1700: '#E6DED5',
   t2330: '#15171B', hood: '#111316', robotics: '#15171B', future: '#E6E6E3',
 };
 const DARK = new Set(['t2330', 'hood', 'robotics']);
 const shots = new Map([...document.querySelectorAll('.shot')].map((img) => [img.dataset.shot, img]));
 const stepEls = [...document.querySelectorAll('[data-step]')];
+const jobLinks = [...document.querySelectorAll('.jobs a')];
+jobLinks.forEach((a) => a.addEventListener('click', () => setTimeout(() => a.focus({ preventScroll: true })))); // Tab goes on to the next job, not past the list
+const HAND_NAMES = ['Check-in', 'Housekeeping', 'Repairs', 'Guest calls', 'Restocking', 'Rates'];
+const handTag = document.querySelector('.hand-tag');
 const railLinks = [...document.querySelectorAll('.day-rail a')];
 const load = (img) => { if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; } };
 const DRIFT = 0.05;      // share of each flight that happens while a section is being read, so the camera moves with every scroll
@@ -29,18 +34,28 @@ function routeAt(y) {
 
 let live = null;
 const canvas = document.querySelector('.motion');
-const stillsOnly = () => { live = null; canvas.remove(); shots.forEach(load); dress(current); };
+const stillsOnly = () => { live = null; handTag.remove(); canvas.remove(); shots.forEach(load); dress(current); };
 async function goLive() {
   try {
-    const { createLive, PLACE_AT } = await import('./live.js?v=city1');
+    const { createLive, PLACE_AT } = await import('./live.js?v=city2');
     stops.forEach((s) => { s.at = PLACE_AT[s.name]; });
     live = await createLive(canvas, {
       goal: () => routeAt(scrollY + innerHeight * 0.5),
-      onMove: (at) => dress(stops.reduce((best, s) => (Math.abs(s.at - at) < Math.abs(best.at - at) ? s : best)).name),
+      onMove: (at) => { const near = stops.reduce((best, s) => (Math.abs(s.at - at) < Math.abs(best.at - at) ? s : best)); dress(near.name); nameHand(near, at); },
       onLost: stillsOnly,
     });
     live.wake(); canvas.classList.add('is-on');
   } catch (err) { console.warn('Live 3D unavailable, showing stills.', err); stillsOnly(); }
+}
+
+/** The name of the job rides above the hand that is doing it, once that hand has come forward. */
+function nameHand({ name, at: place }, at) {
+  const job = name.startsWith('job') ? +name[3] - 1 : -1, isOut = live && job >= 0 && Math.abs(at - place) < 1;
+  handTag.classList.toggle('is-on', isOut);
+  if (!isOut) return;
+  handTag.textContent = HAND_NAMES[job];
+  const hand = live.handAt(job), x = Math.max(70, Math.min(innerWidth - 70, hand[0])), y = Math.max(116, hand[1]); // clear of the edges and the top bar
+  handTag.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
 }
 
 /** Page colours follow the picture, so they change as it takes over rather than when the scroll crosses the line. */
@@ -70,6 +85,7 @@ function setStep(name) {
     img.classList.toggle('is-on', on);
   });
   if (name === 't0800') countUp();
+  jobLinks.forEach((a) => (a.hash === `#job-${name.slice(3)}` ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
   railLinks.forEach((a) => (a.dataset.for === name ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
   if (name[0] === 't') document.body.dataset.inDay = ''; else delete document.body.dataset.inDay;
 }

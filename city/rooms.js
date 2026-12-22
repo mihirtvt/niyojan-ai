@@ -32,6 +32,16 @@ function suitcase(k, x, z, ry, mat = 'shell') {
     for (const a of [-0.1, 0.1]) s.slab(0.014, 0.34, 0.014, 'steel', a, 0.67, -0.08); s.box(0.24, 0.03, 0.035, 'rubber', 0, 1, -0.08);
   });
 }
+/** The porter's brass trolley, loaded */
+function trolley(k, x, z, ry) {
+  k.at(x, z, ry, (t) => {
+    t.box(1.06, 0.05, 0.6, 'brass', 0, 0.17, 0); t.slab(1, 0.012, 0.54, 'carpet', 0, 0.22, 0);
+    for (const s of [-0.27, 0.27]) t.put('brass', new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.49, 0.2], [-0.49, 1.25], [-0.42, 1.6], [-0.2, 1.8], [0, 1.84], [0.2, 1.8], [0.42, 1.6], [0.49, 1.25], [0.49, 0.2]].map(([a, b]) => new THREE.Vector3(a, b, s))), 48, 0.014, 10), 0, 0, 0);
+    for (const [a, b] of [[0, 1.84], [-0.49, 1.25], [0.49, 1.25]]) t.put('brass', new THREE.CylinderGeometry(0.012, 0.012, 0.54, 10), a, b, 0, 0, Math.PI / 2);
+    for (const a of [-0.43, 0.43]) for (const b of [-0.22, 0.22]) t.put('rubber', new THREE.CylinderGeometry(0.075, 0.075, 0.035, 20), a, 0.075, b, 0, 0, Math.PI / 2);
+    t.box(0.62, 0.42, 0.24, 'shell', -0.12, 0.23, -0.1, 0, 0, { r: 0.05 }); t.box(0.46, 0.34, 0.2, 'walnut', -0.1, 0.65, -0.1, 0.05, 0, { r: 0.035 }); t.box(0.3, 0.5, 0.2, 'sage', 0.33, 0.23, 0, 0.1, 0, { r: 0.05 }); t.box(0.5, 0.26, 0.2, 'canvasbag', -0.15, 0.23, 0.14, 0, 0, { r: 0.07 });
+  });
+}
 function sofa(k, x, z, ry, w, mat) {
   k.at(x, z, ry, (s) => {
     for (const a of [-w / 2 + 0.12, w / 2 - 0.12]) for (const b of [-0.35, 0.35]) s.cyl(0.02, 0.014, 0.13, 'brass', a, 0, b, 10);
@@ -63,20 +73,22 @@ function lobby(k) {
   k.span(-5.03, 10.4, -0.03, 0, -4, 4.06, 'marble', { skip: [3] }); k.span(-5.03, 2.92, CEIL, CEIL + 0.04, -4, 4.06, 'ceiling', { skip: [2] }); k.span(2.92, 10.4, CEIL, CEIL + 0.04, -0.5, 4.06, 'ceiling', { skip: [2] });
   k.span(-5.1, 2.92, 0, CEIL, -4.1, -4, 'wall'); k.span(2.9, 3.1, 0, CEIL, -4, -0.5, 'wall'); k.span(2.9, 10.2, 0, CEIL, -0.7, -0.5, 'wall'); k.span(-5.12, -5.02, 0, CEIL, -4, 4.06, 'wall');
   for (const [x0, x1, z0, z1] of [[-0.55, 2.9, -4, -3.975], [2.875, 2.9, -4, -0.5], [2.9, 10.2, -0.5, -0.475], [-5.02, -4.995, 2.2, 4]]) k.span(x0, x1, 0, 0.1, z0, z1, 'trim');
-  // Timber slats and the Manas mark behind the desk
+  // Timber slats on dark oak, lit from above, and the Manas mark: a halo behind the robot
+  k.span(-5, -0.48, 0, CEIL, -4, -3.985, 'slatback'); k.slab(4.3, 0.02, 0.05, 'strip', -2.75, CEIL - 0.03, -3.8);
   for (let x = -4.85; x <= -0.6; x += 0.2) k.box(0.085, CEIL, 0.07, 'walnut', x, 0, -3.96, 0, 0, { r: 0.012 });
-  k.put('signal', new THREE.TorusGeometry(0.34, 0.032, 14, 64), -2.7, 2.2, -3.86);
+  k.put('signal', new THREE.TorusGeometry(0.5, 0.022, 14, 96), -2.4, 1.98, -3.86);
   // Side windows: sheer curtains with the daylight behind them
   k.span(-5.02, -4.99, 0.25, 2.75, -3.4, 2.2, 'daylight', { skip: [1, 2, 3, 4, 5] });
   for (const z of [-3.4, -1.53, 0.34, 2.2]) k.span(-5.02, -4.95, 0.22, 2.78, z - 0.03, z + 0.03, 'bronze'); for (const y of [0.22, 2.75]) k.span(-5.02, -4.95, y, y + 0.05, -3.42, 2.22, 'bronze');
   k.at(-4.86, -0.6, Math.PI / 2, (s) => { curtain(s, 'sheer', -2.95, -1.4, 0.03, 2.86, 0); curtain(s, 'sheer', 1.2, 2.95, 0.03, 2.86, 0); s.cyl(0.012, 0.012, 0.01, 'brass', 0, 2.9, 0, 8); });
   // Front desk
-  k.box(3.8, 0.92, 0.72, 'marbledesk', -2.4, 0.08, -2.2, 0, 0, { r: 0.07 }); k.box(3.6, 0.09, 0.6, 'bronze', -2.4, 0, -2.2); k.box(3.98, 0.06, 0.92, 'walnut', -2.4, 1, -2.2, 0, 0, { r: 0.015 });
-  k.slab(3.6, 0.012, 0.012, 'strip', -2.4, 0.982, -1.8); for (let i = 0; i < 5; i++) k.slab(0.008, 0.86, 0.01, 'brass', -4 + i * 0.8, 0.11, -1.842);
-  for (const x of [-3.4, -1.5]) { monitor(k, x, 1.06, -2.35, Math.PI); k.slab(0.36, 0.015, 0.12, 'iron', x, 1.06, -2.55); }
-  k.cyl(0.055, 0.035, 0.2, 'white', -0.75, 1.06, -2.15, 20); k.grow('plant', -0.75, 1.25, -2.15, 0.26); k.cyl(0.045, 0.05, 0.03, 'brass', -2.45, 1.06, -1.95, 20); k.slab(0.22, 0.004, 0.3, 'white', -2.8, 1.06, -2.05, 0.15);
-  suitcase(k, -1.35, -1.15, 0.25);
-  for (const x of [-3.6, -2.4, -1.2]) { k.cyl(0.005, 0.005, CEIL - 2.12, 'iron', x, 2.12, -2.2, 6); k.cyl(0.03, 0.03, 0.05, 'brass', x, 2.1, -2.2, 14); k.ball(0.15, 'globe', x, 1.97, -2.2); k.world.lamps.push({ at: new THREE.Vector3(x, 1.78, -2.2).applyMatrix4(k.frame).toArray(), size: [0.1, 0.1], col: [1, 0.85, 0.66], power: 0.1 }); }
+  k.box(3.8, 0.92, 0.68, 'greenstone', -2.4, 0.08, -2.2, 0, 0, { r: 0.02 }); k.box(3.7, 0.09, 0.6, 'brass', -2.4, 0, -2.2); k.box(3.98, 0.06, 0.92, 'marbledesk', -2.4, 1, -2.2, 0, 0, { r: 0.015 });
+  for (let i = 0; i < 46; i++) k.put('greenstone', new THREE.CylinderGeometry(0.041, 0.041, 0.84, 10, 1, true, -Math.PI / 2, Math.PI), -4.23 + i * 0.0813, 0.53, -1.862); k.slab(3.8, 0.02, 0.05, 'brass', -2.4, 0.1, -1.85);
+  k.slab(3.6, 0.012, 0.012, 'strip', -2.4, 0.982, -1.8);
+  for (const x of [-4.02, -0.98]) { monitor(k, x, 1.06, -2.35, Math.PI); k.slab(0.36, 0.015, 0.12, 'iron', x, 1.06, -2.55); }
+  k.cyl(0.055, 0.035, 0.2, 'white', -0.62, 1.06, -2.05, 20); k.grow('plant', -0.62, 1.25, -2.05, 0.3); k.cyl(0.05, 0.055, 0.012, 'brass', -1.85, 1.06, -1.95, 28); k.ball(0.042, 'brass', -1.85, 1.072, -1.95, 0.8); k.cyl(0.006, 0.006, 0.02, 'brass', -1.85, 1.1, -1.95, 10); k.slab(0.22, 0.004, 0.3, 'white', -3.1, 1.06, -2.05, 0.15);
+  trolley(k, 0.25, -0.95, 0.35); k.slab(3.4, 0.014, 1.5, 'carpet', -2.4, 0, -0.55);
+  for (const x of [-4.1, -0.7]) { k.cyl(0.005, 0.005, CEIL - 2.12, 'iron', x, 2.12, -2.2, 6); k.cyl(0.03, 0.03, 0.05, 'brass', x, 2.1, -2.2, 14); k.ball(0.15, 'globe', x, 1.97, -2.2); k.world.lamps.push({ at: new THREE.Vector3(x, 1.78, -2.2).applyMatrix4(k.frame).toArray(), size: [0.1, 0.1], col: [1, 0.85, 0.66], power: 0.1 }); }
   // Two lounges, art, a floor lamp and plants
   lounge(k, 1.15, -1.9); lounge(k, 7.1, 1.75);
   for (const [x, w] of [[0.3, 0.7], [1.15, 0.7], [2, 0.7]]) { k.box(w, 0.95, 0.03, 'bronze', x, 1.25, -3.985); k.slab(w - 0.05, 0.9, 0.006, 'art', x, 1.275, -3.966, 0, { uv: [1, 1, Math.floor(x * 3 + 2), 0] }); }
@@ -179,12 +191,15 @@ function guestRoom(k, panes) {
 }
 
 const frameOf = (x, y, z, s, ry = 0) => new THREE.Matrix4().makeRotationY(ry).scale(new THREE.Vector3(s, s, s)).setPosition(x, y, z);
+const LOBBY = frameOf(-1.35, 0.2, 1.85, 0.5);
+/** Where the robot stands: behind the front desk */
+export const DESK_SPOT = new THREE.Matrix4().makeTranslation(-2.4, 0, -3.02).premultiply(LOBBY);
 export const ROOM_316 = new THREE.Vector3(70, 100, 0); // far above the city, out of every other view
 
 export function buildRooms(world) {
   const open = (frame, metres, zone, fine) => Object.assign(kit(world, frame, { metres, fine }, zone), { frame });
   const panes316 = [];
-  lobby(open(frameOf(-1.35, 0.2, 1.85, 0.5), 2, '@lobby', 16));
+  lobby(open(LOBBY, 2, '@lobby', 16));
   kitchen(open(frameOf(2.0425, 0.204, -1.125, 0.515, Math.PI / 2), 1 / 0.515, '@kitchen', 16));
   guestRoom(open(frameOf(...ROOM_316, 1), 1, '@316', 15), panes316);
   return { panes316 };

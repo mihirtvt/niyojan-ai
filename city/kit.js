@@ -9,21 +9,22 @@ const DENSITY = 1.6;                       // light map texels for every one ask
 const v = new THREE.Vector3(), n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
 
 /** A box whose edges are softly rounded: the highlight along the edge is what makes a box look made of something. */
-function softBox(w, h, d, r) {
+export function softBox(w, h, d, r, round = 1) { // round: how many steps the curve of an edge takes
+  const edge = Array.from({ length: round + 1 }, (_, i) => Math.tan(((round - i) / round) * Math.PI / 4)), steps = [...edge.map((x) => -x), ...edge.toReversed()], N = steps.length;
   const pos = [], nor = [], uv = [], idx = [], groups = [], half = [w / 2, h / 2, d / 2];
   r = Math.min(r, ...half.map((x) => x * 0.95));
   // axis pointing out, its sign, then the two axes across the face (right-handed, so faces wind outwards)
   for (const [o, s, i, j] of [[0, 1, 1, 2], [0, -1, 2, 1], [1, 1, 2, 0], [1, -1, 0, 2], [2, 1, 0, 1], [2, -1, 1, 0]]) {
     const base = pos.length / 3, start = idx.length;
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
-      const p = [0, 0, 0], m = [0, 0, 0], ex = x === 0 ? -1 : x === 3 ? 1 : 0, ey = y === 0 ? -1 : y === 3 ? 1 : 0;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const p = [0, 0, 0], m = [0, 0, 0], ex = steps[x], ey = steps[y];
       m[o] = s; m[i] = ex; m[j] = ey;
       const l = Math.hypot(...m); m[0] /= l; m[1] /= l; m[2] /= l;
-      p[o] = s * (half[o] - r); p[i] = (x < 2 ? -1 : 1) * (half[i] - r); p[j] = (y < 2 ? -1 : 1) * (half[j] - r);
+      p[o] = s * (half[o] - r); p[i] = (x < N / 2 ? -1 : 1) * (half[i] - r); p[j] = (y < N / 2 ? -1 : 1) * (half[j] - r);
       pos.push(p[0] + m[0] * r, p[1] + m[1] * r, p[2] + m[2] * r); nor.push(...m);
       uv.push((p[i] + m[i] * r + half[i]) / (2 * half[i]), (p[j] + m[j] * r + half[j]) / (2 * half[j]));
     }
-    for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) { const q = base + y * 4 + x; idx.push(q, q + 1, q + 5, q, q + 5, q + 4); }
+    for (let y = 0; y < N - 1; y++) for (let x = 0; x < N - 1; x++) { const q = base + y * N + x; idx.push(q, q + 1, q + N + 1, q, q + N + 1, q + N); }
     groups.push([start, idx.length - start]);
   }
   const g = new THREE.BufferGeometry();
@@ -32,6 +33,26 @@ function softBox(w, h, d, r) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   groups.forEach(([s, k]) => g.addGroup(s, k));
+  return g;
+}
+
+/**
+ * A smooth skin over a row of rings along z. Ring: [z, half width, half height, centre x, centre y, squareness (2 is an ellipse)]
+ */
+export function loft(rings, { seg = 32, sub = 5 } = {}) {
+  const pos = [], uv = [], idx = [], at = (i) => rings[Math.max(0, Math.min(rings.length - 1, i))], rows = (rings.length - 1) * sub + 1;
+  for (let r = 0; r < rows; r++) {
+    const i = Math.min(rings.length - 2, Math.floor(r / sub)), t = r / sub - i, [p, q, s, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const [z, w, h, x, y, k] = [0, 0, 0, 0, 0, 2].map((none, a) => { // Hermite with limited slopes, so a curve never overshoots its rings
+      const [A, B, C, D] = [p, q, s, e].map((g) => g[a] ?? none), slope = (l, m) => (l * m <= 0 ? 0 : 2 * l * m / (l + m)), m0 = i ? slope(B - A, C - B) : C - B, m1 = i + 2 < rings.length ? slope(C - B, D - C) : C - B, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * B + (t3 - 2 * t2 + t) * m0 + (3 * t2 - 2 * t3) * C + (t3 - t2) * m1; });
+    for (let j = 0; j <= seg; j++) {
+      const a = (j / seg) * Math.PI * 2, c = Math.cos(a), n = Math.sin(a); pos.push(x + Math.sign(c) * Math.abs(c) ** (2 / k) * w, y + Math.sign(n) * Math.abs(n) ** (2 / k) * h, z); uv.push(j / seg, r / (rows - 1));
+      if (j < seg && r < rows - 1) { const o = r * (seg + 1) + j, up = o + seg + 1; idx.push(o, o + 1, up + 1, o, up + 1, up); }
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const N = g.attributes.normal; for (let r = 0; r < rows; r++) { const o = r * (seg + 1), l = o + seg, m = new THREE.Vector3().fromBufferAttribute(N, o).add(n.fromBufferAttribute(N, l)).normalize(); N.setXYZ(o, m.x, m.y, m.z); N.setXYZ(l, m.x, m.y, m.z); } // close the seam
   return g;
 }
 
@@ -127,7 +148,7 @@ export function kit(world, at = new THREE.Matrix4(), opts = {}, zone = '') {
   };
   const k = {
     world, put,
-    box: (w, h, d, mat, x, y, z, ry = 0, rx = 0, more = {}) => put(mat, softBox(w, h, d, more.r ?? Math.min(0.05 / (opts.unit ?? 1), Math.min(w, h, d) * 0.22)), x, y + h / 2, z, ry, rx, 0, more),
+    box: (w, h, d, mat, x, y, z, ry = 0, rx = 0, more = {}) => put(mat, softBox(w, h, d, more.r ?? Math.min(0.05 / (opts.unit ?? 1), Math.min(w, h, d) * 0.22), more.r >= 0.03 ? 2 : 1), x, y + h / 2, z, ry, rx, 0, more),
     slab: (w, h, d, mat, x, y, z, ry = 0, more) => put(mat, new THREE.BoxGeometry(w, h, d), x, y + h / 2, z, ry, 0, 0, more),
     /** A box given by its two corners */
     span: (x0, x1, y0, y1, z0, z1, mat, more) => put(mat, new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, 0, 0, 0, more),

@@ -4,14 +4,15 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildCity } from './city/city.js';
-import { ROOM_316 } from './city/rooms.js';
+import { ROOM_316, DESK_SPOT } from './city/rooms.js';
+import { buildRobot } from './city/robot.js';
 import { plantGreenery, leafSheet } from './city/trees.js';
 import { cameraAt, storyAt, PLACE_AT, WINDOW_316, INSIDE_316 } from './city/path.js';
 export { PLACE_AT };
 import { ROOMS } from './city/hotel.js';
-import { LOOK, PAINTED, ZONES, shared, surface, windowsLook, glassLook, leafLook, skyLook, threadLook, glowLook, coreLook, shadowLook } from './city/look.js';
+import { LOOK, PAINTED, ZONES, shared, surface, windowsLook, glassLook, leafLook, skyLook, threadLook, glowLook, coreLook, shadowLook, robotLook } from './city/look.js';
 
-const VERSION = 'city1';                 // of the files in assets/city
+const VERSION = 'city2';                 // of the files in assets/city
 const FOCAL_X = 0.615;                   // the camera looks at this share of the width, clear of the text (object-position in styles.css)
 const SMOOTH_S = 0.2, MAX_SPEED = 23;   // camera follow: settling time, and top speed on the route per second
 const JUMP = 40, DISSOLVE_S = 0.6;       // further than this (a menu link) dissolves instead of racing through the flight
@@ -20,11 +21,16 @@ const CREEP = 0.004;                     // a move too small to see is left out
 const REFINE = 48, REFINE_SHOW = 4;      // pictures averaged once the camera rests, and how many until they have taken over
 const SHADOW_SIZE = 2048, MIRROR_SIZE = 256;
 const SUN_WIDTH = 0.02;                  // how soft shadows grow with distance
+const SUN_STEP = 0.004;                  // in flight, shadows are drawn anew once the sun has moved this far: about a pixel
 const NOT_CASTING = new Set(['asphalt', 'paint', 'yellow', 'pavement', 'forecourt', 'grass', 'path', 'yard', 'water', 'soil', 'lamphead']);
 
 const ROOM_SCALE = 3.33;               // room 316 is furnished in metres, the hotel is smaller
 const FAR = 420;                         // how far the camera sees
-const MIN_SCALE = 0.5, MAX_SCALE = 1;   // how much coarser than the screen a moving picture may be drawn
+const MIN_SCALE = 0.45, MAX_SCALE = 1;   // how much coarser than the screen a moving picture may be drawn
+const PHONE = matchMedia('(max-width: 900px)'); // as in styles.css
+const ROBOT_REACH = 12;                  // the robot behind the lobby glass is drawn from this close
+const DETAIL_REACH = 24;                 // small things indoors (cups, taps, trims) are left out from further away: less than a pixel
+const DETAIL_AREA = 1.5;                 // the surface that makes a material's things small
 const ROOM_REACH = 9;                    // it shows through its window from this close
 const MAX_PIXELS = 3.7e6;                // of a still picture
 
@@ -40,18 +46,25 @@ async function loadTextures(anisotropy) {
 }
 
 // ---------- Scene ----------
+function areaOf(geo) {
+  const p = geo.attributes.position, i = geo.index, [a, b, c] = [0, 0, 0].map(() => new THREE.Vector3()); let sum = 0;
+  for (let t = 0; t < i.count; t += 3) sum += b.fromBufferAttribute(p, i.getX(t + 1)).sub(a.fromBufferAttribute(p, i.getX(t))).cross(c.fromBufferAttribute(p, i.getX(t + 2)).sub(a)).length() / 2;
+  return sum;
+}
 function assemble(city, painted) {
   const main = new THREE.Scene(), room = new THREE.Scene(), sheet = leafSheet(); // main: the city; room: guest room 316
-  const bare = (geo) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', geo.attributes.position); g.setAttribute('lift', new THREE.BufferAttribute(Uint8Array.from(geo.attributes.lift.array), 1)); g.setIndex(geo.index); return g; }, solid = [], visible = [bare(city.windows)];
+  const bare = (geo) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', geo.attributes.position); g.setAttribute('lift', new THREE.BufferAttribute(Uint8Array.from(geo.attributes.lift.array), 1)); g.setIndex(geo.index); return g; }, solid = [], visible = [bare(city.windows)], small = [], details = [];
   const add = (scene, mesh, order = 0) => { mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.renderOrder = order; scene.add(mesh); return mesh; };
   for (const [name, geo] of city.parts) {
-    add(name.endsWith('@316') ? room : main, new THREE.Mesh(geo, surface(name, painted)), name.includes('@') ? 1 : name === 'asphalt' ? 3 : 2);
+    const isDetail = /@(lobby|kitchen)$/.test(name) && areaOf(geo) < DETAIL_AREA, mesh = add(name.endsWith('@316') ? room : main, new THREE.Mesh(geo, surface(name, painted)), name.includes('@') ? 1 : name === 'asphalt' ? 3 : 2);
     if (!name.includes('@') && !NOT_CASTING.has(name)) solid.push(bare(geo));
-    if (!name.endsWith('@316')) visible.push(bare(geo));
+    if (isDetail) details.push(mesh);
+    if (!name.endsWith('@316')) (isDetail ? small : visible).push(bare(geo));
   }
   add(main, new THREE.Mesh(city.windows, windowsLook()), 1);
   // Guest room 316 takes over from its painted window as the camera comes close: the pane marks where the room shows through
-  const mark = new THREE.Scene(); add(mark, new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.66).translate(WINDOW_316.x, WINDOW_316.y - 0.06, WINDOW_316.z + 0.002), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp })));
+  const mark = new THREE.Scene(), pane = new THREE.PlaneGeometry(1.06, 0.66).translate(WINDOW_316.x, WINDOW_316.y - 0.06, WINDOW_316.z + 0.002); add(mark, new THREE.Mesh(pane, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp })));
+  add(mark, new THREE.Mesh(pane, new THREE.ShaderMaterial({ vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position.z = gl_Position.w; }', fragmentShader: 'void main() {}', colorWrite: false, depthFunc: THREE.AlwaysDepth, stencilWrite: true, stencilWriteMask: 0, stencilFunc: THREE.EqualStencilFunc, stencilRef: 1 })), 1); // and empties the depth there, only there: flight needs the city's
   const veil = windowsLook(); veil.transparent = true; veil.depthWrite = false; Object.assign(veil, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
   Object.assign(veil, { depthTest: false, stencilWrite: true, stencilFunc: THREE.EqualStencilFunc, stencilRef: 1 });
   const own = city.windows.clone(), overlay = new THREE.Scene(); own.setDrawRange(ROOMS.findIndex((r) => r.n === 316) * 6, 6); add(overlay, new THREE.Mesh(own, veil));
@@ -71,11 +84,13 @@ function assemble(city, painted) {
   halo.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(lit.flatMap((l) => l.at)), 3)); halo.setAttribute('tone', new THREE.InstancedBufferAttribute(new Float32Array(lit.flatMap((l) => l.tone)), 4));
   add(main, new THREE.Mesh(halo, glowLook()), 11);
 
+  const heart = new THREE.Vector3(0, 1.42, 0).applyMatrix4(DESK_SPOT), robot = Object.assign(buildRobot(DESK_SPOT, () => robotLook(heart)), { heart }); main.add(robot.group);
+
   // Depth alone, drawn first: the costly part of a picture is then done once for every pixel, never for what is hidden
-  const depth = add(main, new THREE.Mesh(mergeGeometries(visible), shadowLook()), -1); depth.material.colorWrite = false; depth.material.side = THREE.FrontSide;
+  const early = Object.assign(shadowLook(), { colorWrite: false, side: THREE.FrontSide }); add(main, new THREE.Mesh(mergeGeometries(visible), early), -1); details.push(add(main, new THREE.Mesh(mergeGeometries(small), early), -1));
   const casting = new THREE.Scene(), leaves = shadowLook(sheet); add(casting, new THREE.Mesh(mergeGeometries(solid), shadowLook()));
   green.out.slice(0, 5).forEach((m) => { const s = add(casting, new THREE.InstancedMesh(m.geometry, leaves, m.count)); s.instanceMatrix = m.instanceMatrix; });
-  return { main, room, mark, overlay, veil, lines, casting };
+  return { main, room, mark, overlay, veil, lines, casting, robot, details };
 }
 
 const FULLSCREEN = 'out vec2 vT; void main() { vT = uv; gl_Position = vec4(position.xy, 0., 1.); }';
@@ -110,10 +125,10 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
     matrix.copy(toMap).multiply(s.eye.projectionMatrix).multiply(s.eye.matrixWorldInverse);
     renderer.setRenderTarget(s.target); renderer.clear(); renderer.render(world.casting, s.eye);
   }
-  const drawnSun = new THREE.Vector3(); let drawnOpen = -1, wideDue = false, rest = true;
-  function shadows(sun, open, both) { // in flight the two maps take turns, with a picture between them
-    if (!both && (rest = !rest)) return;
-    if (both || wideDue || drawnSun.distanceToSquared(sun) > 1e-9 || Math.abs(drawnOpen - open) > 1e-4) {
+  const drawnSun = new THREE.Vector3(); let drawnOpen = -1, wideDue = false, turn = 0;
+  function shadows(sun, open, both) { // in flight the two maps take turns, with two pictures between them
+    if (!both && (turn = (turn + 1) % 3)) return;
+    if (both || wideDue || drawnSun.distanceToSquared(sun) > SUN_STEP ** 2 || Math.abs(drawnOpen - open) > 1e-3) {
       const wide = wideDue; wideDue = !wideDue; drawnSun.copy(sun); drawnOpen = open;
       if (both || !wide) castShadow(near, sun, shared.uToNear.value); if (both || wide) castShadow(far, sun, shared.uToFar.value);
       if (both) wideDue = false;
@@ -125,14 +140,14 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
     const l = storyAt(s, shared.uRooms.value);
     shared.uNight.value = l.night; shared.uSun.value.copy(l.sun); shared.uSunCol.value.fromArray(l.glow).multiplyScalar(0.98);
     const day = 1 - l.night; shared.uSkyCol.value.set(0.43 * day + 0.018 * l.night, 0.46 * day + 0.024 * l.night, 0.51 * day + 0.042 * l.night);
-    shared.uHaze.value.fromArray(l.sky); shared.uExposure.value = 0.95 + 0.2 * l.night; shared.uOpen.value = l.open; shared.uThreads.value = l.threads;
+    shared.uHaze.value.fromArray(l.sky); shared.uExposure.value = 0.95 + 0.2 * l.night; shared.uOpen.value = l.open; world.robot.pose(l.hands); shared.uThreads.value = l.threads;
     world.lines.visible = l.threads > 0.002; ZONES[''].uLampGain.value = 0.1 + 1.6 * l.night; for (const z of ['@lobby', '@kitchen']) ZONES[z].uLampGain.value = 1.25 + 0.75 * l.night; return l;
   }
 
   // ---------- Reflections: the scene photographs its surroundings once, by day and by night ----------
   function photograph() {
     const spots = [['', [9, 5, 11], world.main, [-60, 0, -60], [60, 60, 60]], ['@lobby', [0.2, 0.95, 2], world.main, [-3.86, 0.2, -0.15], [3.86, 1.69, 3.86]], ['@kitchen', [2.56, 1.18, -0.82], world.main, [0.22, 0.2, -3.74], [3.86, 1.69, 1.48]], ['@316', [ROOM_316.x + 1, ROOM_316.y + 1.5, ROOM_316.z], world.room, [ROOM_316.x - 4.5, ROOM_316.y, ROOM_316.z - 3.5], [ROOM_316.x + 4.5, ROOM_316.y + 2.9, ROOM_316.z + 3.5]]];
-    shared.uRaw.value = 1; shared.uMirror.value = 0;
+    shared.uRaw.value = 1; shared.uMirror.value = 0; world.robot.group.visible = false;
     const shots = [];
     for (const [time, s] of [['uDay', 0], ['uDark', PLACE_AT.robotics]]) {
       const l = setStory(s); shadows(l.sun, 0, true); world.lines.visible = false;
@@ -147,9 +162,14 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
   }
     // ---------- Camera: a 16:9 picture that covers the window, as the stills do ----------
   let width = 1, height = 1, full = [1, 1], scale = 0.6; // window, its picture at rest, and how much coarser a moving one is
+  function fit(t) { // to the coarseness of now; only the picture about to be drawn, for the one before is still read
+    const [w, h] = full.map((x) => Math.round(x * scale)); if (t.width === w && t.height === h) return;
+    t.setSize(w, h); t.depthTexture.dispose(); Object.assign(t.depthTexture.image, { width: w, height: h });
+  }
   function aim(s, jx = 0, jy = 0) { // jx, jy: a shift smaller than a pixel, as a share of the picture
-    const p = cameraAt(s), n = clamp((Math.hypot(p.pos[0], p.pos[2]) - 7) * 0.08, 0.02, 1.5), px = 2 * Math.tan(THREE.MathUtils.degToRad(p.fov / 2)) / Math.max(height, width * 9 / 16) * n;
-    const left = (jx - FOCAL_X) * width * px, top = (0.5 + jy) * height * px;
+    const p = cameraAt(s), n = clamp((Math.hypot(p.pos[0], p.pos[2]) - 7) * 0.08, 0.02, 1.5), slim = PHONE.matches;
+    const px = 2 * Math.tan(THREE.MathUtils.degToRad(p.fov / 2)) / Math.max(height, width * 9 / 16) * n * (slim ? 1 + 0.75 * p.fit : 1), side = p.fit * (slim ? 0.5 - FOCAL_X : 0.13), rise = slim ? p.fit * 0.24 : 0; // beside the text, or above it on a phone
+    const left = (jx - FOCAL_X - side) * width * px, top = (0.5 - rise + jy) * height * px;
     camera.near = n; camera.projectionMatrix.makePerspective(left, left + width * px, top, top - height * px, n, FAR); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.position.set(...p.pos); camera.lookAt(p.pos[0] + p.fwd[0], p.pos[1] + p.fwd[1], p.pos[2] + p.fwd[2]); camera.updateMatrixWorld();
   }
@@ -163,29 +183,39 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
 
   // ---------- One picture ----------
   const screen = (o) => new THREE.WebGLRenderTarget(1, 1, { generateMipmaps: false, ...o }), still = screen({ stencilBuffer: true }), sum = screen({ type: THREE.HalfFloatType, depthBuffer: false }), before = screen({ depthBuffer: false });
-  const moving = screen({ stencilBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedInt248Type, undefined, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat) });
-  let carried = screen({ depthBuffer: false }), next = screen({ depthBuffer: false });
+  const coarse = () => screen({ stencilBuffer: true, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedInt248Type, undefined, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat) });
+  let moving = coarse(), past = coarse(); // the coarse picture of now, and of a moment ago
+  let carried = screen({ type: 'UNSIGNED_INT_2_10_10_10_REV', internalFormat: 'RGB10_A2', depthBuffer: false }), next = carried.clone(); // ten bits a colour, so that small steps still add up
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), flat = new THREE.Scene(); quad.frustumCulled = false; flat.add(quad);
   const addUp = pass('in vec2 vT; uniform sampler2D uPic; uniform float uShare; out vec4 o; void main() { o = vec4(texture(uPic, vT).rgb, uShare); }', { uPic: null, uShare: 1 }, { transparent: true, blending: THREE.NormalBlending });
-  // Carries the last picture over to where the camera is now, and adds the new one: every picture is shifted a little, so detail builds up
-  const carry = pass(`precision highp sampler2D; in vec2 vT; uniform sampler2D uPic, uDeep, uLast; uniform vec2 uShift; uniform mat4 uBack; uniform float uFresh; out vec4 o;
+  const keep = pass('in vec2 vT; uniform sampler2D uPic; out vec4 o; void main() { o = vec4(texture(uPic, vT).rgb, 1.); }', { uPic: sum.texture }); // a flight sets off from the sharp picture at rest
+  // Carries the last picture over to where the camera is now, and adds the new one: every picture is shifted a little, so detail builds up.
+  // The city stands still, so what was seen before is right wherever it lay at the same distance: only there may it differ from the coarser new picture
+  const carry = pass(`precision highp sampler2D; in vec2 vT; uniform sampler2D uPic, uDeep, uDeepLast, uLast; uniform vec2 uShift; uniform mat4 uBack; uniform float uLens, uFresh, uTurn, uFine; out vec4 o;
     vec3 last(vec2 uv) { // a sharp (Catmull-Rom) look-up in five reads
       vec2 size = vec2(textureSize(uLast, 0)), p = uv * size, c = floor(p - .5) + .5, f = p - c, w0 = f * (-.5 + f * (1. - .5 * f)), w1 = 1. + f * f * (-2.5 + 1.5 * f), w2 = f * (.5 + f * (2. - 1.5 * f)), w3 = f * f * (-.5 + .5 * f), w = w1 + w2, m = (c + w2 / w) / size, a = (c - 1.) / size, b = (c + 2.) / size;
       vec4 s = vec4(texture(uLast, vec2(m.x, a.y)).rgb, 1.) * w.x * w0.y + vec4(texture(uLast, vec2(a.x, m.y)).rgb, 1.) * w0.x * w.y + vec4(texture(uLast, m).rgb, 1.) * w.x * w.y + vec4(texture(uLast, vec2(b.x, m.y)).rgb, 1.) * w3.x * w.y + vec4(texture(uLast, vec2(m.x, b.y)).rgb, 1.) * w.x * w3.y;
       return s.rgb / s.a; }
     void main() {
-      ivec2 top = textureSize(uPic, 0) - 1; vec2 q = (vT - uShift) * vec2(top + 1); ivec2 i = ivec2(clamp(q, vec2(0.), vec2(top))); vec2 f = fract(q) - .5;
-      vec3 c = texelFetch(uPic, i, 0).rgb, lo = c, hi = c; float d = texelFetch(uDeep, i, 0).r, near = exp(-2.2 * dot(f, f)), total = near; c *= near;
-      for (int k = 0; k < 4; k++) { ivec2 s = ivec2(k == 0 ? 1 : k == 1 ? -1 : 0, k == 2 ? 1 : k == 3 ? -1 : 0), j = clamp(i + s, ivec2(0), top); vec3 x = texelFetch(uPic, j, 0).rgb; vec2 e = vec2(s) - f; float w = exp(-2.2 * dot(e, e)); c += x * w; total += w; lo = min(lo, x); hi = max(hi, x); d = min(d, texelFetch(uDeep, j, 0).r); }
-      vec4 p = uBack * vec4(vec3(vT, d) * 2. - 1., 1.); vec2 was = p.xy / p.w * .5 + .5; bool known = uFresh < .5 && all(greaterThan(was, vec2(0.))) && all(lessThan(was, vec2(1.)));
-      c /= total; o = vec4(known ? mix(clamp(last(was), lo, hi), c, mix(.05, .16, near)) : c, 1.); }`, { uPic: moving.texture, uDeep: moving.depthTexture, uLast: null, uShift: new THREE.Vector2(), uBack: new THREE.Matrix4(), uFresh: 1 });
-  const show = pass(`in vec2 vT; uniform sampler2D uPic, uSharp, uBefore; uniform float uRest, uMix; out vec4 o;
+      vec2 size = vec2(textureSize(uPic, 0)), wide = 1. / size, q = (vT - uShift) * size, i = floor(q) + .5, at = i * wide, f = q - i;
+      vec3 c = textureLod(uPic, at, 0.).rgb, x0 = textureLodOffset(uPic, at, 0., ivec2(1, 0)).rgb, x1 = textureLodOffset(uPic, at, 0., ivec2(-1, 0)).rgb, x2 = textureLodOffset(uPic, at, 0., ivec2(0, 1)).rgb, x3 = textureLodOffset(uPic, at, 0., ivec2(0, -1)).rgb;
+      vec3 lo = min(c, min(min(x0, x1), min(x2, x3))), hi = max(c, max(max(x0, x1), max(x2, x3))), plain = (c + x0 + x1 + x2 + x3) / 5.;
+      float d = min(textureLod(uDeep, at, 0.).r, min(min(textureLodOffset(uDeep, at, 0., ivec2(1, 0)).r, textureLodOffset(uDeep, at, 0., ivec2(-1, 0)).r), min(textureLodOffset(uDeep, at, 0., ivec2(0, 1)).r, textureLodOffset(uDeep, at, 0., ivec2(0, -1)).r)));
+      float near = exp(-uFine * dot(f, f)); // uFine: a new sample counts for the one screen pixel it hit, not for its neighbours
+      vec3 crisp = textureLod(uPic, (i + sign(f) * smoothstep(.3, .7, abs(f))) * wide, 0.).rgb;
+      vec4 p = uBack * vec4(vec3(vT, d) * 2. - 1., 1.); p.xyz /= p.w; vec2 was = p.xy * .5 + .5; bool known = uFresh < .5 && all(greaterThan(was, vec2(0.))) && all(lessThan(was, vec2(1.)));
+      if (!known) { o = vec4(plain, 1.); return; }
+      float far = p.z + uLens; // one over how far away it was a moment ago; and what was seen there then
+      vec3 then = vec3(textureLod(uDeepLast, was - wide, 0.).r, textureLod(uDeepLast, was, 0.).r, textureLod(uDeepLast, was + wide, 0.).r) * 2. - 1. + uLens - far; float off = min(abs(then.x), min(abs(then.y), abs(then.z))) / abs(far);
+      float same = 1. - smoothstep(.015, .04, off); vec3 room = (hi - lo) * .5 * same + .06 * same;
+      o = vec4(mix(clamp(last(was), lo - room, hi + room), mix(plain, crisp, same), mix(mix(.45, .015, same), mix(.6, .1, same), near)) + (fract(52.9829189 * fract(dot(gl_FragCoord.xy + uTurn * 5.588238, vec2(.06711056, .00583715)))) - .5) / 1023., 1.); }`, { uPic: null, uDeep: null, uDeepLast: null, uLast: null, uLens: 0, uTurn: 0, uFine: 2.2, uShift: new THREE.Vector2(), uBack: new THREE.Matrix4(), uFresh: 1 });
+  const show = pass(`in vec2 vT; uniform sampler2D uPic, uSharp, uBefore; uniform float uRest, uMix, uEdge; out vec4 o;
     void main() { vec3 c = texture(uPic, vT).rgb;
       if (uRest < 1.) { vec2 e = 1. / vec2(textureSize(uPic, 0)); vec3 n = texture(uPic, vT + vec2(0., e.y)).rgb, s = texture(uPic, vT - vec2(0., e.y)).rgb, w = texture(uPic, vT - vec2(e.x, 0.)).rgb, r = texture(uPic, vT + vec2(e.x, 0.)).rgb; // crisper edges while moving, without halos
-        c = mix(clamp(c + (c * 4. - n - s - w - r) * .3, min(c, min(min(n, s), min(w, r))), max(c, max(max(n, s), max(w, r)))), texture(uSharp, vT).rgb, uRest); }
+        c = mix(clamp(c + (c * 4. - n - s - w - r) * uEdge, min(c, min(min(n, s), min(w, r))), max(c, max(max(n, s), max(w, r)))), texture(uSharp, vT).rgb, uRest); }
       else c = texture(uSharp, vT).rgb;
        if (uMix < 1.) c = mix(texture(uBefore, vT).rgb, c, uMix);
-      o = vec4(c + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255., 1.); }`, { uPic: null, uSharp: sum.texture, uBefore: before.texture, uRest: 0, uMix: 1 });
+      o = vec4(c + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255., 1.); }`, { uPic: null, uSharp: sum.texture, uBefore: before.texture, uRest: 0, uMix: 1, uEdge: 0.3 });
   const blit = (material, target) => { quad.material = material; renderer.setRenderTarget(target); renderer.render(flat, camera); };
   const roomMaterials = new Set(); world.room.traverse((m) => m.material && roomMaterials.add(m.material));
   roomMaterials.forEach((m) => Object.assign(m, { stencilFunc: THREE.EqualStencilFunc, stencilRef: 1, stencilWriteMask: 0 }));
@@ -197,11 +227,12 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
     if (!entered) shadows(sun, l.open, soft);
     shared.uEye.value.copy(camera.position); shared.uPixel.value.set(2 / target.width, 2 / target.height);
     renderer.setRenderTarget(target); renderer.clear();
+    const away = camera.position.distanceTo(world.robot.heart); world.robot.group.visible = away < ROBOT_REACH; for (const m of world.details) m.visible = away < DETAIL_REACH;
     if (!entered) renderer.render(world.main, camera);
     if (close > ROOM_REACH) return;
     if (!entered) renderer.render(world.mark, camera);
     aimInside(); shared.uEye.value.setFromMatrixPosition(inside.matrixWorld); roomMaterials.forEach((m) => { m.stencilWrite = !entered; });
-    renderer.clearDepth(); renderer.render(world.room, inside);
+    if (entered) renderer.clearDepth(); renderer.render(world.room, inside);
     shared.uEye.value.copy(camera.position); world.veil.uniforms.uFade.value = smooth((close - ROOM_REACH * 0.45) / (ROOM_REACH * 0.5));
     if (!entered && world.veil.uniforms.uFade.value) renderer.render(world.overlay, camera);
   }
@@ -217,20 +248,23 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
     if ((to - at > 0) === (next > to) || Math.abs(next - to) < 2e-4) { next = to; speed = 0; }
     at = next;
   }
-  const seen = new THREE.Matrix4(), was = new THREE.Matrix4(); let turnOf = 0;
+  const seen = new THREE.Matrix4(), was = new THREE.Matrix4(); let turnOf = 0, lensWas = 0;
   function fly() { // one picture of the flight
-    turnOf = turnOf % 16 + 1; draw(at, moving, turnOf); const u = carry.uniforms; u.uShift.value.set((halton(turnOf, 2) - 0.5) / moving.width, (halton(turnOf, 3) - 0.5) / moving.height);
-    aim(at); was.copy(seen); seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); u.uBack.value.copy(seen).invert().premultiply(was); u.uLast.value = carried.texture;
+    turnOf = turnOf % 16 + 1; [moving, past] = [past, moving]; fit(moving); draw(at, moving, turnOf); const u = carry.uniforms, lens = camera.projectionMatrix.elements;
+    u.uPic.value = moving.texture; u.uDeep.value = moving.depthTexture; u.uDeepLast.value = past.depthTexture; u.uTurn.value = turnOf; u.uFine.value = Math.max(2.2, 2 * (full[0] / moving.width) ** 2); u.uLens.value = lensWas; u.uShift.value.set((halton(turnOf, 2) - 0.5) / moving.width, (halton(turnOf, 3) - 0.5) / moving.height);
+    aim(at); was.copy(seen); seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); u.uBack.value.copy(seen).invert(); u.uBack.value.premultiply(was); u.uLast.value = carried.texture; lensWas = lens[10];
     blit(carry, next); [carried, next] = [next, carried]; show.uniforms.uPic.value = carried.texture; u.uFresh.value = 0;
   }
   function frame(now) {
     const dt = clamp((now - last) / 1000, 0, 0.05); last = now; raf = 0;
     if (speed) pace += (dt * 1000 - pace) * 0.06;
-    if (pace > SLOW_MS && scale > MIN_SCALE) { scale = Math.max(MIN_SCALE, scale * 0.85); pace = FRAME_MS; moving.setSize(...full.map((x) => Math.round(x * scale))); }
+    if (pace > SLOW_MS && scale > MIN_SCALE) { scale = Math.max(MIN_SCALE, scale * 0.85); pace = FRAME_MS; }
     if (Math.abs(goal() - at) > JUMP) { show.uniforms.uBefore.value = null; blit(show, before); show.uniforms.uBefore.value = before.texture; at = goal(); speed = 0; mix = 0; carry.uniforms.uFresh.value = 1; } // menu links dissolve to the new place
     else follow(dt);
     mix = Math.min(1, mix + dt / DISSOLVE_S); show.uniforms.uMix.value = smooth(mix);
-    if (at !== drawnAt || dirty) { fly(); drawnAt = at; dirty = false; refined = 0; onMove(at); }
+    if (at !== drawnAt || dirty) {
+      if (refined >= REFINE_SHOW && !dirty) { blit(keep, next); [carried, next] = [next, carried]; show.uniforms.uEdge.value = 0; }
+      show.uniforms.uEdge.value = Math.min(0.3, show.uniforms.uEdge.value + 0.02); fly(); drawnAt = at; dirty = false; refined = 0; onMove(at); }
     else if (refined < REFINE && (refined < REFINE_SHOW * 2 || (pause = !pause))) { // the first ones at once, then every other turn, so the graphics card is free the moment the reader scrolls on
       draw(at, still, ++refined, true); addUp.uniforms.uPic.value = still.texture; addUp.uniforms.uShare.value = 1 / refined; blit(addUp, sum); }
     show.uniforms.uRest.value = Math.min(1, refined / REFINE_SHOW);
@@ -241,17 +275,20 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
 
   /** Finds how fine a moving picture may be on this graphics card: two timed pictures give the cost of a picture and of a pixel. */
   function tune() {
-    const time = (k) => { moving.setSize(Math.round(full[0] * k), Math.round(full[1] * k)); const one = new Uint8Array(4); let best = Infinity; for (let i = 0; i < 4; i++) { const t = performance.now(); drawnOpen = -1; fly(); renderer.readRenderTargetPixels(carried, 0, 0, 1, 1, one); if (i) best = Math.min(best, performance.now() - t); } return best; };
+    const time = (k) => { scale = k; const one = new Uint8Array(4); let best = Infinity; for (let i = 0; i < 4; i++) { const t = performance.now(); drawnOpen = -1; fly(); renderer.readRenderTargetPixels(moving, 0, 0, 1, 1, one); if (i) best = Math.min(best, performance.now() - t); } return best; };
     const small = time(0.5), large = time(0.9), perArea = Math.max(1e-3, (large - small) / (0.81 - 0.25)), base = small - perArea * 0.25;
     scale = clamp(Math.sqrt(Math.max(0, FRAME_MS - base) / perArea), MIN_SCALE, MAX_SCALE);
   }
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(MAX_PIXELS / (w * h))); width = w; height = h; full = [Math.round(w * ratio), Math.round(h * ratio)];
-    renderer.setPixelRatio(1); renderer.setSize(...full, false); for (const t of [still, sum, before, carried, next]) t.setSize(...full); carry.uniforms.uFresh.value = 1; moving.setSize(...full.map((x) => Math.round(x * scale)));
+    renderer.setPixelRatio(1); renderer.setSize(...full, false); for (const t of [still, sum, before, carried, next]) t.setSize(...full); carry.uniforms.uFresh.value = 1;
     dirty = true; wake();
   }
   resize(); aim(at); await Promise.all([world.main, world.room, world.casting, world.overlay].map((s) => renderer.compileAsync(s, camera)));
   photograph(); tune(); if (lost || renderer.getContext().isContextLost()) throw new Error('Graphics were lost while loading'); ready = true; new ResizeObserver(resize).observe(canvas); resize();
-  return { wake, get at() { return at; }, get resting() { return refined >= REFINE && mix === 1; }, get scale() { return scale; } };
+  const tip = new THREE.Vector3();
+  /** Where hand i is on the page, in pixels */
+  const handAt = (i) => { tip.copy(world.robot.tips[i]).project(camera); return [(tip.x * 0.5 + 0.5) * width, (0.5 - tip.y * 0.5) * height]; };
+  return { wake, handAt, get at() { return at; }, get resting() { return refined >= REFINE && mix === 1; }, get scale() { return scale; } };
 }
