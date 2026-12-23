@@ -26,16 +26,9 @@ const form = document.getElementById('su-form');
 const status = document.getElementById('su-status');
 form.addEventListener('submit', (e) => {
   e.preventDefault();
-  form.querySelectorAll('.f').forEach((f) => f.classList.remove('bad'));
-  const bad = [...form.elements].filter((el) => el.willValidate && !el.checkValidity());
-  if (bad.length) {
-    bad.forEach((el) => el.closest('.f')?.classList.add('bad'));
-    status.textContent = `Check ${bad.length === 1 ? 'the highlighted field' : `the ${bad.length} highlighted fields`}.`;
-    bad[0].focus();
-    return;
-  }
+  if (!formIsReady(form, status)) return; // talk.js
   if (form.company.value) return; // honeypot filled: a bot
   // ponytail: preview only. Not sent anywhere: POST FormData to the real sign-up endpoint before going live.
-  status.textContent = `Thanks, ${form.firstName.value.trim()}. We’ll contact you to set up onboarding.`;
+  status.textContent = `Thanks, ${form.firstName.value.trim()}. We’ll contact you with the next steps.`;
   form.reset();
 });

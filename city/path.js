@@ -13,16 +13,18 @@ const PLACES = {
   hero: { t: [0, 7, 0], az: 0.62, el: 0.12, d: 52.114 }, drift: { t: [0, 6.4, 0], az: 0.95, el: 0.05, d: 40.533 },
   shift: { t: [-7.35, 0.56, 6.1], az: 0.35, el: 0.2, d: 17.371 }, flow: { t: [0, 8.4, 0], az: 0.9, el: 0.22, d: 57.904 },
   lobbyGlass: gate(-2.45, 1.05, 3.87, 0, 1.35), team: { t: [-1.9, 0.86, 0.1], az: -0.135, el: 0.04, d: 3.55, fov: 44 },
-  // Manas at the front desk, one place for each hand. fit: moves the picture sideways so all six arms are clear of the text (live.js, aim)
-  ...Object.fromEntries([-0.2, -0.15, -0.06, 0.07, 0.15, 0.19].map((az, i) => [`job${i + 1}`, { t: [-2.55, 0.97, 0.4], az, el: 0.045, d: 1.6, fov: 44, fit: 1 }])),
+  // Manas at the front desk. fit: moves the picture sideways so all six arms are clear of the text (live.js, aim)
+  desk: { t: [-2.55, 0.97, 0.4], az: -0.2, el: 0.045, d: 1.6, fov: 44, fit: 1 },
   corner: { t: [1, 2.6, 1.5], az: 0.78, el: 0.16, d: 19 }, kitchenGlass: gate(3.87, 1.05, 0.6, Math.PI / 2, 1.5),
   t0630: { t: [0.9, 0.8, -1.3], az: 0.983, el: 0.05, d: 3.25, fov: 44 }, t0800: { t: [0, 6.75, 0], az: 0.8, el: 0.08, d: 37.638 },
   t1115: { t: [1.963, floorY(3) + 0.06, 2.7], az: 0, el: 0, d: 1, fov: 44.5 }, t1400: { t: [-7.4, 0.46, -2.6], az: 0.3, el: 0.62, d: 28.952 },
   t1700: { t: [1.5, 0.66, -7], az: 1.6, el: 0.85, d: 21.714 }, t2330: { t: [0, 6.6, 0], az: 0.7, el: 0.12, d: 46.324 },
   hood: { t: [0, 14.2, 0], az: 0.6, el: 0.18, d: 63.695 }, robotics: { t: [0, 6.75, 0], az: 1.08, el: 0.05, d: 33.295 }, future: { t: [0, 8, 0], az: 0.6, el: 0.18, d: 52.114 },
 };
-const ROUTE = [['hero', 0], ['drift', 5], ['shift', 8], ['flow', 8], ['lobbyGlass', 9], ['job1', 6], ['job2', 3], ['job3', 3], ['job4', 3], ['job5', 3], ['job6', 3], ['team', 4], ['lobbyGlass', 6], ['corner', 7], ['kitchenGlass', 7], ['t0630', 6], ['kitchenGlass', 6],
-  ['t0800', 9], ['t1115', 13], ['t1400', 12], ['t1700', 9], ['t2330', 9], ['hood', 6], ['robotics', 8], ['future', 7]];
+/** The desk is seen a little more from one side for each of the six jobs; live.js turns it as a job is picked */
+export const DESK = PLACES.desk, DESK_TURN = [-0.2, -0.15, -0.06, 0.07, 0.15, 0.19];
+// The page flies this far. The other places stay: the stills were drawn there, and the trees were planted clear of the flights between them (inTheWay)
+const ROUTE = [['hero', 0], ['drift', 5], ['lobbyGlass', 9], ['desk', 6], ['lobbyGlass', 6], ['flow', 9], ['future', 7]];
 let sum = 0;
 const STOPS = ROUTE.map(([name, long]) => ({ name, at: (sum += long) }));
 export const LENGTH = sum;
@@ -48,7 +50,7 @@ const STORY = { // sky; sun: height, colour, strength; threads, floors open; roo
   robotics: ['#15171B', [0.6, '#9fb4e8', 0.29], 0.15, 0, (n, l) => (pick(n) < 70 ? teal : l)],
   future: ['#E6E6E3', [0.32, '#fff1df', 3.1], 1, 0, (n, l) => (pick(n) < 40 ? teal : l)],
 };
-const LIT_AS = { ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`job${i}`, 'team'])), lobbyGlass: 'team', corner: 'hero', kitchenGlass: 't0630' };
+const LIT_AS = { desk: 'team', lobbyGlass: 'team', corner: 'hero', kitchenGlass: 't0630' };
 const lightOf = (name) => {
   const [sky, [high, col, strong], threads, open, room] = STORY[LIT_AS[name] ?? name], night = strong < 1 ? 1 : 0, turn = (PLACES[name].fov && PLACES[name].d > 1.5 ? 0.62 : PLACES[name].az) - 0.62, c = Math.cos(turn), s = Math.sin(turn);
   const hex = new THREE.Color(sky); // the sun turns with the camera, so every place keeps its key light from front right
@@ -88,7 +90,7 @@ export function storyAt(s, rooms = new Float32Array(ROOMS.length * 3)) {
   const [a, b, u] = legAt(s), [p, q] = [a, b].map((name) => lights.get(name) ?? lights.set(name, lightOf(name)).get(name));
   for (let i = 0; i < rooms.length; i++) rooms[i] = mix(p.rooms[i], q.rooms[i], u);
   const list = (k) => p[k].map((x, i) => mix(x, q[k][i], u));
-  return { night: mix(p.night, q.night, u), sky: list('sky'), haze: list('haze'), glow: list('glow'), sun: p.sun.clone().lerp(q.sun, u).normalize(), threads: mix(p.threads, q.threads, u), open: mix(p.open, q.open, u), rooms, hands: [1, 2, 3, 4, 5, 6].map((i) => (a === `job${i}` ? 1 - u : 0) + (b === `job${i}` ? u : 0)) };
+  return { night: mix(p.night, q.night, u), sky: list('sky'), haze: list('haze'), glow: list('glow'), sun: p.sun.clone().lerp(q.sun, u).normalize(), threads: mix(p.threads, q.threads, u), open: mix(p.open, q.open, u), rooms, atDesk: (a === 'desk' ? 1 - u : 0) + (b === 'desk' ? u : 0) };
 }
 
 /** True where a tree or lamp post at (x, z) would stand between the camera and the window it is flying to. */

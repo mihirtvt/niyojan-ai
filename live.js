@@ -7,7 +7,7 @@ import { buildCity } from './city/city.js';
 import { ROOM_316, DESK_SPOT } from './city/rooms.js';
 import { buildRobot } from './city/robot.js';
 import { plantGreenery, leafSheet } from './city/trees.js';
-import { cameraAt, storyAt, PLACE_AT, WINDOW_316, INSIDE_316 } from './city/path.js';
+import { cameraAt, storyAt, DESK, DESK_TURN, PLACE_AT, WINDOW_316, INSIDE_316 } from './city/path.js';
 export { PLACE_AT };
 import { ROOMS } from './city/hotel.js';
 import { LOOK, PAINTED, ZONES, shared, surface, windowsLook, glassLook, leafLook, skyLook, threadLook, glowLook, coreLook, depthLook, robotLook } from './city/look.js';
@@ -15,6 +15,7 @@ import { LOOK, PAINTED, ZONES, shared, surface, windowsLook, glassLook, leafLook
 const VERSION = 'city3';                 // of the files in assets/city
 const FOCAL_X = 0.615;                   // the camera looks at this share of the width, clear of the text (object-position in styles.css)
 const SMOOTH_S = 0.2, MAX_SPEED = 23;   // camera follow: settling time, and top speed on the route per second
+const TURN_S = 0.16;                     // how quickly a picked hand comes forward and the view turns to it
 const JUMP = 40, DISSOLVE_S = 0.6;       // further than this (a menu link) dissolves instead of racing through the flight
 const FRAME_MS = 16.7, SLOW_MS = 36;     // a picture's turn on the screen, and the pace at which pictures get lighter (battery savers hold every page to 33)
 const CREEP = 0.004;                     // a move too small to see is left out
@@ -106,29 +107,36 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
   const city = buildCity(), world = assemble(city, textures.painted), camera = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, FAR), inside = new THREE.Camera();
   inside.matrixWorldAutoUpdate = false;
 
+  // ---------- The job at the front desk: its hand comes forward. 1.5 is halfway from the second job to the third ----------
+  let job = 0; const hands = [1, 0, 0, 0, 0, 0];
+  function turn(dt) { // eases towards the job; true while something still moves
+    const k = 1 - Math.exp(-dt / TURN_S), ease = (from, to) => (Math.abs(to - from) < 0.002 ? to : from + (to - from) * k), was = hands.join() + DESK.az;
+    hands.forEach((h, i) => { hands[i] = ease(h, Math.max(0, 1 - Math.abs(i - job))); }); const a = Math.floor(job), b = Math.ceil(job); DESK.az = ease(DESK.az, DESK_TURN[a] + (DESK_TURN[b] - DESK_TURN[a]) * (job - a));
+    return was !== hands.join() + DESK.az;
+  }
+  const pick = (i) => { if (i !== job) { job = i; dirty = true; wake(); } };
+
   // ---------- Light for a place on the route ----------
   function setStory(s) {
     const l = storyAt(s, shared.uRooms.value);
     shared.uNight.value = l.night; shared.uSun.value.copy(l.sun); shared.uSunCol.value.fromArray(l.glow).multiplyScalar(0.98);
     const day = 1 - l.night; shared.uSkyCol.value.set(0.43 * day + 0.018 * l.night, 0.46 * day + 0.024 * l.night, 0.51 * day + 0.042 * l.night);
-    shared.uHaze.value.fromArray(l.sky); shared.uExposure.value = 0.95 + 0.2 * l.night; shared.uOpen.value = l.open; world.robot.pose(l.hands); shared.uThreads.value = l.threads;
+    shared.uHaze.value.fromArray(l.sky); shared.uExposure.value = 0.95 + 0.2 * l.night; shared.uOpen.value = l.open; world.robot.pose(hands.map((h) => h * l.atDesk)); shared.uThreads.value = l.threads;
     world.lines.visible = l.threads > 0.002; ZONES[''].uLampGain.value = 0.1 + 1.6 * l.night; for (const z of ['@lobby', '@kitchen']) ZONES[z].uLampGain.value = 1.25 + 0.75 * l.night;
   }
 
-  // ---------- Reflections: the scene photographs its surroundings once, by day and by night ----------
+  // ---------- Reflections: the scene photographs its surroundings once ----------
   function photograph() {
     const spots = [['', [9, 5, 11], world.main, [-60, 0, -60], [60, 60, 60]], ['@lobby', [0.2, 0.95, 2], world.main, [-3.86, 0.2, -0.15], [3.86, 1.69, 3.86]], ['@kitchen', [2.56, 1.18, -0.82], world.main, [0.22, 0.2, -3.74], [3.86, 1.69, 1.48]], ['@316', [ROOM_316.x + 1, ROOM_316.y + 1.5, ROOM_316.z], world.room, [ROOM_316.x - 4.5, ROOM_316.y, ROOM_316.z - 3.5], [ROOM_316.x + 4.5, ROOM_316.y + 2.9, ROOM_316.z + 3.5]]];
     shared.uRaw.value = 1; shared.uMirror.value = 0; world.robot.group.visible = false;
     const shots = [];
-    for (const [time, s] of [['uDay', 0], ['uDark', PLACE_AT.robotics]]) {
-      setStory(s); world.lines.visible = false;
-      for (const [zone, at, scene, lo, hi] of spots) {
-        const target = new THREE.WebGLCubeRenderTarget(MIRROR_SIZE, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), eye = new THREE.CubeCamera(0.02, 400, target);
-        eye.position.set(...at); eye.updateMatrixWorld(); shared.uEye.value.copy(eye.position); eye.update(renderer, scene); shots.push([zone, time, target.texture]);
-        ZONES[zone].uBoxLo.value.set(...lo); ZONES[zone].uBoxHi.value.set(...hi); ZONES[zone].uBoxAt.value.set(...at);
-      }
+    setStory(0); world.lines.visible = false;
+    for (const [zone, at, scene, lo, hi] of spots) {
+      const target = new THREE.WebGLCubeRenderTarget(MIRROR_SIZE, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), eye = new THREE.CubeCamera(0.02, 400, target);
+      eye.position.set(...at); eye.updateMatrixWorld(); shared.uEye.value.copy(eye.position); eye.update(renderer, scene); shots.push([zone, target.texture]);
+      ZONES[zone].uBoxLo.value.set(...lo); ZONES[zone].uBoxHi.value.set(...hi); ZONES[zone].uBoxAt.value.set(...at);
     }
-    for (const [zone, time, texture] of shots) ZONES[zone][time].value = texture;
+    for (const [zone, texture] of shots) ZONES[zone].uDay.value = ZONES[zone].uDark.value = texture; // ponytail: the page has no night now; photograph again after dark if it comes back
     shared.uRaw.value = 0; shared.uMirror.value = 1;
   }
   // ---------- Camera: a 16:9 picture that covers the window, as the stills do ----------
@@ -199,6 +207,7 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
     if (Math.abs(goal() - at) > JUMP) { show.uniforms.uBefore.value = null; blit(show, before); show.uniforms.uBefore.value = before.texture; at = goal(); speed = 0; mix = 0; } // menu links dissolve to the new place
     else follow(dt);
     mix = Math.min(1, mix + dt / DISSOLVE_S); show.uniforms.uMix.value = smooth(mix);
+    if (turn(dt)) dirty = true;
     if (at !== drawnAt || dirty) { draw(at, moving); drawnAt = at; dirty = false; refined = 0; onMove(at); }
     else if (refined < REFINE && (refined < REFINE_SHOW * 2 || (pause = !pause))) { // the first ones at once, then every other turn, so the graphics card is free the moment the reader scrolls on
       draw(at, still, ++refined); addUp.uniforms.uPic.value = still.texture; addUp.uniforms.uShare.value = 1 / refined; blit(addUp, sum);
@@ -221,5 +230,5 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
   const tip = new THREE.Vector3();
   /** Where hand i is on the page, in pixels */
   const handAt = (i) => { tip.copy(world.robot.tips[i]).project(camera); return [(tip.x * 0.5 + 0.5) * width, (0.5 - tip.y * 0.5) * height]; };
-  return { wake, handAt, get at() { return at; }, get resting() { return refined >= REFINE && mix === 1; }, get scale() { return scale; } };
+  return { wake, pick, handAt, get at() { return at; }, get resting() { return refined >= REFINE && mix === 1; }, get scale() { return scale; } };
 }

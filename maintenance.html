@@ -4,105 +4,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maintenance — Manas by Niyojan</title>
-<meta name="description" content="Anyone on the team just tells Manas what is broken. It logs the ticket, sends the right engineer, tracks the job to done and tells everyone who needs to know.">
+<title>Repairs — Manas by Niyojan</title>
+<meta name="description" content="Anyone on your team just tells Manas what is broken. It writes it down, sends the right person, follows the repair until it is done, and tells everyone who needs to know.">
 <meta name="theme-color" content="#E6E6E3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=city3">
-<link rel="stylesheet" href="departments.css?v=city3">
+<link rel="stylesheet" href="styles.css?v=city5">
+<link rel="stylesheet" href="departments.css?v=city5">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="dept">
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
   <a class="brand" href="index.html" aria-label="Niyojan home"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg><span>Niyojan</span></a>
-  <nav aria-label="Departments" class="nav-links">
-    <a href="departments.html">All departments</a>
-    <a href="front-desk.html">Front desk</a>
-    <a href="housekeeping.html">Housekeeping</a>
-    <a href="maintenance.html" aria-current="page">Maintenance</a>
-    <a href="sales.html">Sales</a>
-    <a href="procurement.html">Procurement</a>
-    <a href="revenue.html">Revenue</a>
+  <button type="button" class="btn btn-sm btn-ghost menu" popovertarget="menu">Menu</button>
+  <nav aria-label="Main" class="nav-links" id="menu" popover onclick="this.hidePopover()">
+    <a href="index.html#jobs">What it does</a>
+    <a href="how-it-works.html">How it works</a>
+    <a href="departments.html">Inside the hotel</a>
+    <a href="index.html#questions">Questions</a>
+    <a href="partner-hotels.html">Earn money</a>
   </nav>
-  <button type="button" class="btn btn-sm btn-cta" popovertarget="talk">Bring Manas to your hotel</button>
+  <button type="button" class="btn btn-sm btn-cta" data-talk="hotel">Talk to us</button>
 </header>
 <main id="main">
   <section class="intro">
-    <p class="crumb"><a href="departments.html">Departments</a><span aria-hidden="true">/</span>Maintenance</p>
-    <h1>Say it once. Manas sees it fixed.</h1>
-    <p class="lede">Anyone on the team just tells Manas what is broken. It logs the ticket, sends the right engineer, tracks the job to done and tells everyone who needs to know.</p>
-    <div class="actions"><button type="button" class="btn btn-cta" popovertarget="talk">Bring Manas to your hotel</button><a class="btn btn-ghost" href="departments.html#maintenance">See it in the hotel</a></div>
+    <p class="crumb"><a href="departments.html">Inside the hotel</a><span aria-hidden="true">/</span>Repairs</p>
+    <h1>Say it once. It gets fixed.</h1>
+    <p class="lede">Anyone on your team just tells Manas what is broken. It writes it down, sends the right person, follows the repair until it is done, and tells everyone who needs to know.</p>
+    <div class="actions"><button type="button" class="btn btn-cta" data-talk="hotel">Talk to us about your hotel</button><a class="btn btn-ghost" href="departments.html#maintenance">See the whole hotel</a></div>
   </section>
-  <section class="stage floor" data-theme="dark" aria-label="Maintenance at work">
+  <section class="stage floor" data-theme="dark" aria-label="Repairs at work">
     <svg class="art room" style="--focus:0.52" viewBox="0 0 1200 640" role="img" aria-label="The bathroom of room 316: an engineer kneels at the open sink cabinet with a wrench and a toolbox"><g class="k"><path d="M0 40L1200 40" class="n" pathLength="1"/><path d="M0 54L1200 54" class="n d" pathLength="1"/><path d="M0 588L1200 588" class="n d" pathLength="1"/><path d="M0 600L1200 600" class="n" pathLength="1"/></g><g class="k"><path d="M60 40V600M78 40V600" class="n" pathLength="1"/><rect x="54" y="170" width="30" height="14" rx="3" pathLength="1"/><rect x="54" y="420" width="30" height="14" rx="3" pathLength="1"/><path d="M78 252H250V54M78 270H268V54" class="n" pathLength="1"/><ellipse cx="164" cy="261" rx="20" ry="20" pathLength="1"/><path d="M164 241V281M144 261H184" class="n" pathLength="1"/></g><g class="k"><path d="M150 600L196 330H226L272 600M196 330L188 316H234L226 330" class="n" pathLength="1"/><path d="M190 370L232 370" class="n" pathLength="1"/><path d="M181.7 416L240.3 416" class="n" pathLength="1"/><path d="M173.4 462L248.6 462" class="n" pathLength="1"/><path d="M165.1 508L256.9 508" class="n" pathLength="1"/><path d="M156.8 554L265.2 554" class="n" pathLength="1"/><path d="M226 330L300 600" class="n d" pathLength="1"/></g><g class="k"><path d="M500 110L1200 110" class="n d" pathLength="1"/><path d="M500 156L1200 156" class="n d" pathLength="1"/><path d="M500 202L1200 202" class="n d" pathLength="1"/><path d="M500 248L1200 248" class="n d" pathLength="1"/><path d="M500 294L1200 294" class="n d" pathLength="1"/><path d="M500 340L1200 340" class="n d" pathLength="1"/><path d="M520 54L520 386" class="n d" pathLength="1"/><path d="M612 54L612 386" class="n d" pathLength="1"/><path d="M704 54L704 386" class="n d" pathLength="1"/><path d="M796 54L796 386" class="n d" pathLength="1"/><path d="M888 54L888 386" class="n d" pathLength="1"/><path d="M980 54L980 386" class="n d" pathLength="1"/><path d="M1072 54L1072 386" class="n d" pathLength="1"/><path d="M1164 54L1164 386" class="n d" pathLength="1"/></g><g class="k"><rect x="570" y="128" width="230" height="206" rx="10" pathLength="1"/><rect x="580" y="138" width="210" height="186" rx="6" class="d" pathLength="1"/><path d="M604 214L664 154M622 226L692 156" class="n d" pathLength="1"/><ellipse cx="620" cy="98" rx="13" ry="13" pathLength="1"/><ellipse cx="684" cy="98" rx="13" ry="13" pathLength="1"/><ellipse cx="748" cy="98" rx="13" ry="13" pathLength="1"/><path d="M600 80L770 80" class="n" pathLength="1"/></g><g class="k"><rect x="530" y="398" width="320" height="16" rx="3" pathLength="1"/><path d="M610 398q8 -34 74 -34q66 0 76 34z" pathLength="1"/><rect x="546" y="414" width="288" height="178" pathLength="1"/><path d="M546 414L520 436V612L546 592Z" pathLength="1"/><path d="M834 414L862 436V612L834 592Z" pathLength="1"/><ellipse cx="526" cy="520" rx="4" ry="4" pathLength="1"/><ellipse cx="856" cy="520" rx="4" ry="4" pathLength="1"/></g><g class="k"><path d="M684 364V338q0 -16 -16 -16h-10M668 364h34" class="n" pathLength="1"/><path d="M694 364V336q0 -26 -26 -26h-10v14" class="n" pathLength="1"/><ellipse cx="702" cy="352" rx="6" ry="6" pathLength="1"/><path d="M656 340q-7 10 0 14q7 -4 0 -14z" class="t drip" pathLength="1"/></g><g class="k"><path d="M690 414L690 486L724 486L724 452L834 452" class="tube " stroke-width="17" pathLength="1"/><path d="M690 414L690 486L724 486L724 452L834 452" class="core" stroke-width="14"/><rect x="680" y="444" width="20" height="12" rx="2" pathLength="1"/><rect x="752" y="443" width="12" height="19" rx="2" pathLength="1"/><path d="M660 546h64l-8 46h-48z" pathLength="1"/><path d="M660 546q32 -34 64 0" class="n" pathLength="1"/></g><g class="k"><g transform="translate(470 600) scale(1 1)"><path d="M44 -152L76 -108.5L128 -110" class="tube " stroke-width="18" pathLength="1"/><path d="M44 -152L76 -108.5L128 -110" class="core" stroke-width="15"/><ellipse cx="128" cy="-110" rx="7.5" ry="7.5" pathLength="1"/><path d="M-13 -82L-5 -13.5L-74 -12" class="tube " stroke-width="24" pathLength="1"/><path d="M-13 -82L-5 -13.5L-74 -12" class="core" stroke-width="21"/><path d="M-85 -13h20q14 3 17 13h-37z" pathLength="1"/><path d="M-3 -82L65.8 -77.4L44 -12" class="tube " stroke-width="24" pathLength="1"/><path d="M-3 -82L65.8 -77.4L44 -12" class="core" stroke-width="21"/><path d="M33 -13h20q14 3 17 13h-37z" pathLength="1"/><path d="M-31 -80L19 -154Q24 -174 44 -176Q65 -173 67 -152L14 -80Z" pathLength="1"/><path d="M-31 -92h45v13h-45z" class="h" pathLength="1"/><rect x="-28" y="-82" width="14" height="22" rx="2" pathLength="1"/><g transform="translate(48 -200) scale(1 1)"><path d="M-16 -3C-19 -25 -4 -31 6 -29C17 -27 19 -16 18 -9L24 2L18 4L18 12Q17 19 7 18L3 18L2 27L-11 27L-10 14Q-15 8 -16 -3Z" pathLength="1"/><path d="M-18 -8C-18 -30 -4 -36 8 -33C17 -31 19 -23 19 -18L36 -14L35 -10L-18 -8Z" class="h" pathLength="1"/></g><path d="M44 -152L95.9 -137.1L176 -116" class="tube " stroke-width="18" pathLength="1"/><path d="M44 -152L95.9 -137.1L176 -116" class="core" stroke-width="15"/><ellipse cx="176" cy="-116" rx="7.5" ry="7.5" pathLength="1"/></g><g transform="translate(652 484) scale(1 1)"><path d="M-14 4L22 -4L24 6L-12 14Z" pathLength="1"/><path d="M20 -8q12 -8 20 2l-9 3l1 8l9 2q-8 10 -19 1z" pathLength="1"/></g></g><g class="k"><path d="M306 560h92v40h-92z" pathLength="1"/><path d="M306 560l10 -16h72l10 16" pathLength="1"/><path d="M332 544v-14h40v14" class="n" pathLength="1"/><rect x="346" y="568" width="12" height="10" rx="2" pathLength="1"/><path d="M322 544l-10 -34M384 544l14 -26l8 4" class="n" pathLength="1"/></g><g class="k"><path d="M930 470h250M940 470q-2 104 46 110h138q46 -6 46 -110" pathLength="1"/><path d="M986 580l-8 20M1124 580l8 20" class="n" pathLength="1"/><path d="M1150 470V150q0 -22 -22 -22h-34" class="n" pathLength="1"/><path d="M1066 140h56l-10 -20h-36z" pathLength="1"/><path d="M1074 152L1070 184" class="n d" pathLength="1"/><path d="M1087 152L1084 184" class="n d" pathLength="1"/><path d="M1100 152L1098 184" class="n d" pathLength="1"/><path d="M1113 152L1112 184" class="n d" pathLength="1"/><path d="M916 96h270" class="n" pathLength="1"/><path d="M920 96q22 170 -6 340h54q20 -170 0 -340z" pathLength="1"/><path d="M936 110q12 150 2 316M954 110q6 150 0 316" class="n d" pathLength="1"/></g></svg>
     <div class="note">
       <p class="where">Manas at work, an example</p>
-      <ul class="log"><li><span>Faucet leaking, room 316</span><span class="state"><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Logged</b></span></li><li><span>Ticket 4471, Marco</span><span class="state"><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Sent</b></span></li><li><span>Room 316</span><span class="state"><i class="was" aria-hidden="true">Fixing</i><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Verified</b></span></li></ul>
+      <ul class="log"><li><span>Leaking faucet, room 316</span><span class="state"><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Written down</b></span></li><li><span>Marco</span><span class="state"><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Sent</b></span></li><li><span>Room 316</span><span class="state"><i class="was" aria-hidden="true">Fixing</i><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Checked</b></span></li></ul>
     </div>
   </section>
   <section class="run" aria-labelledby="run-h">
-    <h2 id="run-h">How it runs, start to finish.</h2>
+    <h2 id="run-h">What happens, step by step.</h2>
     <ol class="line">
-      <li><b>Team</b><span>Leak reported</span><small>Voice</small></li>
-      <li class="by-manas"><b>Manas</b><span>Logs ticket</span><small>Tasks</small></li>
-      <li class="by-manas"><b>Manas</b><span>Routes engineer</span><small>Tasks</small></li>
-      <li><b>Engineer</b><span>Says it is fixed</span><small>Voice</small></li>
-      <li class="by-manas"><b>Manas</b><span>Verifies, closes</span><small>Tasks</small></li>
-      <li class="result"><b>Result</b><span>Fix verified and closed</span></li>
+      <li><b>Your team</b><span>Says what is broken</span></li>
+      <li class="by-manas"><b>Manas</b><span>Writes it down</span></li>
+      <li class="by-manas"><b>Manas</b><span>Sends the right person</span></li>
+      <li><b>Engineer</b><span>Says it is fixed</span></li>
+      <li class="by-manas"><b>Manas</b><span>Checks the repair</span></li>
+      <li class="result"><b>Result</b><span>Fixed, and checked</span></li>
     </ol>
   </section>
   <section class="say" aria-labelledby="say-h">
-    <h2 id="say-h">Nobody logs in. They just ask.</h2>
-    <div class="panel chat" role="group" aria-label="Example conversation">
-      <div class="msg you"><span class="who-says">Housekeeper</span><p>Manas, the faucet’s leaking in 316.</p></div>
-      <div class="msg manas"><span class="avatar" aria-hidden="true"></span><div><p>Logged ticket 4471 and sent it to Marco as high priority. I’ll track it.</p></div></div>
+    <h2 id="say-h">You just ask.</h2>
+    <div class="talking" role="group" aria-label="Example conversation">
+      <p class="says"><b>Housekeeper</b><span>“The faucet is leaking in room 316.”</span></p>
+      <p class="says manas"><b>Manas</b><span>“I have written it down and sent Marco. I will follow it until it is fixed.”</span></p>
     </div>
   </section>
   <nav class="others" aria-labelledby="others-h">
-    <h2 id="others-h">The same Manas runs the other floors.</h2>
+    <h2 id="others-h">Manas also helps with</h2>
     <ul>
-      <li><a href="front-desk.html"><b>Front desk and guests</b><span>Checks guests in and answers every request, at any hour.</span></a></li>
-      <li><a href="housekeeping.html"><b>Housekeeping</b><span>Assigns the rooms, then verifies every one.</span></a></li>
-      <li><a href="sales.html"><b>Sales and groups</b><span>Answers leads, holds the space and follows up.</span></a></li>
-      <li><a href="procurement.html"><b>Procurement</b><span>Sees what is running low and places the order.</span></a></li>
-      <li><a href="revenue.html"><b>Revenue and booking</b><span>Sets the rates and keeps every booking channel in step.</span></a></li>
+      <li><a href="front-desk.html"><b>Front desk and guests</b><span>Checks guests in and answers them at any hour.</span></a></li>
+      <li><a href="housekeeping.html"><b>Housekeeping</b><span>Gives out the rooms, then checks every one.</span></a></li>
+      <li><a href="sales.html"><b>Events and groups</b><span>Answers people who want to book an event, and calls them back.</span></a></li>
+      <li><a href="procurement.html"><b>Supplies</b><span>Sees what is running low and orders more.</span></a></li>
+      <li><a href="revenue.html"><b>Room prices and bookings</b><span>Sets your room prices and keeps every booking site the same.</span></a></li>
     </ul>
   </nav>
 </main>
 <footer class="footer">
   <div class="footer-top">
     <a class="brand" href="index.html" aria-label="Niyojan home"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg><span>Niyojan</span></a>
-    <p>Niyojan builds Manas, the brain that runs your hotel.</p>
+    <p>Niyojan makes Manas, a computer assistant that helps run hotels.</p>
   </div>
   <div class="footer-cols">
-    <nav aria-label="All departments">
-      <h2>Departments</h2>
+    <nav aria-label="What Manas does">
+      <h2>What Manas does</h2>
       <a href="front-desk.html">Front desk and guests</a>
       <a href="housekeeping.html">Housekeeping</a>
-      <a href="maintenance.html">Maintenance</a>
-      <a href="sales.html">Sales and groups</a>
-      <a href="procurement.html">Procurement</a>
-      <a href="revenue.html">Revenue and booking</a>
+      <a href="maintenance.html">Repairs</a>
+      <a href="sales.html">Events and groups</a>
+      <a href="procurement.html">Supplies</a>
+      <a href="revenue.html">Room prices and bookings</a>
     </nav>
-    <nav aria-label="Product">
-      <h2>Product</h2>
-      <a href="index.html#shift">How Manas works</a>
-      <a href="index.html#workflows">Workflows</a>
-      <a href="index.html#day">A day with Manas</a>
-      <a href="partner-hotels.html">Partner hotels</a>
+    <nav aria-label="More">
+      <h2>More</h2>
+      <a href="how-it-works.html">How it works</a>
+      <a href="departments.html">Inside the hotel</a>
+      <a href="partner-hotels.html">Earn money with your team</a>
+      <button type="button" data-talk="robotics">Robotics labs and investors</button>
     </nav>
   </div>
 </footer>
 
-<!-- ponytail: preview only, nothing is sent: connect a real contact form before real visitors use this -->
-<div class="talk sheet" id="talk" popover role="dialog" aria-labelledby="talk-h">
-  <h2 id="talk-h">Message sent</h2>
-  <p>Thanks for reaching out to Niyojan.</p>
-  <button type="button" class="btn btn-sm" popovertarget="talk" popovertargetaction="hide" autofocus>Close</button>
-</div>
-<script src="departments.js?v=city3" defer onerror="document.documentElement.classList.remove('js')"></script>
+<!-- ponytail: preview only, nothing is sent: connect the form in talk.js before real visitors use this -->
+<dialog class="talk sheet" id="talk" aria-labelledby="talk-h" data-lenis-prevent>
+  <form novalidate>
+    <button type="button" class="close" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12m0-12L6 18"/></svg></button>
+    <h2 id="talk-h">Tell us about your hotel.</h2>
+    <p class="lede">Fill in this short form to reach us.</p>
+    <div class="fields">
+      <div class="f"><label for="talk-name">Your name</label><input id="talk-name" name="name" autocomplete="name" required autofocus></div>
+      <div class="f"><label for="talk-email">Email</label><input id="talk-email" name="email" type="email" autocomplete="email" spellcheck="false" required></div>
+      <div class="f"><label for="talk-place">Hotel or company</label><input id="talk-place" name="company" autocomplete="organization" required></div>
+      <div class="f"><label for="talk-as">You are a</label><select id="talk-as" name="as" required><option value="">Choose one</option><option>Hotel owner or manager</option><option>Robotics lab</option><option>Investor</option><option>Something else</option></select></div>
+      <div class="f wide"><label for="talk-text">Message <span class="hint">(optional)</span></label><textarea id="talk-text" name="message" rows="3"></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="talk-web">Leave this field empty</label><input id="talk-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="su-status" role="status"></p>
+    </div>
+    <button type="submit" class="btn btn-cta">Send message</button>
+  </form>
+  <div class="sent" hidden>
+    <h2 id="sent-h">Message sent</h2>
+    <p class="lede">Thanks for reaching out to Niyojan.</p>
+    <button type="button" class="btn" data-close>Close</button>
+  </div>
+</dialog>
+<script src="talk.js?v=city5" defer></script>
+
+<script src="departments.js?v=city5" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

@@ -1,41 +1,52 @@
-// Writes the department pages: departments.html (the hotel cut open, floor by floor) and one page per department.
+// Writes how-it-works.html, departments.html (the hotel cut open, floor by floor) and one page per department,
+// and puts the same menu and footer on the two pages written by hand (index.html, partner-hotels.html).
 // Run after changing a text or a drawing:  node tools/pages.mjs
 import fs from 'fs';
-import { room, roof, storey } from './drawings.mjs';
-const V = 'city3', out = new URL('../', import.meta.url);
+import { room, roof } from './drawings.mjs';
+const V = 'city5', out = new URL('../', import.meta.url);
 
 /** Top floor first, as the building is walked from the roof down. log: what Manas is doing there; [text, state, needs attention first] */
 const DEPARTMENTS = [
-  { id: 'revenue', name: 'Revenue and booking', floor: 'Ninth floor', short: 'Sets the rates and keeps every booking channel in step.', drawing: 'A revenue office: one person at a laptop, another holding a tablet, with a rate chart on the wall',
-    title: 'The right rate, on every channel.', lede: 'Manas updates your prices, watches how many rooms are left and keeps every booking channel saying the same thing.',
-    log: [['Room rates', 'Updated'], ['Rooms left to sell', 'Matched'], ['Booking channels', 'In step']],
-    steps: [['Manas', 'Reads bookings', 'PMS'], ['Manas', 'Checks rooms left', 'Inventory'], ['Manas', 'Sets the rate', 'Your rates'], ['Manas', 'Updates channels', 'Booking channels'], ['Manager', 'Asks for proof', 'Voice']], result: 'One rate, everywhere',
-    who: 'General manager', ask: 'Are all our channels showing the same rate?', reply: 'Yes. Every channel matches your rates and the rooms you have left.' },
-  { id: 'sales', name: 'Sales and groups', floor: 'Eighth floor', short: 'Answers leads, holds the space and follows up.', drawing: 'A ballroom with a chandelier and laid tables, where an event planner shows two guests a checklist',
-    title: 'No enquiry left waiting.', lede: 'Manas answers each lead, holds the room for the event and follows up, so your team spends its time with the guest instead of the inbox.',
-    log: [['New event enquiry', 'Answered'], ['Convention room', 'Held'], ['Follow-up', 'Scheduled']],
-    steps: [['Guest', 'Asks about an event', 'Phone or chat'], ['Manas', 'Checks the space', 'Events'], ['Manas', 'Holds the room', 'Events'], ['Manas', 'Follows up', 'Phone or chat'], ['Sales team', 'Agrees the details', 'In person']], result: 'Event on the books',
-    who: 'Guest in 714', ask: 'Can we have a meeting room for three this afternoon?', reply: 'I’ve held the convention room for three. Anything else?' },
-  { id: 'housekeeping', name: 'Housekeeping', floor: 'Fourth floor', short: 'Assigns the rooms, then verifies every one.', drawing: 'Room 412: a housekeeper makes the bed, with a full cart waiting in the corridor',
-    title: 'Every room assigned, cleaned and verified.', lede: 'Each housekeeper finds their rooms already assigned. As they finish, Manas sees the room, checks it against your standard and updates the PMS itself.',
-    log: [['Room 410', 'Verified'], ['Room 411', 'Verified'], ['Room 412', 'Verified', 'Cleaning']],
-    steps: [['Guest', 'Leaves', 'PMS'], ['Manas', 'Assigns room', 'Tasks'], ['Housekeeper', 'Says “412 ready”', 'Voice'], ['Manas', 'Verifies room', 'Checklist'], ['Manas', 'Marks ready', 'PMS']], result: 'Room back on sale',
-    who: 'Housekeeping lead', ask: 'Did room 412 get cleaned?', reply: 'Yes. Verified at 9:42&nbsp;am, and the PMS is updated.' },
-  { id: 'maintenance', name: 'Maintenance', floor: 'Third floor', short: 'Opens the ticket, sends an engineer and checks the fix.', drawing: 'The bathroom of room 316: an engineer kneels at the open sink cabinet with a wrench and a toolbox',
-    title: 'Say it once. Manas sees it fixed.', lede: 'Anyone on the team just tells Manas what is broken. It logs the ticket, sends the right engineer, tracks the job to done and tells everyone who needs to know.',
-    log: [['Faucet leaking, room 316', 'Logged'], ['Ticket 4471, Marco', 'Sent'], ['Room 316', 'Verified', 'Fixing']],
-    steps: [['Team', 'Leak reported', 'Voice'], ['Manas', 'Logs ticket', 'Tasks'], ['Manas', 'Routes engineer', 'Tasks'], ['Engineer', 'Says it is fixed', 'Voice'], ['Manas', 'Verifies, closes', 'Tasks']], result: 'Fix verified and closed',
-    who: 'Housekeeper', ask: 'Manas, the faucet’s leaking in 316.', reply: 'Logged ticket 4471 and sent it to Marco as high priority. I’ll track it.' },
-  { id: 'front-desk', name: 'Front desk and guests', floor: 'Lobby', short: 'Checks guests in and answers every request, at any hour.', drawing: 'The hotel lobby: two guests with a suitcase are welcomed at the front desk',
-    title: 'Every guest answered, at any hour.', lede: 'Manas matches each guest to a ready room, takes calls and requests day and night, and offers the upgrade or the late checkout a guest would gladly pay for.',
-    log: [['Late checkout, room 714', 'Sold, $40'], ['Dinner at 8&nbsp;pm', 'Booked'], ['PMS', 'Updated']],
-    steps: [['Guest', 'Asks', 'WhatsApp'], ['Manas', 'Checks room', 'PMS'], ['Manas', 'Quotes rate', 'Your rates'], ['Manas', 'Updates booking', 'PMS'], ['Manas', 'Tells team', 'Tasks']], result: 'Late checkout sold',
-    who: 'Guest in 714', ask: 'Any chance of a 2&nbsp;pm checkout?', reply: '2&nbsp;pm is yours for $40. I’ve also booked your 8&nbsp;pm dinner.' },
-  { id: 'procurement', name: 'Procurement', floor: 'Storeroom', short: 'Sees what is running low and places the order.', drawing: 'The storeroom: shelves with two empty places marked for reorder, and a delivery van at the loading door',
-    title: 'The shelf is full before anyone asks.', lede: 'Manas watches your stock, reorders from your approved vendor when something drops below par and tracks the delivery to the door.',
-    log: [['Towels', 'Reordered', 'Below par'], ['Coffee', 'Reordered', 'Below par'], ['Delivery', 'Thursday']],
-    steps: [['Manas', 'Watches stock', 'Inventory'], ['Manas', 'Spots shortfall', 'Inventory'], ['Manas', 'Reorders', 'Procurement'], ['Manas', 'Tracks delivery', 'Inventory'], ['Team', 'Gets a summary', 'Daily close']], result: 'Never runs short',
-    who: 'General manager', ask: 'Are we short of anything this week?', reply: 'Towels and coffee dipped below par. Reordered from your approved vendor, arriving Thursday.' },
+  { id: 'revenue', name: 'Room prices and bookings', menu: 'Room prices', floor: 'Ninth floor', short: 'Sets your room prices and keeps every booking site the same.', drawing: 'An office: one person at a laptop, another holding a tablet, with a price chart on the wall',
+    title: 'The right price on every booking site.', lede: 'Manas updates your room prices, watches how many rooms are left, and makes sure every booking site shows the same thing.',
+    log: [['Room prices', 'Updated'], ['Rooms left', 'Counted'], ['Booking sites', 'All the same']],
+    steps: [['Manas', 'Looks at your bookings'], ['Manas', 'Counts the rooms left'], ['Manas', 'Sets the price, from your own rates'], ['Manas', 'Updates every booking site'], ['You', 'Ask, and see the proof']], result: 'One price everywhere',
+    who: 'Manager', ask: 'Are our prices the same on every booking site?', reply: 'Yes. Every site shows the same price.' },
+  { id: 'sales', name: 'Events and groups', menu: 'Events', floor: 'Eighth floor', short: 'Answers people who want to book an event, and calls them back.', drawing: 'A ballroom with a chandelier and laid tables, where an event planner shows two guests a checklist',
+    title: 'Nobody who asks is left waiting.', lede: 'When someone asks about an event or a group booking, Manas answers, keeps the room for them and follows up. Your team spends its time with the guest.',
+    log: [['New event request', 'Answered'], ['Meeting room', 'Kept for them'], ['Follow-up', 'Planned']],
+    steps: [['Guest', 'Asks about an event'], ['Manas', 'Checks the room is free'], ['Manas', 'Keeps the room for them'], ['Manas', 'Follows up'], ['Your team', 'Agrees the details']], result: 'The event is booked',
+    who: 'Guest in 714', ask: 'Can we have a meeting room for three this afternoon?', reply: 'I have kept the convention room for you. Anything else?' },
+  { id: 'housekeeping', name: 'Housekeeping', menu: 'Housekeeping', floor: 'Fourth floor', short: 'Gives out the rooms, then checks every one.', drawing: 'Room 412: a housekeeper makes the bed, with a full cart waiting in the corridor',
+    title: 'Every room cleaned, and every room checked.', lede: 'Each housekeeper starts the day with their rooms already given to them. When a room is done, Manas checks it against your standard and tells the front desk.',
+    log: [['Room 410', 'Checked'], ['Room 411', 'Checked'], ['Room 412', 'Checked', 'Cleaning']],
+    steps: [['Guest', 'Leaves the room'], ['Manas', 'Gives the room to a housekeeper'], ['Housekeeper', 'Says “412 is ready”'], ['Manas', 'Checks the room'], ['Manas', 'Tells the front desk']], result: 'The room can be sold again',
+    who: 'Head housekeeper', ask: 'Did room 412 get cleaned?', reply: 'Yes. I checked it at 9:42 this morning, and the front desk knows.' },
+  { id: 'maintenance', name: 'Repairs', menu: 'Repairs', floor: 'Third floor', short: 'Writes it down, sends someone, and checks it is fixed.', drawing: 'The bathroom of room 316: an engineer kneels at the open sink cabinet with a wrench and a toolbox',
+    title: 'Say it once. It gets fixed.', lede: 'Anyone on your team just tells Manas what is broken. It writes it down, sends the right person, follows the repair until it is done, and tells everyone who needs to know.',
+    log: [['Leaking faucet, room 316', 'Written down'], ['Marco', 'Sent'], ['Room 316', 'Checked', 'Fixing']],
+    steps: [['Your team', 'Says what is broken'], ['Manas', 'Writes it down'], ['Manas', 'Sends the right person'], ['Engineer', 'Says it is fixed'], ['Manas', 'Checks the repair']], result: 'Fixed, and checked',
+    who: 'Housekeeper', ask: 'The faucet is leaking in room 316.', reply: 'I have written it down and sent Marco. I will follow it until it is fixed.' },
+  { id: 'front-desk', name: 'Front desk and guests', menu: 'Front desk', floor: 'Ground floor', short: 'Checks guests in and answers them at any hour.', drawing: 'The hotel lobby: two guests with a suitcase are welcomed at the front desk',
+    title: 'Every guest gets an answer, day or night.', lede: 'Manas finds each guest a room that is ready, answers calls and messages at any hour, and offers extras a guest would gladly pay for, like leaving later.',
+    log: [['Late checkout, room 714', 'Sold for $40'], ['Dinner at 8&nbsp;pm', 'Booked'], ['Your team', 'Told']],
+    steps: [['Guest', 'Asks on WhatsApp'], ['Manas', 'Checks the room is free'], ['Manas', 'Gives the price'], ['Manas', 'Changes the booking'], ['Manas', 'Tells your team']], result: 'Late checkout sold',
+    who: 'Guest in 714', ask: 'Can I check out at 2&nbsp;pm?', reply: 'Yes. 2&nbsp;pm is yours for $40. I have also booked your 8&nbsp;pm dinner.' },
+  { id: 'procurement', name: 'Supplies', menu: 'Supplies', floor: 'Storeroom', short: 'Sees what is running low and orders more.', drawing: 'The storeroom: shelves with two empty places marked for reorder, and a delivery van at the loading door',
+    title: 'You never run out.', lede: 'Manas watches your supplies. When something is running low it orders more from the supplier you approved, and follows the delivery to your door.',
+    log: [['Towels', 'Ordered', 'Running low'], ['Coffee', 'Ordered', 'Running low'], ['Delivery', 'Thursday']],
+    steps: [['Manas', 'Watches your supplies'], ['Manas', 'Sees what is low'], ['Manas', 'Orders more'], ['Manas', 'Follows the delivery'], ['Your team', 'Gets a summary each evening']], result: 'The shelf is full',
+    who: 'Manager', ask: 'Are we short of anything this week?', reply: 'Towels and coffee were running low. I have ordered more. They arrive on Thursday.' },
+];
+
+/** One ordinary day, told with the stills of the 3D hotel */
+const DAY = [
+  { shot: 't0630', time: '6:30 am', title: 'Breakfast', text: 'Manas tells the kitchen how many guests to cook for, then checks breakfast is right before the first guest sits down.', said: '214 guests today. Make eggs for 180 and double the pastry.' },
+  { shot: 't0800', time: '8:00 am', title: 'Cleaning', text: 'Every housekeeper already has a list of rooms. As each room is finished, Manas checks it.', said: 'Fourth floor: 12 of 12 rooms checked.' },
+  { shot: 't1115', time: '11:15 am', title: 'Something breaks', text: 'A housekeeper sees a leaking faucet and tells Manas. It sends an engineer and follows the repair until it is done.', said: 'Room 316 is fixed. The front desk knows.' },
+  { shot: 't1400', time: '2:00 pm', title: 'A guest asks', text: 'One message is enough: a later checkout is sold, dinner is booked and a meeting room is kept.', said: '2&nbsp;pm is yours for $40. Anything else?' },
+  { shot: 't1700', time: '5:00 pm', title: 'Supplies', text: 'Manas sees what is running low and orders more, before anyone runs out.', said: 'Towels and coffee are ordered. They arrive on Thursday.' },
+  { shot: 't2330', time: '11:30 pm', title: 'End of the day', text: 'Manas adds up the day, points out anything that was missed, and tells the night team what they need to know.', said: 'The day is closed. The night team knows everything.' },
 ];
 
 const LISTED = ['front-desk', 'housekeeping', 'maintenance', 'sales', 'procurement', 'revenue'].map((id) => DEPARTMENTS.find((d) => d.id === id)); // the order in menus, as on the home page
@@ -43,10 +54,62 @@ const LISTED = ['front-desk', 'housekeeping', 'maintenance', 'sales', 'procureme
 const mark = '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg>';
 const brand = `<a class="brand" href="index.html" aria-label="Niyojan home">${mark}<span>Niyojan</span></a>`;
 const tick = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>';
-const talk = (label, cls = 'btn btn-cta') => `<button type="button" class="${cls}" popovertarget="talk">${label}</button>`;
+const talk = (label, cls = 'btn btn-cta', about = 'hotel') => `<button type="button" class="${cls}" data-talk="${about}">${label}</button>`;
 const log = (d) => `<ul class="log">${d.log.map(([what, done, first]) => `<li><span>${what}</span><span class="state">${first ? `<i class="was" aria-hidden="true">${first}</i>` : ''}<b>${tick}${done}</b></span></li>`).join('')}</ul>`;
 
-const page = ({ title, description, theme, body, main, here }) => `<!DOCTYPE html>
+const nav = (here) => `<header class="nav">
+  ${brand}
+  <button type="button" class="btn btn-sm btn-ghost menu" popovertarget="menu">Menu</button>
+  <nav aria-label="Main" class="nav-links" id="menu" popover onclick="this.hidePopover()">
+    ${[['index.html#jobs', 'What it does'], ['how-it-works.html', 'How it works'], ['departments.html', 'Inside the hotel'], ['index.html#questions', 'Questions'], ['partner-hotels.html', 'Earn money']].map(([to, label]) => `<a href="${to}"${here === to ? ' aria-current="page"' : ''}>${label}</a>`).join('\n    ')}
+  </nav>
+  ${talk('Talk to us', 'btn btn-sm btn-cta')}
+</header>`;
+const footer = `<footer class="footer">
+  <div class="footer-top">
+    ${brand}
+    <p>Niyojan makes Manas, a computer assistant that helps run hotels.</p>
+  </div>
+  <div class="footer-cols">
+    <nav aria-label="What Manas does">
+      <h2>What Manas does</h2>
+      ${LISTED.map((d) => `<a href="${d.id}.html">${d.name}</a>`).join('\n      ')}
+    </nav>
+    <nav aria-label="More">
+      <h2>More</h2>
+      <a href="how-it-works.html">How it works</a>
+      <a href="departments.html">Inside the hotel</a>
+      <a href="partner-hotels.html">Earn money with your team</a>
+      <button type="button" data-talk="robotics">Robotics labs and investors</button>
+    </nav>
+  </div>
+</footer>`;
+const popup = `<!-- ponytail: preview only, nothing is sent: connect the form in talk.js before real visitors use this -->
+<dialog class="talk sheet" id="talk" aria-labelledby="talk-h" data-lenis-prevent>
+  <form novalidate>
+    <button type="button" class="close" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12m0-12L6 18"/></svg></button>
+    <h2 id="talk-h">Tell us about your hotel.</h2>
+    <p class="lede">Fill in this short form to reach us.</p>
+    <div class="fields">
+      <div class="f"><label for="talk-name">Your name</label><input id="talk-name" name="name" autocomplete="name" required autofocus></div>
+      <div class="f"><label for="talk-email">Email</label><input id="talk-email" name="email" type="email" autocomplete="email" spellcheck="false" required></div>
+      <div class="f"><label for="talk-place">Hotel or company</label><input id="talk-place" name="company" autocomplete="organization" required></div>
+      <div class="f"><label for="talk-as">You are a</label><select id="talk-as" name="as" required><option value="">Choose one</option><option>Hotel owner or manager</option><option>Robotics lab</option><option>Investor</option><option>Something else</option></select></div>
+      <div class="f wide"><label for="talk-text">Message <span class="hint">(optional)</span></label><textarea id="talk-text" name="message" rows="3"></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="talk-web">Leave this field empty</label><input id="talk-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="su-status" role="status"></p>
+    </div>
+    <button type="submit" class="btn btn-cta">Send message</button>
+  </form>
+  <div class="sent" hidden>
+    <h2 id="sent-h">Message sent</h2>
+    <p class="lede">Thanks for reaching out to Niyojan.</p>
+    <button type="button" class="btn" data-close>Close</button>
+  </div>
+</dialog>
+<script src="talk.js?v=${V}" defer></script>`;
+
+const page = ({ title, description, theme, body, main, here, scripts = '' }) => `<!DOCTYPE html>
 <!-- Written by tools/pages.mjs: change the text there, then run it again -->
 <html lang="en" data-theme="${theme}">
 <head>
@@ -64,57 +127,28 @@ const page = ({ title, description, theme, body, main, here }) => `<!DOCTYPE htm
 </head>
 <body class="${body}">
 <a class="skip" href="#main">Skip to content</a>
-<header class="nav">
-  ${brand}
-  <nav aria-label="Departments" class="nav-links">
-    <a href="departments.html"${here === 'all' ? ' aria-current="page"' : ''}>All departments</a>
-    ${LISTED.map((d) => `<a href="${d.id}.html"${here === d.id ? ' aria-current="page"' : ''}>${d.name.replace(/ and .*/, '')}</a>`).join('\n    ')}
-  </nav>
-  ${talk('Bring Manas to your hotel', 'btn btn-sm btn-cta')}
-</header>
+${nav(here)}
 ${main}
-<footer class="footer">
-  <div class="footer-top">
-    ${brand}
-    <p>Niyojan builds Manas, the brain that runs your hotel.</p>
-  </div>
-  <div class="footer-cols">
-    <nav aria-label="All departments">
-      <h2>Departments</h2>
-      ${LISTED.map((d) => `<a href="${d.id}.html">${d.name}</a>`).join('\n      ')}
-    </nav>
-    <nav aria-label="Product">
-      <h2>Product</h2>
-      <a href="index.html#shift">How Manas works</a>
-      <a href="index.html#workflows">Workflows</a>
-      <a href="index.html#day">A day with Manas</a>
-      <a href="partner-hotels.html">Partner hotels</a>
-    </nav>
-  </div>
-</footer>
+${footer}
 
-<!-- ponytail: preview only, nothing is sent: connect a real contact form before real visitors use this -->
-<div class="talk sheet" id="talk" popover role="dialog" aria-labelledby="talk-h">
-  <h2 id="talk-h">Message sent</h2>
-  <p>Thanks for reaching out to Niyojan.</p>
-  <button type="button" class="btn btn-sm" popovertarget="talk" popovertargetaction="hide" autofocus>Close</button>
-</div>
+${popup}
+${scripts}
 <script src="departments.js?v=${V}" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>
 `;
 
-const walk = page({ title: 'Departments — one Manas on every floor of your hotel', description: 'Walk through the hotel floor by floor and see what Manas does for revenue, sales, housekeeping, maintenance, the front desk and procurement.', theme: 'dark', body: 'walk', here: 'all', main: `<main id="main">
+const walk = page({ title: 'Inside the hotel — what Manas does on each floor', description: 'Go through the hotel floor by floor and see how Manas helps with room prices, events, housekeeping, repairs, the front desk and supplies.', theme: 'dark', body: 'walk', here: 'departments.html', main: `<main id="main">
   <section class="roof">
     <div class="roof-copy">
-      <h1>Six departments. One Manas.</h1>
-      <p class="lede">Take the lift down through the hotel and see what it does on each floor.</p>
+      <h1>One helper on every floor.</h1>
+      <p class="lede">Go down through the hotel and see what Manas does on each floor.</p>
     </div>
     <div class="building">${roof}</div>
   </section>
   <div class="tower">
     <nav class="lift" aria-label="Floors">
-      ${DEPARTMENTS.map((d) => `<a href="#${d.id}">${d.name}</a>`).join('\n      ')}
+      ${DEPARTMENTS.map((d) => `<a href="#${d.id}">${d.menu}</a>`).join('\n      ')}
     </nav>
     <div class="shaft" aria-hidden="true"><span class="car"></span></div>
     <div class="floors">
@@ -126,23 +160,23 @@ ${DEPARTMENTS.map((d) => `      <section class="floor" id="${d.id}" aria-labelle
           ${log(d)}
           <a class="more" href="${d.id}.html">See how it works<span class="for"> for ${d.name.toLowerCase()}</span></a>
         </div>
-        <div class="building">${storey}${room(d.id, d.drawing)}</div>
+        <div class="building">${room(d.id, d.drawing)}</div>
       </section>`).join('\n')}
     </div>
   </div>
   <section class="end">
-    <h2>Bring one Manas to every floor.</h2>
-    <p class="lede">Your team keeps the tools it has. They just talk to Manas.</p>
-    ${talk('Bring Manas to your hotel')}
+    <h2>Would this help your hotel?</h2>
+    <p class="lede">Your team keeps the systems it has. They just talk to Manas.</p>
+    ${talk('Talk to us about your hotel')}
   </section>
 </main>` });
 
-const single = (d) => page({ title: `${d.name} — Manas by Niyojan`, description: d.lede.replace(/&nbsp;/g, ' '), theme: 'light', body: 'dept', here: d.id, main: `<main id="main">
+const single = (d) => page({ title: `${d.name} — Manas by Niyojan`, description: d.lede.replace(/&nbsp;/g, ' '), theme: 'light', body: 'dept', here: '', main: `<main id="main">
   <section class="intro">
-    <p class="crumb"><a href="departments.html">Departments</a><span aria-hidden="true">/</span>${d.name}</p>
+    <p class="crumb"><a href="departments.html">Inside the hotel</a><span aria-hidden="true">/</span>${d.name}</p>
     <h1>${d.title}</h1>
     <p class="lede">${d.lede}</p>
-    <div class="actions">${talk('Bring Manas to your hotel')}<a class="btn btn-ghost" href="departments.html#${d.id}">See it in the hotel</a></div>
+    <div class="actions">${talk('Talk to us about your hotel')}<a class="btn btn-ghost" href="departments.html#${d.id}">See the whole hotel</a></div>
   </section>
   <section class="stage floor" data-theme="dark" aria-label="${d.name} at work">
     ${room(d.id, d.drawing)}
@@ -152,26 +186,69 @@ const single = (d) => page({ title: `${d.name} — Manas by Niyojan`, descriptio
     </div>
   </section>
   <section class="run" aria-labelledby="run-h">
-    <h2 id="run-h">How it runs, start to finish.</h2>
+    <h2 id="run-h">What happens, step by step.</h2>
     <ol class="line">
-      ${d.steps.map(([who, what, where]) => `<li${who === 'Manas' ? ' class="by-manas"' : ''}><b>${who}</b><span>${what}</span><small>${where}</small></li>`).join('\n      ')}
+      ${d.steps.map(([who, what]) => `<li${who === 'Manas' ? ' class="by-manas"' : ''}><b>${who}</b><span>${what}</span></li>`).join('\n      ')}
       <li class="result"><b>Result</b><span>${d.result}</span></li>
     </ol>
   </section>
   <section class="say" aria-labelledby="say-h">
-    <h2 id="say-h">Nobody logs in. They just ask.</h2>
-    <div class="panel chat" role="group" aria-label="Example conversation">
-      <div class="msg you"><span class="who-says">${d.who}</span><p>${d.ask}</p></div>
-      <div class="msg manas"><span class="avatar" aria-hidden="true"></span><div><p>${d.reply}</p></div></div>
+    <h2 id="say-h">You just ask.</h2>
+    <div class="talking" role="group" aria-label="Example conversation">
+      <p class="says"><b>${d.who}</b><span>“${d.ask}”</span></p>
+      <p class="says manas"><b>Manas</b><span>“${d.reply}”</span></p>
     </div>
   </section>
   <nav class="others" aria-labelledby="others-h">
-    <h2 id="others-h">The same Manas runs the other floors.</h2>
+    <h2 id="others-h">Manas also helps with</h2>
     <ul>
       ${LISTED.filter((o) => o !== d).map((o) => `<li><a href="${o.id}.html"><b>${o.name}</b><span>${o.short}</span></a></li>`).join('\n      ')}
     </ul>
   </nav>
 </main>` });
 
-fs.writeFileSync(new URL('departments.html', out), walk);
-for (const d of DEPARTMENTS) fs.writeFileSync(new URL(`${d.id}.html`, out), single(d));
+const how = page({ title: 'How it works — a full day with Manas', description: 'See one ordinary hotel day with Manas, from breakfast to the end of the evening, and how it does a job from start to finish.', theme: 'light', body: 'how', here: 'how-it-works.html', scripts: `<script type="module" src="workflows.js?v=${V}"></script>`, main: `<main id="main">
+  <section class="intro">
+    <h1>One day with Manas.</h1>
+    <p class="lede">This is an ordinary day in a hotel. Manas is there from the first breakfast to the last light.</p>
+  </section>
+  <ol class="day">
+    ${DAY.map((m) => `<li>
+      <img src="assets/shots/${m.shot}.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+      <div><time>${m.time}</time><h2>${m.title}</h2><p>${m.text}</p><p class="said"><b>Manas:</b> “${m.said}”</p></div>
+    </li>`).join('\n    ')}
+  </ol>
+  <section class="flow-sheet" id="workflows" aria-labelledby="flow-h">
+    <div>
+      <h2 id="flow-h">From start to finish.</h2>
+      <p class="lede">Somebody talks. Manas does the work, checks it and writes it down. Pick an example.</p>
+    </div>
+    <div>
+      ${fs.readFileSync(new URL('tools/wheels.html', out), 'utf8').trim()}
+    </div>
+  </section>
+  <section class="senses" aria-labelledby="senses-h">
+    <h2 id="senses-h">What Manas can do.</h2>
+    <dl>
+      <div><dt>It sees</dt><dd>It looks at the work and checks it.</dd></div>
+      <div><dt>It talks</dt><dd>It speaks with your staff, your guests and people who call.</dd></div>
+      <div><dt>It acts</dt><dd>It works in your booking and job systems for you.</dd></div>
+      <div><dt>It decides</dt><dd>It plans the work and sends it to the right person.</dd></div>
+    </dl>
+  </section>
+  <section class="ahead" aria-labelledby="ahead-h">
+    <h2 id="ahead-h">What comes next: robots that learn from good work.</h2>
+    <div>
+      <p>Every job Manas checks is also a record of work done well by a skilled person. One day, that can teach robots to help in hotels.</p>
+      <p>Your people are not replaced. They are the experts the machines will learn from.</p>
+      ${talk('Talk to us about robotics', 'btn', 'robotics')}
+    </div>
+  </section>
+</main>` });
+
+const write = (name, html) => fs.writeFileSync(new URL(name, out), html);
+write('how-it-works.html', how); write('departments.html', walk); for (const d of DEPARTMENTS) write(`${d.id}.html`, single(d));
+for (const name of ['index.html', 'partner-hotels.html']) { // same menu, footer and message as everywhere else
+  const own = fs.readFileSync(new URL(name, out), 'utf8').replace(/\r\n/g, '\n'), top = nav(name), here = (part) => (name === 'index.html' ? part.replaceAll('index.html#', '#').replaceAll('href="index.html"', 'href="#hero"') : part);
+  write(name, own.replace(/<header class="nav">[\s\S]*?<\/header>/, () => here(top)).replace(/<footer class="footer"[\s\S]*?<\/footer>(\s*<!-- ponytail: preview only[\s\S]*?<script src="talk\.js[^\n]*)?/, () => here(footer).replace('class="footer"', name === 'index.html' ? 'class="footer" data-step="future"' : 'class="footer"') + '\n\n' + popup));
+}

@@ -121,7 +121,7 @@ export const ROOMS = { revenue, sales, housekeeping, maintenance, 'front-desk': 
 const FOCUS = { revenue: 0.45, sales: 0.52, housekeeping: 0.56, maintenance: 0.52, 'front-desk': 0.5, procurement: 0.44 }; // what a phone shows the middle of
 export const room = (name, label) => `<svg class="art room" style="--focus:${FOCUS[name]}" viewBox="0 0 1200 640" role="img" aria-label="${label}">${ROOMS[name].join('')}</svg>`;
 
-/** The roof with its sign, and the plain storeys between the rooms */
+/** The roof with its sign */
 const letters = { H: 'M0 0h16v32h26v-32h16v80h-16v-32h-26v32h-16z', O: 'M0 0h58v80h-58zM16 16v48h26v-48z', T: 'M0 0h58v16h-21v64h-16v-64h-21z', E: 'M0 0h54v16h-38v16h30v15h-30v17h38v16h-54z', L: 'M0 0h16v64h36v16h-52z' };
 export const roof = `<svg class="art" viewBox="0 0 1200 420" aria-hidden="true">${[
   K(towers(20, 400, [[0, 90, 150], [96, 70, 230], [930, 84, 190], [1022, 70, 120], [1100, 70, 250]])),
@@ -129,4 +129,3 @@ export const roof = `<svg class="art" viewBox="0 0 1200 420" aria-hidden="true">
   K([...'HOTEL'].map((c, i) => G(244 + i * 78, 250, P(letters[c]))), L(230, 336, 640, 336), L(230, 350, 640, 350), many(6, (i) => L(250 + i * 76, 336, 250 + i * 76, 372))),
   K(R(700, 300, 110, 72, 3), many(5, (i) => L(710, 314 + i * 11, 800, 314 + i * 11, 'd')), R(830, 316, 76, 56, 3), C(868, 344, 19), C(868, 344, 5), L(1000, 372, 1000, 190), L(988, 220, 1012, 220), L(992, 240, 1008, 240)),
 ].join('')}</svg>`;
-export const storey = `<svg class="art" viewBox="0 0 1200 230" aria-hidden="true">${K(L(0, 8, 1200, 8), L(0, 222, 1200, 222, 'd'), many(6, (i) => { const x = 62 + i * 190; return R(x, 48, 126, 138) + R(x + 9, 57, 108, 120, 0, 'd') + L(x + 63, 57, x + 63, 177, 'd') + L(x + 9, 98, x + 117, 98, 'd') + R(x - 8, 186, 142, 9); }))}</svg>`;

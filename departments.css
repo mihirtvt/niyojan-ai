@@ -4,7 +4,6 @@
 .walk { background: #000; }
 .walk::after, .dept::after { display: none; }   /* no column guides behind line drawings */
 .walk .nav { background: #000; border-color: transparent; }
-.nav-links [aria-current] { color: var(--ink); background: var(--track); font-weight: 500; }
 
 /* ---------- Drawings ---------- */
 .art { display: block; width: 100%; fill: var(--sheet); stroke: var(--line-art); stroke-width: 1.6; stroke-linejoin: round; }
@@ -27,11 +26,11 @@
 .art .k:nth-child(6) { --d: 0.4s; } .art .k:nth-child(7) { --d: 0.48s; } .art .k:nth-child(8) { --d: 0.56s; } .art .k:nth-child(n + 9) { --d: 0.64s; }
 
 /* ---------- The hotel, cut open ---------- */
-.roof { padding-top: 9rem; }
+.roof { padding-top: 7rem; }
 .roof-copy { padding-inline: var(--col-x); }
 .roof h1 { max-width: 12ch; }
 .roof .lede { max-width: 34rem; margin-top: 1.5rem; }
-.roof .building { margin: 1rem 0 0 calc(var(--col-x) + 13.5rem); border: 0; }
+.roof .building { margin: -5rem 0 0 calc(var(--col-x) + 13.5rem); border: 0; }
 .tower { display: grid; grid-template-columns: 11.5rem 2rem 1fr; padding-left: var(--col-x); }
 .lift { position: sticky; top: calc(50vh - 9rem); align-self: start; display: grid; }
 .lift a { display: flex; align-items: center; min-height: 44px; font-size: var(--step--1); color: var(--ink-soft); text-decoration: none; transition: color 0.3s var(--ease); }
@@ -47,10 +46,10 @@
 .floor { scroll-margin-top: -2rem; }
 .walk .floor { display: grid; grid-template-columns: 21rem minmax(0, 1fr); }
 .building { border-left: 1px solid var(--line-art); }
-.walk .note { position: sticky; top: calc(50vh - 11rem); z-index: 1; align-self: start; margin: 32vh -1.5rem 6rem 1.5rem; }
+.walk .note { position: sticky; top: calc(50vh - 11rem); z-index: 1; align-self: start; margin: 5rem -1.5rem 3rem 1.5rem; }
 .note { padding: 1.4rem 1.5rem 1.2rem; border-radius: var(--r-tile); background: #121516; border: 1px solid rgb(255 255 255 / 0.16); color: var(--ink); }
 .note h2 { font-size: var(--step-2); line-height: 1.12; margin-top: 0.3rem; }
-.note > p:not(.where) { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.45; color: var(--ink-soft); }
+.note > p:not(.where) { margin-top: 0.6rem; font-size: 1rem; line-height: 1.45; color: var(--ink-soft); }
 .where { font-size: var(--step--1); color: var(--signal-ink); }
 .log { margin: 1rem 0 0; padding: 0; list-style: none; font-size: var(--step--1); }
 .log li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 2.6rem; border-top: 1px solid var(--line); }
@@ -68,7 +67,7 @@
 .log li { --at: 0.5s; } .log li:nth-child(2) { --at: 1s; } .log li:nth-child(3) { --at: 1.5s; }
 .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.4rem; font-size: var(--step--1); font-weight: 500; text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: var(--signal); }
 .for { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.end { padding: 9rem var(--col-x) 8rem; border-top: 1px solid var(--line-art); }
+.end { padding: 6rem var(--col-x) 5rem; border-top: 1px solid var(--line-art); }
 .end .lede { margin: 1.25rem 0 2rem; }
 .end h2 { max-width: 16ch; }
 
@@ -91,12 +90,9 @@
 .line b { font-size: var(--step--1); font-weight: 500; color: var(--ink-soft); }
 .line .by-manas b { color: var(--signal-ink); }
 .line span { font-size: var(--step-1); font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; }
-.line small { margin-top: 0.3rem; font-size: var(--step--1); color: var(--ink-soft); }
 .say { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem; padding: 7rem 0; }
 .say h2 { max-width: 12ch; }
-.say .chat { margin: 0; padding: 1.75rem; background: #fff; }
-.say .msg.manas p { background: var(--bg); box-shadow: none; }
-.who-says { margin: 0 0.3rem 0.3rem; font-size: var(--step--1); color: var(--ink-soft); }
+.talking { display: grid; gap: 1.1rem; padding: 1.75rem; border-radius: var(--r-sheet); background: #fff; }
 .others { padding: 0 0 5rem; }
 .others h2 { max-width: 18ch; }
 .others ul { margin: 2.5rem 0 0; padding: 0; list-style: none; }
@@ -130,6 +126,6 @@
   .line li { padding: 0 0 1.6rem 1.75rem; border-top: 0; border-left: 2px solid var(--ink); }
   .line li::before { left: -9px; top: 2px; }
   .say { grid-template-columns: 1fr; gap: 2rem; padding: 4.5rem 0; }
-  .say .chat { padding: 1.1rem; }
+  .talking { padding: 1.2rem; }
   .others a { grid-template-columns: 1fr; gap: 0.25rem; }
 }

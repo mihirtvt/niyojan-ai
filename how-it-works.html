@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<!-- Written by tools/pages.mjs: change the text there, then run it again -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works — a full day with Manas</title>
+<meta name="description" content="See one ordinary hotel day with Manas, from breakfast to the end of the evening, and how it does a job from start to finish.">
+<meta name="theme-color" content="#E6E6E3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=city5">
+<link rel="stylesheet" href="departments.css?v=city5">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="how">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <a class="brand" href="index.html" aria-label="Niyojan home"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg><span>Niyojan</span></a>
+  <button type="button" class="btn btn-sm btn-ghost menu" popovertarget="menu">Menu</button>
+  <nav aria-label="Main" class="nav-links" id="menu" popover onclick="this.hidePopover()">
+    <a href="index.html#jobs">What it does</a>
+    <a href="how-it-works.html" aria-current="page">How it works</a>
+    <a href="departments.html">Inside the hotel</a>
+    <a href="index.html#questions">Questions</a>
+    <a href="partner-hotels.html">Earn money</a>
+  </nav>
+  <button type="button" class="btn btn-sm btn-cta" data-talk="hotel">Talk to us</button>
+</header>
+<main id="main">
+  <section class="intro">
+    <h1>One day with Manas.</h1>
+    <p class="lede">This is an ordinary day in a hotel. Manas is there from the first breakfast to the last light.</p>
+  </section>
+  <ol class="day">
+    <li>
+      <img src="assets/shots/t0630.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+      <div><time>6:30 am</time><h2>Breakfast</h2><p>Manas tells the kitchen how many guests to cook for, then checks breakfast is right before the first guest sits down.</p><p class="said"><b>Manas:</b> “214 guests today. Make eggs for 180 and double the pastry.”</p></div>
+    </li>
+    <li>
+      <img src="assets/shots/t0800.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+      <div><time>8:00 am</time><h2>Cleaning</h2><p>Every housekeeper already has a list of rooms. As each room is finished, Manas checks it.</p><p class="said"><b>Manas:</b> “Fourth floor: 12 of 12 rooms checked.”</p></div>
+    </li>
+    <li>
+      <img src="assets/shots/t1115.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+      <div><time>11:15 am</time><h2>Something breaks</h2><p>A housekeeper sees a leaking faucet and tells Manas. It sends an engineer and follows the repair until it is done.</p><p class="said"><b>Manas:</b> “Room 316 is fixed. The front desk knows.”</p></div>
+    </li>
+    <li>
+      <img src="assets/shots/t1400.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+      <div><time>2:00 pm</time><h2>A guest asks</h2><p>One message is enough: a later checkout is sold, dinner is booked and a meeting room is kept.</p><p class="said"><b>Manas:</b> “2&nbsp;pm is yours for $40. Anything else?”</p></div>
+    </li>
+    <li>
+      <img src="assets/shots/t1700.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+      <div><time>5:00 pm</time><h2>Supplies</h2><p>Manas sees what is running low and orders more, before anyone runs out.</p><p class="said"><b>Manas:</b> “Towels and coffee are ordered. They arrive on Thursday.”</p></div>
+    </li>
+    <li>
+      <img src="assets/shots/t2330.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+      <div><time>11:30 pm</time><h2>End of the day</h2><p>Manas adds up the day, points out anything that was missed, and tells the night team what they need to know.</p><p class="said"><b>Manas:</b> “The day is closed. The night team knows everything.”</p></div>
+    </li>
+  </ol>
+  <section class="flow-sheet" id="workflows" aria-labelledby="flow-h">
+    <div>
+      <h2 id="flow-h">From start to finish.</h2>
+      <p class="lede">Somebody talks. Manas does the work, checks it and writes it down. Pick an example.</p>
+    </div>
+    <div>
+      <div class="tabs" role="tablist" aria-label="Workflows">
+        <button type="button" role="tab" id="tab-checkout" aria-controls="flow-checkout" aria-selected="true">Late checkout</button>
+        <button type="button" role="tab" id="tab-turnover" aria-controls="flow-turnover" aria-selected="false" tabindex="-1">Cleaning a room</button>
+        <button type="button" role="tab" id="tab-maintenance" aria-controls="flow-maintenance" aria-selected="false" tabindex="-1">A repair</button>
+        <button type="button" role="tab" id="tab-restock" aria-controls="flow-restock" aria-selected="false" tabindex="-1">Supplies</button>
+      </div>
+      <div class="panel flow-panel" role="tabpanel" id="flow-checkout" aria-labelledby="tab-checkout" tabindex="0">
+        <div class="wheel"><svg class="wheel-art" viewBox="-212 -212 424 424" aria-hidden="true" focusable="false"><g class="seg s1" style="--c:#0B7D74;--dx:0.0;--dy:-5.0;--k:0"><path class="card" d="M-115.2 -158.6A196 196 0 0 1 115.2 -158.6L37.0 -51.0A63 63 0 0 0 -37.0 -51.0Z"/><path class="core" d="M-56.4 -77.7A96 96 0 0 1 -15.0 -94.8L0.0 -108.0L15.0 -94.8A96 96 0 0 1 56.4 -77.7L37.0 -51.0A63 63 0 0 0 -37.0 -51.0Z"/><path class="rim" pathLength="1" d="M-114.6 -170.0A205 205 0 0 1 114.6 -170.0"/><g class="ico" transform="translate(-11.0 -92.5) scale(.92)"><path d="M4 5.5h16v10H10l-5 4v-4H4z"/></g><text class="num" x="74.4" y="-159.5">01</text></g><g class="seg s2" style="--c:#0A6E9E;--dx:4.8;--dy:-1.5;--k:1"><path class="card" d="M115.2 -158.6A196 196 0 0 1 186.4 60.6L59.9 19.5A63 63 0 0 0 37.0 -51.0Z"/><path class="core" d="M56.4 -77.7A96 96 0 0 1 85.5 -43.6L102.7 -33.4L94.8 -15.0A96 96 0 0 1 91.3 29.7L59.9 19.5A63 63 0 0 0 37.0 -51.0Z"/><path class="rim" pathLength="1" d="M126.2 -161.5A205 205 0 0 1 197.1 56.5"/><g class="ico" transform="translate(66.5 -36.2) scale(.92)"><path d="M3 19v-9M21 19v-5H3M3 14h18M6.5 14v-2.5h5V14"/></g><text class="num" x="174.7" y="21.4">02</text></g><g class="seg s3" style="--c:#2F5FC4;--dx:2.9;--dy:4.0;--k:2"><path class="card" d="M186.4 60.6A196 196 0 0 1 0.0 196.0L0.0 63.0A63 63 0 0 0 59.9 19.5Z"/><path class="core" d="M91.3 29.7A96 96 0 0 1 67.9 67.9L63.5 87.4L43.6 85.5A96 96 0 0 1 0.0 96.0L0.0 63.0A63 63 0 0 0 59.9 19.5Z"/><path class="rim" pathLength="1" d="M192.6 70.1A205 205 0 0 1 7.2 204.9"/><g class="ico" transform="translate(36.9 54.9) scale(.92)"><path d="M3.5 12V4h8l9 9-8 8z"/><circle cx="8" cy="8.5" r="1.4"/></g><text class="num" x="33.6" y="172.8">03</text></g><g class="seg s4" style="--c:#5A45BF;--dx:-2.9;--dy:4.0;--k:3"><path class="card" d="M0.0 196.0A196 196 0 0 1 -186.4 60.6L-59.9 19.5A63 63 0 0 0 0.0 63.0Z"/><path class="core" d="M0.0 96.0A96 96 0 0 1 -43.6 85.5L-63.5 87.4L-67.9 67.9A96 96 0 0 1 -91.3 29.7L-59.9 19.5A63 63 0 0 0 0.0 63.0Z"/><path class="rim" pathLength="1" d="M-7.2 204.9A205 205 0 0 1 -192.6 70.1"/><g class="ico" transform="translate(-58.9 54.9) scale(.92)"><path d="M3 19v-9M21 19v-5H3M3 14h18M6.5 14v-2.5h5V14"/></g><text class="num" x="-153.9" y="85.3">04</text></g><g class="seg s5" style="--c:#8B3AAE;--dx:-4.8;--dy:-1.5;--k:4"><path class="card" d="M-186.4 60.6A196 196 0 0 1 -115.2 -158.6L-37.0 -51.0A63 63 0 0 0 -59.9 19.5Z"/><path class="core" d="M-91.3 29.7A96 96 0 0 1 -94.8 -15.0L-102.7 -33.4L-85.5 -43.6A96 96 0 0 1 -56.4 -77.7L-37.0 -51.0A63 63 0 0 0 -59.9 19.5Z"/><path class="rim" pathLength="1" d="M-197.1 56.5A205 205 0 0 1 -126.2 -161.5"/><g class="ico" transform="translate(-88.5 -36.2) scale(.92)"><path d="M10 6.5h10M10 12h10M10 17.5h10M4 6.5l1.4 1.4L8 5.3M4 12l1.4 1.4L8 10.8M4 17.5l1.4 1.4L8 16.3"/></g><text class="num" x="-128.7" y="-120.0">05</text></g><circle class="hub" r="56"/><circle class="hub-ring" r="56"/></svg><ol class="spokes"><li class="w1 person" style="left:50.00%;top:13.21%;--c:#0B7D74"><span class="who">Guest</span><h3>Asks</h3><span class="sys"><span class="sr">in </span>WhatsApp</span></li><li class="w2 manas" style="left:84.99%;top:38.63%;--c:#0A6E9E"><span class="who">Manas</span><h3>Checks the room</h3><span class="sys"><span class="sr">in </span>Bookings</span></li><li class="w3 manas" style="left:71.63%;top:79.77%;--c:#2F5FC4"><span class="who">Manas</span><h3>Gives the price</h3><span class="sys"><span class="sr">in </span>Your prices</span></li><li class="w4 manas" style="left:28.37%;top:79.77%;--c:#5A45BF"><span class="who">Manas</span><h3>Updates booking</h3><span class="sys"><span class="sr">in </span>Bookings</span></li><li class="w5 manas" style="left:15.01%;top:38.63%;--c:#8B3AAE"><span class="who">Manas</span><h3>Tells the team</h3><span class="sys"><span class="sr">in </span>Job list</span></li></ol><p class="hub-text"><span>Result</span>Late checkout sold</p></div>
+      </div>
+      <div class="panel flow-panel" role="tabpanel" id="flow-turnover" aria-labelledby="tab-turnover" tabindex="0" hidden>
+        <div class="wheel"><svg class="wheel-art" viewBox="-212 -212 424 424" aria-hidden="true" focusable="false"><g class="seg s1" style="--c:#0B7D74;--dx:0.0;--dy:-5.0;--k:0"><path class="card" d="M-115.2 -158.6A196 196 0 0 1 115.2 -158.6L37.0 -51.0A63 63 0 0 0 -37.0 -51.0Z"/><path class="core" d="M-56.4 -77.7A96 96 0 0 1 -15.0 -94.8L0.0 -108.0L15.0 -94.8A96 96 0 0 1 56.4 -77.7L37.0 -51.0A63 63 0 0 0 -37.0 -51.0Z"/><path class="rim" pathLength="1" d="M-114.6 -170.0A205 205 0 0 1 114.6 -170.0"/><g class="ico" transform="translate(-11.0 -92.5) scale(.92)"><path d="M3 19v-9M21 19v-5H3M3 14h18M6.5 14v-2.5h5V14"/></g><text class="num" x="74.4" y="-159.5">01</text></g><g class="seg s2" style="--c:#0A6E9E;--dx:4.8;--dy:-1.5;--k:1"><path class="card" d="M115.2 -158.6A196 196 0 0 1 186.4 60.6L59.9 19.5A63 63 0 0 0 37.0 -51.0Z"/><path class="core" d="M56.4 -77.7A96 96 0 0 1 85.5 -43.6L102.7 -33.4L94.8 -15.0A96 96 0 0 1 91.3 29.7L59.9 19.5A63 63 0 0 0 37.0 -51.0Z"/><path class="rim" pathLength="1" d="M126.2 -161.5A205 205 0 0 1 197.1 56.5"/><g class="ico" transform="translate(66.5 -36.2) scale(.92)"><path d="M10 6.5h10M10 12h10M10 17.5h10M4 6.5l1.4 1.4L8 5.3M4 12l1.4 1.4L8 10.8M4 17.5l1.4 1.4L8 16.3"/></g><text class="num" x="174.7" y="21.4">02</text></g><g class="seg s3" style="--c:#2F5FC4;--dx:2.9;--dy:4.0;--k:2"><path class="card" d="M186.4 60.6A196 196 0 0 1 0.0 196.0L0.0 63.0A63 63 0 0 0 59.9 19.5Z"/><path class="core" d="M91.3 29.7A96 96 0 0 1 67.9 67.9L63.5 87.4L43.6 85.5A96 96 0 0 1 0.0 96.0L0.0 63.0A63 63 0 0 0 59.9 19.5Z"/><path class="rim" pathLength="1" d="M192.6 70.1A205 205 0 0 1 7.2 204.9"/><g class="ico" transform="translate(36.9 54.9) scale(.92)"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g><text class="num" x="33.6" y="172.8">03</text></g><g class="seg s4" style="--c:#5A45BF;--dx:-2.9;--dy:4.0;--k:3"><path class="card" d="M0.0 196.0A196 196 0 0 1 -186.4 60.6L-59.9 19.5A63 63 0 0 0 0.0 63.0Z"/><path class="core" d="M0.0 96.0A96 96 0 0 1 -43.6 85.5L-63.5 87.4L-67.9 67.9A96 96 0 0 1 -91.3 29.7L-59.9 19.5A63 63 0 0 0 0.0 63.0Z"/><path class="rim" pathLength="1" d="M-7.2 204.9A205 205 0 0 1 -192.6 70.1"/><g class="ico" transform="translate(-58.9 54.9) scale(.92)"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 13l2.5 2.5 4.5-5"/></g><text class="num" x="-153.9" y="85.3">04</text></g><g class="seg s5" style="--c:#8B3AAE;--dx:-4.8;--dy:-1.5;--k:4"><path class="card" d="M-186.4 60.6A196 196 0 0 1 -115.2 -158.6L-37.0 -51.0A63 63 0 0 0 -59.9 19.5Z"/><path class="core" d="M-91.3 29.7A96 96 0 0 1 -94.8 -15.0L-102.7 -33.4L-85.5 -43.6A96 96 0 0 1 -56.4 -77.7L-37.0 -51.0A63 63 0 0 0 -59.9 19.5Z"/><path class="rim" pathLength="1" d="M-197.1 56.5A205 205 0 0 1 -126.2 -161.5"/><g class="ico" transform="translate(-88.5 -36.2) scale(.92)"><path d="M3 19v-9M21 19v-5H3M3 14h18M6.5 14v-2.5h5V14"/></g><text class="num" x="-128.7" y="-120.0">05</text></g><circle class="hub" r="56"/><circle class="hub-ring" r="56"/></svg><ol class="spokes"><li class="w1 person" style="left:50.00%;top:13.21%;--c:#0B7D74"><span class="who">Guest</span><h3>Guest leaves</h3><span class="sys"><span class="sr">in </span>Bookings</span></li><li class="w2 manas" style="left:84.99%;top:38.63%;--c:#0A6E9E"><span class="who">Manas</span><h3>Gives out the room</h3><span class="sys"><span class="sr">in </span>Job list</span></li><li class="w3 person" style="left:71.63%;top:79.77%;--c:#2F5FC4"><span class="who">Housekeeper</span><h3>“412 ready”</h3><span class="sys"><span class="sr">in </span>By talking</span></li><li class="w4 manas" style="left:28.37%;top:79.77%;--c:#5A45BF"><span class="who">Manas</span><h3>Checks the room</h3><span class="sys"><span class="sr">in </span>Your standard</span></li><li class="w5 manas" style="left:15.01%;top:38.63%;--c:#8B3AAE"><span class="who">Manas</span><h3>Marks it ready</h3><span class="sys"><span class="sr">in </span>Bookings</span></li></ol><p class="hub-text"><span>Result</span>Room back on sale</p></div>
+      </div>
+      <div class="panel flow-panel" role="tabpanel" id="flow-maintenance" aria-labelledby="tab-maintenance" tabindex="0" hidden>
+        <div class="wheel"><svg class="wheel-art" viewBox="-212 -212 424 424" aria-hidden="true" focusable="false"><g class="seg s1" style="--c:#0B7D74;--dx:0.0;--dy:-5.0;--k:0"><path class="card" d="M-115.2 -158.6A196 196 0 0 1 115.2 -158.6L37.0 -51.0A63 63 0 0 0 -37.0 -51.0Z"/><path class="core" d="M-56.4 -77.7A96 96 0 0 1 -15.0 -94.8L0.0 -108.0L15.0 -94.8A96 96 0 0 1 56.4 -77.7L37.0 -51.0A63 63 0 0 0 -37.0 -51.0Z"/><path class="rim" pathLength="1" d="M-114.6 -170.0A205 205 0 0 1 114.6 -170.0"/><g class="ico" transform="translate(-11.0 -92.5) scale(.92)"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g><text class="num" x="74.4" y="-159.5">01</text></g><g class="seg s2" style="--c:#0A6E9E;--dx:4.8;--dy:-1.5;--k:1"><path class="card" d="M115.2 -158.6A196 196 0 0 1 186.4 60.6L59.9 19.5A63 63 0 0 0 37.0 -51.0Z"/><path class="core" d="M56.4 -77.7A96 96 0 0 1 85.5 -43.6L102.7 -33.4L94.8 -15.0A96 96 0 0 1 91.3 29.7L59.9 19.5A63 63 0 0 0 37.0 -51.0Z"/><path class="rim" pathLength="1" d="M126.2 -161.5A205 205 0 0 1 197.1 56.5"/><g class="ico" transform="translate(66.5 -36.2) scale(.92)"><path d="M10 6.5h10M10 12h10M10 17.5h10M4 6.5l1.4 1.4L8 5.3M4 12l1.4 1.4L8 10.8M4 17.5l1.4 1.4L8 16.3"/></g><text class="num" x="174.7" y="21.4">02</text></g><g class="seg s3" style="--c:#2F5FC4;--dx:2.9;--dy:4.0;--k:2"><path class="card" d="M186.4 60.6A196 196 0 0 1 0.0 196.0L0.0 63.0A63 63 0 0 0 59.9 19.5Z"/><path class="core" d="M91.3 29.7A96 96 0 0 1 67.9 67.9L63.5 87.4L43.6 85.5A96 96 0 0 1 0.0 96.0L0.0 63.0A63 63 0 0 0 59.9 19.5Z"/><path class="rim" pathLength="1" d="M192.6 70.1A205 205 0 0 1 7.2 204.9"/><g class="ico" transform="translate(36.9 54.9) scale(.92)"><path d="M10 6.5h10M10 12h10M10 17.5h10M4 6.5l1.4 1.4L8 5.3M4 12l1.4 1.4L8 10.8M4 17.5l1.4 1.4L8 16.3"/></g><text class="num" x="33.6" y="172.8">03</text></g><g class="seg s4" style="--c:#5A45BF;--dx:-2.9;--dy:4.0;--k:3"><path class="card" d="M0.0 196.0A196 196 0 0 1 -186.4 60.6L-59.9 19.5A63 63 0 0 0 0.0 63.0Z"/><path class="core" d="M0.0 96.0A96 96 0 0 1 -43.6 85.5L-63.5 87.4L-67.9 67.9A96 96 0 0 1 -91.3 29.7L-59.9 19.5A63 63 0 0 0 0.0 63.0Z"/><path class="rim" pathLength="1" d="M-7.2 204.9A205 205 0 0 1 -192.6 70.1"/><g class="ico" transform="translate(-58.9 54.9) scale(.92)"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g><text class="num" x="-153.9" y="85.3">04</text></g><g class="seg s5" style="--c:#8B3AAE;--dx:-4.8;--dy:-1.5;--k:4"><path class="card" d="M-186.4 60.6A196 196 0 0 1 -115.2 -158.6L-37.0 -51.0A63 63 0 0 0 -59.9 19.5Z"/><path class="core" d="M-91.3 29.7A96 96 0 0 1 -94.8 -15.0L-102.7 -33.4L-85.5 -43.6A96 96 0 0 1 -56.4 -77.7L-37.0 -51.0A63 63 0 0 0 -59.9 19.5Z"/><path class="rim" pathLength="1" d="M-197.1 56.5A205 205 0 0 1 -126.2 -161.5"/><g class="ico" transform="translate(-88.5 -36.2) scale(.92)"><path d="M10 6.5h10M10 12h10M10 17.5h10M4 6.5l1.4 1.4L8 5.3M4 12l1.4 1.4L8 10.8M4 17.5l1.4 1.4L8 16.3"/></g><text class="num" x="-128.7" y="-120.0">05</text></g><circle class="hub" r="56"/><circle class="hub-ring" r="56"/></svg><ol class="spokes"><li class="w1 person" style="left:50.00%;top:13.21%;--c:#0B7D74"><span class="who">Team</span><h3>Reports a leak</h3><span class="sys"><span class="sr">in </span>By talking</span></li><li class="w2 manas" style="left:84.99%;top:38.63%;--c:#0A6E9E"><span class="who">Manas</span><h3>Writes it down</h3><span class="sys"><span class="sr">in </span>Job list</span></li><li class="w3 manas" style="left:71.63%;top:79.77%;--c:#2F5FC4"><span class="who">Manas</span><h3>Sends engineer</h3><span class="sys"><span class="sr">in </span>Job list</span></li><li class="w4 person" style="left:28.37%;top:79.77%;--c:#5A45BF"><span class="who">Engineer</span><h3>Says it is fixed</h3><span class="sys"><span class="sr">in </span>By talking</span></li><li class="w5 manas" style="left:15.01%;top:38.63%;--c:#8B3AAE"><span class="who">Manas</span><h3>Checks the repair</h3><span class="sys"><span class="sr">in </span>Job list</span></li></ol><p class="hub-text"><span>Result</span>Fixed and checked</p></div>
+      </div>
+      <div class="panel flow-panel" role="tabpanel" id="flow-restock" aria-labelledby="tab-restock" tabindex="0" hidden>
+        <div class="wheel"><svg class="wheel-art" viewBox="-212 -212 424 424" aria-hidden="true" focusable="false"><g class="seg s1" style="--c:#0B7D74;--dx:0.0;--dy:-5.0;--k:0"><path class="card" d="M-115.2 -158.6A196 196 0 0 1 115.2 -158.6L37.0 -51.0A63 63 0 0 0 -37.0 -51.0Z"/><path class="core" d="M-56.4 -77.7A96 96 0 0 1 -15.0 -94.8L0.0 -108.0L15.0 -94.8A96 96 0 0 1 56.4 -77.7L37.0 -51.0A63 63 0 0 0 -37.0 -51.0Z"/><path class="rim" pathLength="1" d="M-114.6 -170.0A205 205 0 0 1 114.6 -170.0"/><g class="ico" transform="translate(-11.0 -92.5) scale(.92)"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/></g><text class="num" x="74.4" y="-159.5">01</text></g><g class="seg s2" style="--c:#0A6E9E;--dx:4.8;--dy:-1.5;--k:1"><path class="card" d="M115.2 -158.6A196 196 0 0 1 186.4 60.6L59.9 19.5A63 63 0 0 0 37.0 -51.0Z"/><path class="core" d="M56.4 -77.7A96 96 0 0 1 85.5 -43.6L102.7 -33.4L94.8 -15.0A96 96 0 0 1 91.3 29.7L59.9 19.5A63 63 0 0 0 37.0 -51.0Z"/><path class="rim" pathLength="1" d="M126.2 -161.5A205 205 0 0 1 197.1 56.5"/><g class="ico" transform="translate(66.5 -36.2) scale(.92)"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/></g><text class="num" x="174.7" y="21.4">02</text></g><g class="seg s3" style="--c:#2F5FC4;--dx:2.9;--dy:4.0;--k:2"><path class="card" d="M186.4 60.6A196 196 0 0 1 0.0 196.0L0.0 63.0A63 63 0 0 0 59.9 19.5Z"/><path class="core" d="M91.3 29.7A96 96 0 0 1 67.9 67.9L63.5 87.4L43.6 85.5A96 96 0 0 1 0.0 96.0L0.0 63.0A63 63 0 0 0 59.9 19.5Z"/><path class="rim" pathLength="1" d="M192.6 70.1A205 205 0 0 1 7.2 204.9"/><g class="ico" transform="translate(36.9 54.9) scale(.92)"><path d="M3 4h2.5l2.2 11h10.8L21 7.5H6.6"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></g><text class="num" x="33.6" y="172.8">03</text></g><g class="seg s4" style="--c:#5A45BF;--dx:-2.9;--dy:4.0;--k:3"><path class="card" d="M0.0 196.0A196 196 0 0 1 -186.4 60.6L-59.9 19.5A63 63 0 0 0 0.0 63.0Z"/><path class="core" d="M0.0 96.0A96 96 0 0 1 -43.6 85.5L-63.5 87.4L-67.9 67.9A96 96 0 0 1 -91.3 29.7L-59.9 19.5A63 63 0 0 0 0.0 63.0Z"/><path class="rim" pathLength="1" d="M-7.2 204.9A205 205 0 0 1 -192.6 70.1"/><g class="ico" transform="translate(-58.9 54.9) scale(.92)"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/></g><text class="num" x="-153.9" y="85.3">04</text></g><g class="seg s5" style="--c:#8B3AAE;--dx:-4.8;--dy:-1.5;--k:4"><path class="card" d="M-186.4 60.6A196 196 0 0 1 -115.2 -158.6L-37.0 -51.0A63 63 0 0 0 -59.9 19.5Z"/><path class="core" d="M-91.3 29.7A96 96 0 0 1 -94.8 -15.0L-102.7 -33.4L-85.5 -43.6A96 96 0 0 1 -56.4 -77.7L-37.0 -51.0A63 63 0 0 0 -59.9 19.5Z"/><path class="rim" pathLength="1" d="M-197.1 56.5A205 205 0 0 1 -126.2 -161.5"/><g class="ico" transform="translate(-88.5 -36.2) scale(.92)"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></g><text class="num" x="-128.7" y="-120.0">05</text></g><circle class="hub" r="56"/><circle class="hub-ring" r="56"/></svg><ol class="spokes"><li class="w1 manas" style="left:50.00%;top:13.21%;--c:#0B7D74"><span class="who">Manas</span><h3>Watches stock</h3><span class="sys"><span class="sr">in </span>Stock</span></li><li class="w2 manas" style="left:84.99%;top:38.63%;--c:#0A6E9E"><span class="who">Manas</span><h3>Sees what is low</h3><span class="sys"><span class="sr">in </span>Stock</span></li><li class="w3 manas" style="left:71.63%;top:79.77%;--c:#2F5FC4"><span class="who">Manas</span><h3>Orders more</h3><span class="sys"><span class="sr">in </span>Supplier</span></li><li class="w4 manas" style="left:28.37%;top:79.77%;--c:#5A45BF"><span class="who">Manas</span><h3>Follows delivery</h3><span class="sys"><span class="sr">in </span>Stock</span></li><li class="w5 person" style="left:15.01%;top:38.63%;--c:#8B3AAE"><span class="who">Team</span><h3>Gets a summary</h3><span class="sys"><span class="sr">in </span>Each evening</span></li></ol><p class="hub-text"><span>Result</span>Never runs short</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="senses" aria-labelledby="senses-h">
+    <h2 id="senses-h">What Manas can do.</h2>
+    <dl>
+      <div><dt>It sees</dt><dd>It looks at the work and checks it.</dd></div>
+      <div><dt>It talks</dt><dd>It speaks with your staff, your guests and people who call.</dd></div>
+      <div><dt>It acts</dt><dd>It works in your booking and job systems for you.</dd></div>
+      <div><dt>It decides</dt><dd>It plans the work and sends it to the right person.</dd></div>
+    </dl>
+  </section>
+  <section class="ahead" aria-labelledby="ahead-h">
+    <h2 id="ahead-h">What comes next: robots that learn from good work.</h2>
+    <div>
+      <p>Every job Manas checks is also a record of work done well by a skilled person. One day, that can teach robots to help in hotels.</p>
+      <p>Your people are not replaced. They are the experts the machines will learn from.</p>
+      <button type="button" class="btn" data-talk="robotics">Talk to us about robotics</button>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="footer-top">
+    <a class="brand" href="index.html" aria-label="Niyojan home"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg><span>Niyojan</span></a>
+    <p>Niyojan makes Manas, a computer assistant that helps run hotels.</p>
+  </div>
+  <div class="footer-cols">
+    <nav aria-label="What Manas does">
+      <h2>What Manas does</h2>
+      <a href="front-desk.html">Front desk and guests</a>
+      <a href="housekeeping.html">Housekeeping</a>
+      <a href="maintenance.html">Repairs</a>
+      <a href="sales.html">Events and groups</a>
+      <a href="procurement.html">Supplies</a>
+      <a href="revenue.html">Room prices and bookings</a>
+    </nav>
+    <nav aria-label="More">
+      <h2>More</h2>
+      <a href="how-it-works.html">How it works</a>
+      <a href="departments.html">Inside the hotel</a>
+      <a href="partner-hotels.html">Earn money with your team</a>
+      <button type="button" data-talk="robotics">Robotics labs and investors</button>
+    </nav>
+  </div>
+</footer>
+
+<!-- ponytail: preview only, nothing is sent: connect the form in talk.js before real visitors use this -->
+<dialog class="talk sheet" id="talk" aria-labelledby="talk-h" data-lenis-prevent>
+  <form novalidate>
+    <button type="button" class="close" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12m0-12L6 18"/></svg></button>
+    <h2 id="talk-h">Tell us about your hotel.</h2>
+    <p class="lede">Fill in this short form to reach us.</p>
+    <div class="fields">
+      <div class="f"><label for="talk-name">Your name</label><input id="talk-name" name="name" autocomplete="name" required autofocus></div>
+      <div class="f"><label for="talk-email">Email</label><input id="talk-email" name="email" type="email" autocomplete="email" spellcheck="false" required></div>
+      <div class="f"><label for="talk-place">Hotel or company</label><input id="talk-place" name="company" autocomplete="organization" required></div>
+      <div class="f"><label for="talk-as">You are a</label><select id="talk-as" name="as" required><option value="">Choose one</option><option>Hotel owner or manager</option><option>Robotics lab</option><option>Investor</option><option>Something else</option></select></div>
+      <div class="f wide"><label for="talk-text">Message <span class="hint">(optional)</span></label><textarea id="talk-text" name="message" rows="3"></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="talk-web">Leave this field empty</label><input id="talk-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="su-status" role="status"></p>
+    </div>
+    <button type="submit" class="btn btn-cta">Send message</button>
+  </form>
+  <div class="sent" hidden>
+    <h2 id="sent-h">Message sent</h2>
+    <p class="lede">Thanks for reaching out to Niyojan.</p>
+    <button type="button" class="btn" data-close>Close</button>
+  </div>
+</dialog>
+<script src="talk.js?v=city5" defer></script>
+<script type="module" src="workflows.js?v=city5"></script>
+<script src="departments.js?v=city5" defer onerror="document.documentElement.classList.remove('js')"></script>
+</body>
+</html>

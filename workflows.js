@@ -75,7 +75,3 @@ new IntersectionObserver(([e]) => {
   onScreen = e.isIntersecting;
   if (onScreen && !sheet.classList.contains('play')) { sheet.classList.add('play'); begin(); } else wait(STEP_MS);
 }, { threshold: 0.35 }).observe(sheet);
-
-// How it works: the three lines draw one after the other as they come into view
-const steps = document.querySelector('.steps');
-new IntersectionObserver(([e], io) => { if (e.isIntersecting) { steps.classList.add('play'); io.disconnect(); } }).observe(steps);

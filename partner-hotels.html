@@ -9,25 +9,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=city3">
-<link rel="stylesheet" href="partner.css?v=flight5">
+<link rel="stylesheet" href="styles.css?v=city5">
+<link rel="stylesheet" href="partner.css?v=city5">
 </head>
 <body class="partner">
 <a class="skip" href="#main">Skip to content</a>
 <img class="backdrop" src="assets/partner-room.jpg" alt="" width="1920" height="1080" fetchpriority="high">
 
 <header class="nav">
-  <a class="brand" href="index.html" aria-label="Niyojan home">
-    <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg>
-    <span>Niyojan</span>
-  </a>
-  <nav aria-label="Primary" class="nav-links">
-    <a href="#estimate">Estimate</a>
-    <a href="#how">How it works</a>
-    <a href="#fit">Who it’s for</a>
-    <a href="#faq">FAQ</a>
+  <a class="brand" href="index.html" aria-label="Niyojan home"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg><span>Niyojan</span></a>
+  <button type="button" class="btn btn-sm btn-ghost menu" popovertarget="menu">Menu</button>
+  <nav aria-label="Main" class="nav-links" id="menu" popover onclick="this.hidePopover()">
+    <a href="index.html#jobs">What it does</a>
+    <a href="how-it-works.html">How it works</a>
+    <a href="departments.html">Inside the hotel</a>
+    <a href="index.html#questions">Questions</a>
+    <a href="partner-hotels.html" aria-current="page">Earn money</a>
   </nav>
-  <a class="btn btn-sm btn-cta" href="#signup">Sign up your hotel <span class="arr" aria-hidden="true">→</span></a>
+  <button type="button" class="btn btn-sm btn-cta" data-talk="hotel">Talk to us</button>
 </header>
 
 <main id="main" class="wrap">
@@ -36,7 +35,7 @@
     <div class="sheet intro">
       <p class="tag"><span class="dot" aria-hidden="true"></span>Partner hotels</p>
       <h1 id="ph-h">Your hotel could earn <span class="earn" data-out="year">$83,200</span> a&nbsp;year for work your team already does.</h1>
-      <p class="lede">Your housekeepers and maintenance techs record the work they already do. We pay your hotel <strong>$8.00</strong> for every approved hour.</p>
+      <p class="lede">Your housekeepers and repair staff film the work they already do. We pay your hotel <strong>$8.00</strong> for every approved hour.</p>
       <p class="fine" data-out="example">Example: 10 team members × 20 approved hours a week at $8/hour.</p>
       <div class="actions">
         <a class="btn btn-cta" href="#signup">Sign up your hotel <span class="arr" aria-hidden="true">→</span></a>
@@ -46,33 +45,33 @@
 
     <form class="sheet calc" aria-labelledby="calc-h" onsubmit="return false">
       <div class="calc-head">
-        <h2 id="calc-h">Build your estimate</h2>
+        <h2 id="calc-h">Work out your amount</h2>
         <span class="hint">Across all your hotels</span>
       </div>
       <div class="field-row">
-        <label for="team">Team members recording</label>
+        <label for="team">How many people will film?</label>
         <output for="team" id="team-out">10</output>
       </div>
       <input id="team" type="range" min="1" max="100" step="1" value="10">
       <fieldset class="hours">
-        <legend>Approved hours each, per week</legend>
-        <label><input type="radio" name="hours" value="10"><span>10 hrs</span></label>
-        <label><input type="radio" name="hours" value="20" checked><span>20 hrs</span></label>
-        <label><input type="radio" name="hours" value="40"><span>40 hrs</span></label>
+        <legend>Approved hours each week, per person</legend>
+        <label><input type="radio" name="hours" value="10"><span>10 hours</span></label>
+        <label><input type="radio" name="hours" value="20" checked><span>20 hours</span></label>
+        <label><input type="radio" name="hours" value="40"><span>40 hours</span></label>
       </fieldset>
       <div class="result" aria-live="polite">
         <div class="yearly">
-          <span>Yearly estimate</span>
+          <span>Each year</span>
           <strong data-out="year">$83,200</strong>
           <small>Paid by Niyojan</small>
         </div>
         <div class="monthly">
-          <span>Monthly estimate</span>
+          <span>Each month</span>
           <strong data-out="month">$6,933</strong>
           <small>$8.00 per approved hour</small>
         </div>
       </div>
-      <p class="fine">Example only. Actual hours vary; this is not a guaranteed payout.</p>
+      <p class="fine">Example only. Your real hours may be different, and this amount is not guaranteed.</p>
     </form>
   </section>
 
@@ -81,7 +80,7 @@
     <div class="signup-copy">
       <p class="tag"><span class="dot" aria-hidden="true"></span>For partner hotels</p>
       <h2 id="su-h">Sign up your hotel.</h2>
-      <p class="lede">Fill this in and we’ll contact you to set up your hotel. One onboarding call covers all your hotels.</p>
+      <p class="lede">Fill this in and we’ll contact you to set up your hotel. One phone call is enough for all your hotels.</p>
     </div>
     <form class="su-form" id="su-form" novalidate>
       <div class="f"><label for="fn">First name</label><input id="fn" name="firstName" autocomplete="given-name" required></div>
@@ -103,11 +102,11 @@
 
   <!-- How it works: a real three-step sequence -->
   <section class="block" id="how" aria-labelledby="how-h">
-    <h2 id="how-h">Your team records the work. We pay your hotel.</h2>
+    <h2 id="how-h">Your team films the work. We pay your hotel.</h2>
     <ol class="steps">
-      <li class="sheet"><span class="n">1</span><h3>Sign up your hotel</h3><p>Fill in the form on this page. We’ll contact you and run one onboarding call for all your hotels.</p></li>
-      <li class="sheet"><span class="n">2</span><h3>Your team records approved hours</h3><p>Housekeepers and maintenance techs who opt in record vacant checkout rooms, laundry and repairs. Camera down, audio off.</p></li>
-      <li class="sheet"><span class="n">3</span><h3>We pay your hotel</h3><p>$8.00 for every approved hour, paid monthly. Hotels on Manas can track hours and payouts there.</p></li>
+      <li class="sheet"><span class="n">1</span><h3>Sign up your hotel</h3><p>Fill in the form on this page. We’ll call you once, for all your hotels.</p></li>
+      <li class="sheet"><span class="n">2</span><h3>Your team films its work</h3><p>Only staff who agree take part. They film empty rooms, laundry and repairs. The camera points at their hands, with no sound.</p></li>
+      <li class="sheet"><span class="n">3</span><h3>We pay your hotel</h3><p>$8.00 for every approved hour, paid monthly. Hotels that use Manas can see their hours and payments there.</p></li>
     </ol>
   </section>
 
@@ -115,13 +114,13 @@
   <section class="sheet fit" id="fit" aria-labelledby="fit-h">
     <div>
       <h2 id="fit-h">Hotels whose teams clean and fix rooms every day.</h2>
-      <p class="lede">The more rooms your team turns, the bigger the number. All your hotels can join on the same onboarding call.</p>
+      <p class="lede">The more rooms your team cleans, the more your hotel can earn. All your hotels can join together.</p>
     </div>
     <div class="fit-lists">
-      <div><h3>Best fits</h3>
+      <div><h3>A good fit</h3>
         <ul class="chips good"><li>Economy hotels</li><li>Midscale hotels</li><li>Extended stay</li><li>Motels and inns</li><li>On-site laundry</li><li>In-house maintenance</li></ul></div>
       <div><h3>Ask us first</h3><p>Full-service hotels and resorts, union properties, hotels outside the US</p></div>
-      <div><h3>Skip for now</h3><p>Short-term rentals, vacation homes</p></div>
+      <div><h3>Not yet</h3><p>Short-term rentals, vacation homes</p></div>
     </div>
   </section>
 
@@ -129,46 +128,74 @@
   <section class="sheet faq-sheet" id="faq" aria-labelledby="faq-h">
     <h2 id="faq-h">Questions hotel owners ask.</h2>
     <div class="qa">
-      <details open><summary>How does my hotel get paid?</summary><p>We pay your hotel $8.00 for every approved hour your team records. You decide how much goes to the people who record. We recommend at least half, paid through payroll.</p></details>
-      <details><summary>What does my housekeeping team record?</summary><p>Vacant checkout rooms: making beds, cleaning bathrooms, dusting and restocking. Also laundry, and public areas with no guests around. They record on normal paid shifts, with a phone on a head mount, the camera on their hands and audio off.</p></details>
-      <details><summary>What does my maintenance team record?</summary><p>Repairs in vacant rooms and back of house, like PTAC units, plumbing, locks and touch-ups. The same rules apply: camera down, audio off, no guests in frame.</p></details>
-      <details><summary>How much work is setup?</summary><p>Fill in the form and we’ll be in touch. We run one onboarding call for all your hotels. After that, our team handles recording support and payouts.</p></details>
-      <details><summary>How quickly are payouts sent?</summary><p>Monthly, within 14 days after the month ends.</p></details>
-      <details><summary>What about guest and staff privacy?</summary><p>Teams never record guests, occupied rooms, the front desk or screens with guest information, and audio is always off. Each team member opts in, in writing, and can stop anytime. Footage is never used to evaluate or discipline anyone.</p></details>
-      <details><summary>Do I need Manas?</summary><p>No. Any hotel can sign up. Manas is our AI system for running hotel operations, and hotels on Manas also see approved hours and payouts there.</p></details>
+      <details open><summary>How does my hotel get paid?</summary><p>We pay your hotel $8.00 for every approved hour your team films. You decide how much goes to the people who film. We recommend at least half, paid through payroll.</p></details>
+      <details><summary>What do my housekeepers film?</summary><p>Empty rooms after guests leave: making beds, cleaning bathrooms, dusting and restocking. Also laundry, and public areas with no guests around. They film on normal paid shifts, with a phone on a head mount, the camera on their hands and no sound.</p></details>
+      <details><summary>What do my repair staff film?</summary><p>Repairs in empty rooms and staff areas, like air conditioners, plumbing, locks and paint. The same rules apply: camera on the hands, no sound, no guests in the picture.</p></details>
+      <details><summary>How much work is it to start?</summary><p>Fill in the form and we’ll be in touch. We call you once, for all your hotels. After that, our team helps with the filming and the payments.</p></details>
+      <details><summary>When do we get paid?</summary><p>Every month, within 14 days after the month ends.</p></details>
+      <details><summary>What about guest and staff privacy?</summary><p>Teams never film guests, occupied rooms, the front desk or screens with guest information, and the sound is always off. Each person agrees in writing and can stop at any time. The film is never used to evaluate or discipline anyone.</p></details>
+      <details><summary>Do I need Manas?</summary><p>No. Any hotel can sign up. Manas is our computer assistant for hotels. Hotels that use it can also see their hours and payments there.</p></details>
     </div>
   </section>
 
   <!-- Closing call to action -->
   <section class="sheet close" aria-labelledby="close-h">
     <h2 id="close-h">Your team already does the work. Get paid for&nbsp;it.</h2>
-    <p class="lede">Signing up takes under a minute. We’ll contact you to set up onboarding.</p>
+    <p class="lede">Signing up takes under a minute. We’ll contact you with the next steps.</p>
     <a class="btn btn-cta" href="#signup">Sign up your hotel <span class="arr" aria-hidden="true">→</span></a>
   </section>
 </main>
 
 <footer class="footer">
   <div class="footer-top">
-    <a class="brand" href="index.html" aria-label="Niyojan home">
-      <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg>
-      <span>Niyojan</span>
-    </a>
-    <p>Niyojan builds Manas, the brain that runs your hotel.</p>
+    <a class="brand" href="index.html" aria-label="Niyojan home"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg><span>Niyojan</span></a>
+    <p>Niyojan makes Manas, a computer assistant that helps run hotels.</p>
   </div>
   <div class="footer-cols">
-    <nav aria-label="Product">
-      <h2>Product</h2>
-      <a href="departments.html">Departments</a>
-      <a href="index.html#shift">How Manas works</a>
-      <a href="index.html#day">A day with Manas</a>
+    <nav aria-label="What Manas does">
+      <h2>What Manas does</h2>
+      <a href="front-desk.html">Front desk and guests</a>
+      <a href="housekeeping.html">Housekeeping</a>
+      <a href="maintenance.html">Repairs</a>
+      <a href="sales.html">Events and groups</a>
+      <a href="procurement.html">Supplies</a>
+      <a href="revenue.html">Room prices and bookings</a>
     </nav>
-    <nav aria-label="Work with us">
-      <h2>Work with us</h2>
-      <a href="#signup">Partner hotels</a>
+    <nav aria-label="More">
+      <h2>More</h2>
+      <a href="how-it-works.html">How it works</a>
+      <a href="departments.html">Inside the hotel</a>
+      <a href="partner-hotels.html">Earn money with your team</a>
+      <button type="button" data-talk="robotics">Robotics labs and investors</button>
     </nav>
   </div>
 </footer>
 
-<script src="partner.js?v=flight5" defer></script>
+<!-- ponytail: preview only, nothing is sent: connect the form in talk.js before real visitors use this -->
+<dialog class="talk sheet" id="talk" aria-labelledby="talk-h" data-lenis-prevent>
+  <form novalidate>
+    <button type="button" class="close" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12m0-12L6 18"/></svg></button>
+    <h2 id="talk-h">Tell us about your hotel.</h2>
+    <p class="lede">Fill in this short form to reach us.</p>
+    <div class="fields">
+      <div class="f"><label for="talk-name">Your name</label><input id="talk-name" name="name" autocomplete="name" required autofocus></div>
+      <div class="f"><label for="talk-email">Email</label><input id="talk-email" name="email" type="email" autocomplete="email" spellcheck="false" required></div>
+      <div class="f"><label for="talk-place">Hotel or company</label><input id="talk-place" name="company" autocomplete="organization" required></div>
+      <div class="f"><label for="talk-as">You are a</label><select id="talk-as" name="as" required><option value="">Choose one</option><option>Hotel owner or manager</option><option>Robotics lab</option><option>Investor</option><option>Something else</option></select></div>
+      <div class="f wide"><label for="talk-text">Message <span class="hint">(optional)</span></label><textarea id="talk-text" name="message" rows="3"></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="talk-web">Leave this field empty</label><input id="talk-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="su-status" role="status"></p>
+    </div>
+    <button type="submit" class="btn btn-cta">Send message</button>
+  </form>
+  <div class="sent" hidden>
+    <h2 id="sent-h">Message sent</h2>
+    <p class="lede">Thanks for reaching out to Niyojan.</p>
+    <button type="button" class="btn" data-close>Close</button>
+  </div>
+</dialog>
+<script src="talk.js?v=city5" defer></script>
+
+<script src="partner.js?v=city5" defer></script>
 </body>
 </html>
