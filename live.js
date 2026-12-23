@@ -25,7 +25,8 @@ const MIRROR_SIZE = 256;
 const ROOM_SCALE = 3.33;               // room 316 is furnished in metres, the hotel is smaller
 const FAR = 420;                         // how far the camera sees
 const MIN_SCALE = 0.5;                   // how much coarser than the screen a moving picture may get on a graphics card that cannot keep up
-const PHONE = matchMedia('(max-width: 900px)'); // as in styles.css
+const UPRIGHT = matchMedia('(max-width: 1100px) and (orientation: portrait)'); // phones and tablets with the card below the 3D, as in styles.css
+const SMALL = matchMedia('(max-width: 640px)');
 const ROBOT_REACH = 12;                  // the robot behind the lobby glass is drawn from this close
 const DETAIL_REACH = 24;                 // small things indoors (cups, taps, trims) are left out from further away: less than a pixel
 const DETAIL_AREA = 1.5;                 // the surface that makes a material's things small
@@ -141,10 +142,15 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
   }
   // ---------- Camera: a 16:9 picture that covers the window, as the stills do ----------
   let width = 1, height = 1, full = [1, 1], scale = 1; // window, its picture at rest, and how much coarser a moving one is
+  // Where the subject sits on the screen, and how far the picture is zoomed out, so that it fits the space the card leaves free
+  function framing(fit) {
+    if (UPRIGHT.matches) return SMALL.matches ? { x: 0.5, y: 0.29, out: 1.6 + 0.2 * fit } : { x: 0.5, y: 0.33, out: 1.3 + 0.2 * fit };
+    return { x: FOCAL_X + 0.13 * fit, y: 0.5, out: 1 + fit * Math.max(0, 1.74 * height / width - 1) };
+  }
   function aim(s, jx = 0, jy = 0) { // jx, jy: a shift smaller than a pixel, as a share of the picture
-    const p = cameraAt(s), n = clamp((Math.hypot(p.pos[0], p.pos[2]) - 7) * 0.08, 0.02, 1.5), slim = PHONE.matches;
-    const px = 2 * Math.tan(THREE.MathUtils.degToRad(p.fov / 2)) / Math.max(height, width * 9 / 16) * n * (slim ? 1 + 0.75 * p.fit : 1), side = p.fit * (slim ? 0.5 - FOCAL_X : 0.13), rise = slim ? p.fit * 0.24 : 0; // beside the text, or above it on a phone
-    const left = (jx - FOCAL_X - side) * width * px, top = (0.5 - rise + jy) * height * px;
+    const p = cameraAt(s), n = clamp((Math.hypot(p.pos[0], p.pos[2]) - 7) * 0.08, 0.02, 1.5), { x, y, out } = framing(p.fit);
+    const px = 2 * Math.tan(THREE.MathUtils.degToRad(p.fov / 2)) / Math.max(height, width * 9 / 16) * n * out;
+    const left = (jx - x) * width * px, top = (y + jy) * height * px;
     camera.near = n; camera.projectionMatrix.makePerspective(left, left + width * px, top, top - height * px, n, FAR); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.position.set(...p.pos); camera.lookAt(p.pos[0] + p.fwd[0], p.pos[1] + p.fwd[1], p.pos[2] + p.fwd[2]); camera.updateMatrixWorld();
   }

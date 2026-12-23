@@ -3,7 +3,7 @@
 // Run after changing a text or a drawing:  node tools/pages.mjs
 import fs from 'fs';
 import { room, roof } from './drawings.mjs';
-const V = 'city5', out = new URL('../', import.meta.url);
+const V = 'city6', out = new URL('../', import.meta.url);
 
 /** Top floor first, as the building is walked from the roof down. log: what Manas is doing there; [text, state, needs attention first] */
 const DEPARTMENTS = [
