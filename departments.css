@@ -3,7 +3,6 @@
 .walk, .stage { --sheet: #000; --line-art: #E4E9E8; --tone: #22282A; --signal: #2FD6BF; }
 .walk { background: #000; }
 .walk::after, .dept::after { display: none; }   /* no column guides behind line drawings */
-.walk .nav { background: #000; border-color: transparent; }
 
 /* ---------- Drawings ---------- */
 .art { display: block; width: 100%; fill: var(--sheet); stroke: var(--line-art); stroke-width: 1.6; stroke-linejoin: round; }

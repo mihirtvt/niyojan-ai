@@ -27,6 +27,7 @@ const FAR = 420;                         // how far the camera sees
 const MIN_SCALE = 0.5;                   // how much coarser than the screen a moving picture may get on a graphics card that cannot keep up
 const UPRIGHT = matchMedia('(max-width: 1100px) and (orientation: portrait)'); // phones and tablets with the card below the 3D, as in styles.css
 const SMALL = matchMedia('(max-width: 640px)');
+const DRAWS_GLASS = matchMedia('(pointer: fine)'); // the glass is drawn here, not by the browser (styles.css, Surfaces): far cheaper. A touch screen scrolls ahead of the picture, so there the browser does it
 const ROBOT_REACH = 12;                  // the robot behind the lobby glass is drawn from this close
 const DETAIL_REACH = 24;                 // small things indoors (cups, taps, trims) are left out from further away: less than a pixel
 const DETAIL_AREA = 1.5;                 // the surface that makes a material's things small
@@ -177,7 +178,32 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
     void main() { vec3 c = uRest < 1. ? mix(moving(), textureLod(uSharp, vT, 0.).rgb, uRest) : textureLod(uSharp, vT, 0.).rgb;
       if (uMix < 1.) c = mix(textureLod(uBefore, vT, 0.).rgb, c, uMix);
       o = vec4(c + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255., 1.); }`, { uPic: moving.texture, uSharp: sum.texture, uBefore: before.texture, uRest: 0, uMix: 1 });
+  // Behind a card (uPane: its middle and half its size, in page pixels) the picture is soft, and bends inwards near the rounded edge, as in glass.js
+  const glass = pass(`in vec2 vT; uniform sampler2D uPic, uSharp, uBefore; uniform float uRest, uMix, uRound; uniform vec4 uPane; uniform vec2 uPage; out vec4 o;
+    vec3 pic(vec2 t) { vec3 c = uRest < 1. ? textureLod(uPic, t, 0.).rgb : vec3(0.); if (uRest > 0.) c = mix(c, textureLod(uSharp, t, 0.).rgb, uRest); return uMix < 1. ? mix(textureLod(uBefore, t, 0.).rgb, c, uMix) : c; }
+    void main() { vec2 at = vec2(vT.x, 1. - vT.y) * uPage, p = at - uPane.xy, q = abs(p) - uPane.zw + uRound, k = max(q, 0.); float corner = length(k), depth = uRound - corner - min(max(q.x, q.y), 0.);
+      if (depth < 0.) discard;
+      float t = clamp(1. - depth / 30., 0., 1.), bend = 65. * (1. - sqrt(1. - t * t)); vec2 to = at - sign(p) * bend * (corner > 0. ? k / corner : q.x > q.y ? vec2(1., 0.) : vec2(0., 1.));
+      vec3 c = vec3(0.); for (float j = .5; j < 10.; j++) { vec2 s = (to + 6. * sqrt(j / 10.) * vec2(cos(j * 2.4), sin(j * 2.4))) / uPage; c += pic(vec2(s.x, 1. - s.y)); }
+      c /= 10.; o = vec4(clamp(mix(vec3(dot(c, vec3(.299, .587, .114))), c, 1.5), 0., 1.), 1.); }`, { uPic: moving.texture, uSharp: sum.texture, uBefore: before.texture, uRest: 0, uMix: 1, uRound: 0, uPane: new THREE.Vector4(), uPage: new THREE.Vector2() });
   const blit = (material, target) => { quad.material = material; renderer.setRenderTarget(target); renderer.render(flat, camera); };
+  const bar = document.querySelector('.nav'), cards = [...document.querySelectorAll('.col, .example, .also, .footer'), bar], round = new Map();
+  /** Draws the glass of the bar and of every card on the screen at this moment, over the finished picture. While a card slides under the bar,
+   *  the browser does the bar (.is-over), as only it can soften the card. */
+  function drawGlass() {
+    if (!DRAWS_GLASS.matches) return;
+    const { uPane, uRound, uPage, uRest, uMix } = glass.uniforms, k = full[0] / width;
+    uPage.value.set(width, height); uRest.value = show.uniforms.uRest.value; uMix.value = show.uniforms.uMix.value;
+    renderer.setScissorTest(true); const under = bar.getBoundingClientRect().bottom; let isOver = false;
+    for (const card of cards) {
+      if (card === bar) { bar.classList.toggle('is-over', isOver); if (isOver) continue; }
+      const { left, top, width: w, height: h } = card.getBoundingClientRect(); if (!w || top > height || top + h < 0) continue;
+      isOver ||= top < under;
+      uPane.value.set(left + w / 2, top + h / 2, w / 2, h / 2); uRound.value = Math.min(round.get(card), w / 2, h / 2);
+      renderer.setScissor(left * k, (height - top - h) * k, w * k, h * k); blit(glass, null);
+    }
+    renderer.setScissorTest(false);
+  }
   const roomMaterials = new Set(); world.room.traverse((m) => m.material && roomMaterials.add(m.material));
   roomMaterials.forEach((m) => Object.assign(m, { stencilFunc: THREE.EqualStencilFunc, stencilRef: 1, stencilWriteMask: 0 }));
 
@@ -219,7 +245,7 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
       draw(at, still, ++refined); addUp.uniforms.uPic.value = still.texture; addUp.uniforms.uShare.value = 1 / refined; blit(addUp, sum);
       if (refined === REFINE && scale < 1) sizeMoving(Math.min(1, scale / 0.85)); } // rested: the next scroll tries finer again
     show.uniforms.uRest.value = Math.min(1, refined / REFINE_SHOW);
-    blit(show, null); renderer.info.reset();
+    blit(show, null); drawGlass(); renderer.info.reset();
     if (refined < REFINE || mix < 1 || speed || Math.abs(goal() - at) >= CREEP) wake();
   }
   const wake = () => { if (ready && !raf) { if (performance.now() - last > 100) last = performance.now(); raf = requestAnimationFrame(frame); } };
@@ -229,10 +255,12 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(MAX_PIXELS / (w * h))); width = w; height = h; full = [Math.round(w * ratio), Math.round(h * ratio)];
     renderer.setPixelRatio(1); renderer.setSize(...full, false); for (const t of [still, sum, before]) t.setSize(...full); sizeMoving();
+    for (const e of cards) round.set(e, parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0);
     dirty = true; wake();
   }
   resize(); aim(at); await Promise.all([world.main, world.room, world.overlay].map((s) => renderer.compileAsync(s, camera)));
   photograph(); if (lost || renderer.getContext().isContextLost()) throw new Error('Graphics were lost while loading'); ready = true; new ResizeObserver(resize).observe(canvas); resize();
+  const moved = new ResizeObserver(() => wake()); cards.forEach((e) => moved.observe(e)); // a question opens: the glass follows its card
   const tip = new THREE.Vector3();
   /** Where hand i is on the page, in pixels */
   const handAt = (i) => { tip.copy(world.robot.tips[i]).project(camera); return [(tip.x * 0.5 + 0.5) * width, (0.5 - tip.y * 0.5) * height]; };

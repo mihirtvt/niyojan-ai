@@ -3,7 +3,7 @@
 // Run after changing a text or a drawing:  node tools/pages.mjs
 import fs from 'fs';
 import { room, roof } from './drawings.mjs';
-const V = 'city6', out = new URL('../', import.meta.url);
+const V = 'city7', out = new URL('../', import.meta.url);
 
 /** Top floor first, as the building is walked from the roof down. log: what Manas is doing there; [text, state, needs attention first] */
 const DEPARTMENTS = [
@@ -107,7 +107,8 @@ const popup = `<!-- ponytail: preview only, nothing is sent: connect the form in
     <button type="button" class="btn" data-close>Close</button>
   </div>
 </dialog>
-<script src="talk.js?v=${V}" defer></script>`;
+<script src="talk.js?v=${V}" defer></script>
+<script src="glass.js?v=${V}" defer></script>`;
 
 const page = ({ title, description, theme, body, main, here, scripts = '' }) => `<!DOCTYPE html>
 <!-- Written by tools/pages.mjs: change the text there, then run it again -->
