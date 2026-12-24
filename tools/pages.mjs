@@ -251,5 +251,5 @@ const write = (name, html) => fs.writeFileSync(new URL(name, out), html);
 write('how-it-works.html', how); write('departments.html', walk); for (const d of DEPARTMENTS) write(`${d.id}.html`, single(d));
 for (const name of ['index.html', 'partner-hotels.html']) { // same menu, footer and message as everywhere else
   const own = fs.readFileSync(new URL(name, out), 'utf8').replace(/\r\n/g, '\n'), top = nav(name), here = (part) => (name === 'index.html' ? part.replaceAll('index.html#', '#').replaceAll('href="index.html"', 'href="#hero"') : part);
-  write(name, own.replace(/<header class="nav">[\s\S]*?<\/header>/, () => here(top)).replace(/<footer class="footer"[\s\S]*?<\/footer>(\s*<!-- ponytail: preview only[\s\S]*?<script src="talk\.js[^\n]*)?/, () => here(footer).replace('class="footer"', name === 'index.html' ? 'class="footer" data-step="future"' : 'class="footer"') + '\n\n' + popup));
+  write(name, own.replace(/<header class="nav">[\s\S]*?<\/header>/, () => here(top)).replace(/<footer class="footer"[\s\S]*?<\/footer>(\s*<!-- ponytail: preview only[\s\S]*?<script src="talk\.js[^\n]*(?:\n<script src="glass\.js[^\n]*)*)?/, () => here(footer).replace('class="footer"', name === 'index.html' ? 'class="footer" data-step="future"' : 'class="footer"') + '\n\n' + popup));
 }
