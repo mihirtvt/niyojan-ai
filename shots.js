@@ -29,8 +29,8 @@ const canvas = document.querySelector('.motion');
 const stillsOnly = () => { live = null; handTag.remove(); canvas.remove(); shots.forEach(load); };
 async function goLive() {
   try {
-    const { createLive, PLACE_AT } = await import('./live.js?v=city7');
-    stops.forEach((s) => { s.at = PLACE_AT[s.name]; });
+    const { createLive, placeAt } = await import('./live.js?v=city8');
+    stops.forEach((s) => { s.at = placeAt(s.name); });
     live = await createLive(canvas, {
       goal: () => routeAt(scrollY + innerHeight * 0.5),
       onMove: (at) => {

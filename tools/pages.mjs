@@ -3,7 +3,7 @@
 // Run after changing a text or a drawing:  node tools/pages.mjs
 import fs from 'fs';
 import { room, roof } from './drawings.mjs';
-const V = 'city7', out = new URL('../', import.meta.url);
+const V = 'city8', out = new URL('../', import.meta.url);
 
 /** Top floor first, as the building is walked from the roof down. log: what Manas is doing there; [text, state, needs attention first] */
 const DEPARTMENTS = [
@@ -39,14 +39,14 @@ const DEPARTMENTS = [
     who: 'Manager', ask: 'Are we short of anything this week?', reply: 'Towels and coffee were running low. I have ordered more. They arrive on Thursday.' },
 ];
 
-/** One ordinary day, told with the stills of the 3D hotel */
+/** One ordinary day, told with the stills of the 3D hotel. A tap on one opens its place in live 3D (place.js) */
 const DAY = [
-  { shot: 't0630', time: '6:30 am', title: 'Breakfast', text: 'Manas tells the kitchen how many guests to cook for, then checks breakfast is right before the first guest sits down.', said: '214 guests today. Make eggs for 180 and double the pastry.' },
-  { shot: 't0800', time: '8:00 am', title: 'Cleaning', text: 'Every housekeeper already has a list of rooms. As each room is finished, Manas checks it.', said: 'Fourth floor: 12 of 12 rooms checked.' },
-  { shot: 't1115', time: '11:15 am', title: 'Something breaks', text: 'A housekeeper sees a leaking faucet and tells Manas. It sends an engineer and follows the repair until it is done.', said: 'Room 316 is fixed. The front desk knows.' },
-  { shot: 't1400', time: '2:00 pm', title: 'A guest asks', text: 'One message is enough: a later checkout is sold, dinner is booked and a meeting room is kept.', said: '2&nbsp;pm is yours for $40. Anything else?' },
-  { shot: 't1700', time: '5:00 pm', title: 'Supplies', text: 'Manas sees what is running low and orders more, before anyone runs out.', said: 'Towels and coffee are ordered. They arrive on Thursday.' },
-  { shot: 't2330', time: '11:30 pm', title: 'End of the day', text: 'Manas adds up the day, points out anything that was missed, and tells the night team what they need to know.', said: 'The day is closed. The night team knows everything.' },
+  { shot: 't0630', time: '6:30 am', title: 'Breakfast', text: 'Manas tells the kitchen how many guests to cook for, then checks breakfast is right before the first guest sits down.', who: 'Cook', ask: 'How many guests are there for breakfast?', said: '214 guests today. Make eggs for 180 and double the pastry.' },
+  { shot: 't0800', time: '8:00 am', title: 'Cleaning', text: 'Every housekeeper already has a list of rooms. As each room is finished, Manas checks it.', who: 'Manager', ask: 'Is the fourth floor ready?', said: 'Fourth floor: 12 of 12 rooms checked.', more: 'housekeeping' },
+  { shot: 't1115', time: '11:15 am', title: 'Something breaks', text: 'A housekeeper sees a leaking faucet and tells Manas. It sends an engineer and follows the repair until it is done.', who: 'Housekeeper', ask: 'Is the faucet in 316 fixed yet?', said: 'Room 316 is fixed. The front desk knows.', more: 'maintenance' },
+  { shot: 't1400', time: '2:00 pm', title: 'A guest asks', text: 'One message is enough: a later checkout is sold, dinner is booked and a meeting room is kept.', who: 'Guest in 714', ask: 'Can I check out at 2&nbsp;pm?', said: '2&nbsp;pm is yours for $40. Anything else?', more: 'front-desk' },
+  { shot: 't1700', time: '5:00 pm', title: 'Supplies', text: 'Manas sees what is running low and orders more, before anyone runs out.', who: 'Manager', ask: 'Do we have enough towels?', said: 'Towels and coffee are ordered. They arrive on Thursday.', more: 'procurement' },
+  { shot: 't2330', time: '11:30 pm', title: 'End of the day', text: 'Manas adds up the day, points out anything that was missed, and tells the night team what they need to know.', who: 'Night manager', ask: 'Is everything done for today?', said: 'The day is closed. The night team knows everything.' },
 ];
 
 const LISTED = ['front-desk', 'housekeeping', 'maintenance', 'sales', 'procurement', 'revenue'].map((id) => DEPARTMENTS.find((d) => d.id === id)); // the order in menus, as on the home page
@@ -54,6 +54,8 @@ const LISTED = ['front-desk', 'housekeeping', 'maintenance', 'sales', 'procureme
 const mark = '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg>';
 const brand = `<a class="brand" href="index.html" aria-label="Niyojan home">${mark}<span>Niyojan</span></a>`;
 const tick = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>';
+const cube = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>', chevron = (way) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${way < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
+const importmap = fs.readFileSync(new URL('index.html', out), 'utf8').match(/<script type="importmap">[\s\S]*?<\/script>/)[0]; // one place for the library versions
 const talk = (label, cls = 'btn btn-cta', about = 'hotel') => `<button type="button" class="${cls}" data-talk="${about}">${label}</button>`;
 const log = (d) => `<ul class="log">${d.log.map(([what, done, first]) => `<li><span>${what}</span><span class="state">${first ? `<i class="was" aria-hidden="true">${first}</i>` : ''}<b>${tick}${done}</b></span></li>`).join('')}</ul>`;
 
@@ -208,7 +210,25 @@ const single = (d) => page({ title: `${d.name} — Manas by Niyojan`, descriptio
   </nav>
 </main>` });
 
-const how = page({ title: 'How it works — a full day with Manas', description: 'See one ordinary hotel day with Manas, from breakfast to the end of the evening, and how it does a job from start to finish.', theme: 'light', body: 'how', here: 'how-it-works.html', scripts: `<script type="module" src="workflows.js?v=${V}"></script>`, main: `<main id="main">
+/** A moment of the day in the whole window: its place in 3D and its story */
+const place = `<dialog class="place" id="place">
+  <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12m0-12L6 18"/></svg></button>
+  <div class="shots"><img class="shot is-on" alt=""><canvas class="motion" tabindex="0" role="application" aria-label="3D view"></canvas></div>
+  <div class="col">
+    <div aria-live="polite">
+      ${DAY.map((m) => `<div class="moment" data-place="${m.shot}" hidden><time>${m.time}</time><h2 id="place-${m.shot}">${m.title}</h2><p>${m.text}</p>
+        <p class="says"><b>${m.who}</b><span>“${m.ask}”</span></p><p class="says manas"><b>Manas</b><span>“${m.said}”</span></p>${m.more ? `
+        <a href="${m.more}.html">More about this job<span class="sr">: ${m.title}</span></a>` : ''}</div>`).join('\n      ')}
+    </div>
+    <div class="stepper"><button type="button" data-step="-1" aria-label="Previous place">${chevron(-1)}</button><span class="count"></span><button type="button" data-step="1" aria-label="Next place">${chevron(1)}</button></div>
+  </div>
+  <p class="look-hint" role="status">Loading the 3D view…</p>
+</dialog>`;
+
+const how = page({ title: 'How it works — a full day with Manas', description: 'See one ordinary hotel day with Manas, from breakfast to the end of the evening, and how it does a job from start to finish.', theme: 'light', body: 'how', here: 'how-it-works.html', scripts: `${place}
+${importmap}
+<script type="module" src="workflows.js?v=${V}"></script>
+<script type="module" src="place.js?v=${V}"></script>`, main: `<main id="main">
   <section class="intro">
     <h1>One day with Manas.</h1>
     <p class="lede">This is an ordinary day in a hotel. Manas is there from the first breakfast to the last light.</p>
@@ -216,7 +236,8 @@ const how = page({ title: 'How it works — a full day with Manas', description:
   <ol class="day">
     ${DAY.map((m) => `<li>
       <img src="assets/shots/${m.shot}.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
-      <div><time>${m.time}</time><h2>${m.title}</h2><p>${m.text}</p><p class="said"><b>Manas:</b> “${m.said}”</p></div>
+      <span class="see" aria-hidden="true">${cube}See it in 3D</span>
+      <div><time>${m.time}</time><h2><button type="button" data-place="${m.shot}">${m.title}<span class="sr">: see it in 3D</span></button></h2><p>${m.text}</p><p class="said"><b>Manas:</b> “${m.said}”</p></div>
     </li>`).join('\n    ')}
   </ol>
   <section class="flow-sheet" id="workflows" aria-labelledby="flow-h">

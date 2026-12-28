@@ -174,7 +174,7 @@ void main() { // a furnished room behind every pane, worked out per pixel: walls
 
 const GLASS = /* glsl */`
 in vec3 vP, vN; uniform float uTint;
-void main() { vec3 v = normalize(uEye - vP), n = normalize(vN) * (gl_FrontFacing ? 1. : -1.); float fr = min(1., .055 + .945 * pow(1. - clamp(dot(v, n), 0., 1.), 5.)); vec3 c = film(around(vP, reflect(-v, n), .02) * fr * (uInside > .5 ? .8 : 1.)); float a = clamp(fr * .9 + uTint, 0., 1.); outCol = vec4(c * .9, a); }`;
+void main() { vec3 v = normalize(uEye - vP), n = normalize(vN) * (gl_FrontFacing ? 1. : -1.); float fr = min(1., .055 + .945 * pow(1. - clamp(dot(v, n), 0., 1.), 5.)); vec3 c = film(around(vP, reflect(-v, n), .3) * fr * (uInside > .5 ? .8 : 1.)); float a = clamp(fr * .9 + uTint, 0., 1.); outCol = vec4(c * .9, a); }`;
 const GLASS_VERT = 'out vec3 vP, vN; void main() { vP = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }';
 
 const LEAF_VERT = /* glsl */`

@@ -23,13 +23,20 @@ const PLACES = {
 };
 /** The desk is seen a little more from one side for each of the six jobs; live.js turns it as a job is picked */
 export const DESK = PLACES.desk, DESK_TURN = [-0.2, -0.15, -0.06, 0.07, 0.15, 0.19];
-// The page flies this far. The other places stay: the stills were drawn there, and the trees were planted clear of the flights between them (inTheWay)
-const ROUTE = [['hero', 0], ['drift', 5], ['lobbyGlass', 9], ['desk', 6], ['lobbyGlass', 6], ['flow', 9], ['future', 7]];
-let sum = 0;
-const STOPS = ROUTE.map(([name, long]) => ({ name, at: (sum += long) }));
-export const LENGTH = sum;
-/** Where each section of the page is on the route */
-export const PLACE_AT = Object.fromEntries(STOPS.map(({ name, at }) => [name, at]));
+// home: down the home page. day: through the six moments of "How it works"; the camera holds still in room 316, or the rounding (SOFT) would leave it in the wall. The trees were planted clear of these flights (inTheWay)
+const ROUTES = {
+  home: [['hero', 0], ['drift', 5], ['lobbyGlass', 9], ['desk', 6], ['lobbyGlass', 6], ['flow', 9], ['future', 7]],
+  day: [['kitchenGlass', 0], ['t0630', 6], ['kitchenGlass', 6], ['t0800', 9], ['t1115', 13], ['t1115', 2.4], ['t1400', 12], ['t1700', 9], ['t2330', 9]],
+};
+let STOPS, LENGTH;
+/** Chooses the route the camera flies on this page; returns its stops, each with its place on the route */
+export function takeRoute(name) {
+  let sum = 0; STOPS = ROUTES[name].map(([stop, long]) => ({ name: stop, at: (sum += long) })); LENGTH = sum;
+  return STOPS;
+}
+/** Where a place is on the route, if it is on it */
+export const placeAt = (name) => STOPS.find((s) => s.name === name)?.at;
+takeRoute('home');
 
 // ---------- Light and story ----------
 const pick = (n) => ((n * 2654435761) >>> 0) % 100, fourth = (n) => Math.floor(n / 100) === 4, done = (n) => fourth(n) || n === 316 || n === 714;
@@ -63,7 +70,7 @@ function poseBetween(a, b, u) {
   const d = Math.exp(mix(Math.log(a.d), Math.log(b.d), u));            // distance in even ratios, so an approach feels steady
   const k = Math.abs(Math.log(a.d / b.d)) < 0.7 ? u : (a.d - d) / (a.d - b.d); // on long approaches the aim travels with the distance
   const az = mix(a.az, b.az, u), el = mix(a.el, b.el, u), t = a.t.map((q, i) => mix(q, b.t[i], k)), back = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
-  return { pos: t.map((q, i) => q + back[i] * d), fwd: back.map((q) => -q), fov: mix(a.fov ?? 32, b.fov ?? 32, u), fit: mix(a.fit ?? 0, b.fit ?? 0, u) };
+  return { pos: t.map((q, i) => q + back[i] * d), fwd: back.map((q) => -q), fov: mix(a.fov ?? 32, b.fov ?? 32, u), fit: mix(a.fit ?? 0, b.fit ?? 0, u), d };
 }
 function legAt(s) {
   s = Math.max(0, Math.min(LENGTH, s));
@@ -73,13 +80,13 @@ function legAt(s) {
 }
 const SOFT = [-1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2], WEIGHT = [0.06, 0.12, 0.2, 0.24, 0.2, 0.12, 0.06]; // rounds the corners where two legs meet
 
-/** The camera at place s: position, direction and vertical lens angle. */
+/** The camera at place s: position, direction, vertical lens angle and distance to what it looks at. */
 export function cameraAt(s) {
-  const out = { pos: [0, 0, 0], fwd: [0, 0, 0], fov: 0, fit: 0 };
+  const out = { pos: [0, 0, 0], fwd: [0, 0, 0], fov: 0, fit: 0, d: 0 };
   SOFT.forEach((q, j) => {
     const [a, b, u] = legAt(s + q * Math.min(1, s / 1.2, (LENGTH - s) / 1.2)), p = poseBetween(PLACES[a], PLACES[b], u), w = WEIGHT[j];
     for (let i = 0; i < 3; i++) { out.pos[i] += p.pos[i] * w; out.fwd[i] += p.fwd[i] * w; }
-    out.fov += p.fov * w; out.fit += p.fit * w;
+    out.fov += p.fov * w; out.fit += p.fit * w; out.d += p.d * w;
   });
   return out;
 }

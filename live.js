@@ -7,8 +7,8 @@ import { buildCity } from './city/city.js';
 import { ROOM_316, DESK_SPOT } from './city/rooms.js';
 import { buildRobot } from './city/robot.js';
 import { plantGreenery, leafSheet } from './city/trees.js';
-import { cameraAt, storyAt, DESK, DESK_TURN, PLACE_AT, WINDOW_316, INSIDE_316 } from './city/path.js';
-export { PLACE_AT };
+import { cameraAt, storyAt, DESK, DESK_TURN, placeAt, WINDOW_316, INSIDE_316 } from './city/path.js';
+export { placeAt, takeRoute } from './city/path.js';
 import { ROOMS } from './city/hotel.js';
 import { LOOK, PAINTED, ZONES, shared, surface, windowsLook, glassLook, leafLook, skyLook, threadLook, glowLook, coreLook, depthLook, robotLook } from './city/look.js';
 
@@ -16,6 +16,7 @@ const VERSION = 'city3';                 // of the files in assets/city
 const FOCAL_X = 0.615;                   // the camera looks at this share of the width, clear of the text (object-position in styles.css)
 const SMOOTH_S = 0.2, MAX_SPEED = 23;   // camera follow: settling time, and top speed on the route per second
 const TURN_S = 0.16;                     // how quickly a picked hand comes forward and the view turns to it
+const GAZE_S = 0.12, GAZE = [[-0.5, 0.5], [-0.22, 0.22], [-0.5, 1.4]]; // looking around (place.js): how quickly the view follows the hand, and how far it turns sideways, up or down, and zooms (in doublings)
 const JUMP = 40, DISSOLVE_S = 0.6;       // further than this (a menu link) dissolves instead of racing through the flight
 const FRAME_MS = 16.7, SLOW_MS = 36;     // a picture's turn on the screen, and the pace at which pictures get lighter (battery savers hold every page to 33)
 const CREEP = 0.004;                     // a move too small to see is left out
@@ -95,10 +96,10 @@ const pass = (fragmentShader, uniforms, more = {}) => new THREE.ShaderMaterial({
 
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {{ goal: () => number, onMove: (at: number) => void, onLost: () => void }} o goal gives the place on the route that belongs to the current scroll position; onMove reports where the camera is;
- *   onLost fires when the graphics card gives up and the plain stills have to take over
+ * @param {{ goal: () => number, onMove: (at: number) => void, onLost: () => void, bar?: Element | null, cards?: Element[] }} o goal gives the place on the route that belongs to the current scroll position; onMove reports where the camera is;
+ *   onLost fires when the graphics card gives up and the plain stills have to take over; bar and cards are the panes of glass over the scene
  */
-export async function createLive(canvas, { goal, onMove, onLost }) {
+export async function createLive(canvas, { goal, onMove, onLost, bar = document.querySelector('.nav'), cards = [...document.querySelectorAll('.col, .example, .also, .footer'), bar] }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' });
   renderer.autoClear = false; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.info.autoReset = false; // the shaders write finished screen colours
   if (!renderer.extensions.has('EXT_color_buffer_float') && !renderer.extensions.has('EXT_color_buffer_half_float')) throw new Error('This graphics card cannot average pictures');
@@ -127,18 +128,18 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
     world.lines.visible = l.threads > 0.002; ZONES[''].uLampGain.value = 0.1 + 1.6 * l.night; for (const z of ['@lobby', '@kitchen']) ZONES[z].uLampGain.value = 1.25 + 0.75 * l.night;
   }
 
-  // ---------- Reflections: the scene photographs its surroundings once ----------
+  // ---------- Reflections: the scene photographs its surroundings once, by day and, if the route has one, by night ----------
   function photograph() {
     const spots = [['', [9, 5, 11], world.main, [-60, 0, -60], [60, 60, 60]], ['@lobby', [0.2, 0.95, 2], world.main, [-3.86, 0.2, -0.15], [3.86, 1.69, 3.86]], ['@kitchen', [2.56, 1.18, -0.82], world.main, [0.22, 0.2, -3.74], [3.86, 1.69, 1.48]], ['@316', [ROOM_316.x + 1, ROOM_316.y + 1.5, ROOM_316.z], world.room, [ROOM_316.x - 4.5, ROOM_316.y, ROOM_316.z - 3.5], [ROOM_316.x + 4.5, ROOM_316.y + 2.9, ROOM_316.z + 3.5]]];
     shared.uRaw.value = 1; shared.uMirror.value = 0; world.robot.group.visible = false;
-    const shots = [];
-    setStory(0); world.lines.visible = false;
-    for (const [zone, at, scene, lo, hi] of spots) {
+    const shots = [], day = placeAt('hero') ?? placeAt('t0800'), night = placeAt('t2330');
+    for (const [time, s] of night === undefined ? [['uDay', day]] : [['uDay', day], ['uDark', night]]) for (const [zone, at, scene, lo, hi] of spots) {
+      setStory(s); world.lines.visible = false;
       const target = new THREE.WebGLCubeRenderTarget(MIRROR_SIZE, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), eye = new THREE.CubeCamera(0.02, 400, target);
-      eye.position.set(...at); eye.updateMatrixWorld(); shared.uEye.value.copy(eye.position); eye.update(renderer, scene); shots.push([zone, target.texture]);
+      eye.position.set(...at); eye.updateMatrixWorld(); shared.uEye.value.copy(eye.position); eye.update(renderer, scene); shots.push([zone, time, target.texture]);
       ZONES[zone].uBoxLo.value.set(...lo); ZONES[zone].uBoxHi.value.set(...hi); ZONES[zone].uBoxAt.value.set(...at);
     }
-    for (const [zone, texture] of shots) ZONES[zone].uDay.value = ZONES[zone].uDark.value = texture; // ponytail: the page has no night now; photograph again after dark if it comes back
+    for (const [zone, time, texture] of shots) { ZONES[zone][time].value = texture; if (night === undefined) ZONES[zone].uDark.value = texture; } // a route without a night never shows it
     shared.uRaw.value = 0; shared.uMirror.value = 1;
   }
   // ---------- Camera: a 16:9 picture that covers the window, as the stills do ----------
@@ -148,9 +149,22 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
     if (UPRIGHT.matches) return SMALL.matches ? { x: 0.5, y: 0.29, out: 1.6 + 0.2 * fit } : { x: 0.5, y: 0.33, out: 1.3 + 0.2 * fit };
     return { x: FOCAL_X + 0.13 * fit, y: 0.5, out: 1 + fit * Math.max(0, 1.74 * height / width - 1) };
   }
+  // Looking around: outdoors the camera walks round what it looks at, indoors it turns where it stands. What is seen follows the hand either way
+  let gaze = [0, 0, 0], gazeTo = [0, 0, 0];
+  function turned(p) {
+    if (!gaze[0] && !gaze[1]) return p;
+    const out = clamp((44 - p.fov) / 12, 0, 1), way = 1 - 2 * out, d = p.d * out, tilt = Math.asin(clamp(-p.fwd[1], -1, 1)), az = Math.atan2(-p.fwd[0], -p.fwd[2]) + gaze[0] * way, el = clamp(tilt - gaze[1] * way, Math.min(tilt, out ? 0.04 : -0.3), 1.2);
+    const back = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
+    return { ...p, pos: p.pos.map((q, i) => q + (p.fwd[i] + back[i]) * d), fwd: back.map((q) => -q) };
+  }
+  function follows(dt) { // true while the view still turns
+    const k = 1 - Math.exp(-dt / GAZE_S), was = gaze; if (gaze.every((g, i) => g === gazeTo[i])) return false;
+    gaze = was.map((g, i) => (Math.abs(gazeTo[i] - g) < 4e-4 ? gazeTo[i] : g + (gazeTo[i] - g) * k)); return true;
+  }
+  const look = (yaw, pitch, zoom) => { gazeTo = [yaw, pitch, zoom].map((g, i) => clamp(g, ...GAZE[i])); dirty = true; wake(); };
   function aim(s, jx = 0, jy = 0) { // jx, jy: a shift smaller than a pixel, as a share of the picture
-    const p = cameraAt(s), n = clamp((Math.hypot(p.pos[0], p.pos[2]) - 7) * 0.08, 0.02, 1.5), { x, y, out } = framing(p.fit);
-    const px = 2 * Math.tan(THREE.MathUtils.degToRad(p.fov / 2)) / Math.max(height, width * 9 / 16) * n * out;
+    const p = turned(cameraAt(s)), n = clamp((Math.hypot(p.pos[0], p.pos[2]) - 7) * 0.08, 0.02, 1.5), { x, y, out } = framing(p.fit);
+    const px = 2 * Math.tan(THREE.MathUtils.degToRad(p.fov / 2)) / Math.max(height, width * 9 / 16) * n * out / 2 ** gaze[2];
     const left = (jx - x) * width * px, top = (y + jy) * height * px;
     camera.near = n; camera.projectionMatrix.makePerspective(left, left + width * px, top, top - height * px, n, FAR); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.position.set(...p.pos); camera.lookAt(p.pos[0] + p.fwd[0], p.pos[1] + p.fwd[1], p.pos[2] + p.fwd[2]); camera.updateMatrixWorld();
@@ -187,14 +201,14 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
       vec3 c = vec3(0.); for (float j = .5; j < 10.; j++) { vec2 s = (to + 6. * sqrt(j / 10.) * vec2(cos(j * 2.4), sin(j * 2.4))) / uPage; c += pic(vec2(s.x, 1. - s.y)); }
       c /= 10.; o = vec4(clamp(mix(vec3(dot(c, vec3(.299, .587, .114))), c, 1.5), 0., 1.), 1.); }`, { uPic: moving.texture, uSharp: sum.texture, uBefore: before.texture, uRest: 0, uMix: 1, uRound: 0, uPane: new THREE.Vector4(), uPage: new THREE.Vector2() });
   const blit = (material, target) => { quad.material = material; renderer.setRenderTarget(target); renderer.render(flat, camera); };
-  const bar = document.querySelector('.nav'), cards = [...document.querySelectorAll('.col, .example, .also, .footer'), bar], round = new Map();
+  const round = new Map();
   /** Draws the glass of the bar and of every card on the screen at this moment, over the finished picture. While a card slides under the bar,
    *  the browser does the bar (.is-over), as only it can soften the card. */
   function drawGlass() {
     if (!DRAWS_GLASS.matches) return;
     const { uPane, uRound, uPage, uRest, uMix } = glass.uniforms, k = full[0] / width;
     uPage.value.set(width, height); uRest.value = show.uniforms.uRest.value; uMix.value = show.uniforms.uMix.value;
-    renderer.setScissorTest(true); const under = bar.getBoundingClientRect().bottom; let isOver = false;
+    renderer.setScissorTest(true); const under = bar ? bar.getBoundingClientRect().bottom : 0; let isOver = false;
     for (const card of cards) {
       if (card === bar) { bar.classList.toggle('is-over', isOver); if (isOver) continue; }
       const { left, top, width: w, height: h } = card.getBoundingClientRect(); if (!w || top > height || top + h < 0) continue;
@@ -236,10 +250,10 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
     const dt = clamp((now - last) / 1000, 0, 0.05); last = now; raf = 0;
     if (speed) pace += (dt * 1000 - pace) * 0.02; // about a second of slow pictures in a row, not one busy moment
     if (pace > SLOW_MS && scale > MIN_SCALE) { sizeMoving(Math.max(MIN_SCALE, scale * 0.85)); pace = FRAME_MS; }
-    if (Math.abs(goal() - at) > JUMP) { show.uniforms.uBefore.value = null; blit(show, before); show.uniforms.uBefore.value = before.texture; at = goal(); speed = 0; mix = 0; } // menu links dissolve to the new place
+    if (Math.abs(goal() - at) > JUMP) { show.uniforms.uBefore.value = null; show.uniforms.uMix.value = 1; blit(show, before); show.uniforms.uBefore.value = before.texture; at = goal(); speed = 0; mix = 0; } // menu links dissolve to the new place
     else follow(dt);
     mix = Math.min(1, mix + dt / DISSOLVE_S); show.uniforms.uMix.value = smooth(mix);
-    if (turn(dt)) dirty = true;
+    if (turn(dt) | follows(dt)) dirty = true;
     if (at !== drawnAt || dirty) { draw(at, moving); drawnAt = at; dirty = false; refined = 0; onMove(at); }
     else if (refined < REFINE && (refined < REFINE_SHOW * 2 || (pause = !pause))) { // the first ones at once, then every other turn, so the graphics card is free the moment the reader scrolls on
       draw(at, still, ++refined); addUp.uniforms.uPic.value = still.texture; addUp.uniforms.uShare.value = 1 / refined; blit(addUp, sum);
@@ -264,5 +278,7 @@ export async function createLive(canvas, { goal, onMove, onLost }) {
   const tip = new THREE.Vector3();
   /** Where hand i is on the page, in pixels */
   const handAt = (i) => { tip.copy(world.robot.tips[i]).project(camera); return [(tip.x * 0.5 + 0.5) * width, (0.5 - tip.y * 0.5) * height]; };
-  return { wake, pick, handAt, get at() { return at; }, get resting() { return refined >= REFINE && mix === 1; }, get scale() { return scale; } };
+  /** To a place at once, without the flight */
+  const jump = (s) => { at = s; speed = 0; mix = 1; gaze = [0, 0, 0]; gazeTo = [0, 0, 0]; dirty = true; wake(); };
+  return { wake, pick, handAt, look, jump, get gaze() { return gazeTo; }, get at() { return at; }, get resting() { return refined >= REFINE && mix === 1; }, get scale() { return scale; } };
 }

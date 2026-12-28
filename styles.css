@@ -383,6 +383,41 @@ a { color: inherit; }
 .day h2 { margin-top: 0.1rem; font-size: var(--step-2); }
 .day p { margin-top: 0.6rem; line-height: 1.45; color: var(--ink-soft); }
 .day .said { margin-top: auto; padding-top: 1rem; color: var(--ink); }
+/* The whole card opens its place in 3D (place.js) */
+.day li { position: relative; }
+.day h2 button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; }
+.day .see { display: none; }
+.js .day h2 button { cursor: pointer; }
+.js .day h2 button::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-sheet); }
+.day h2 button:focus-visible { outline: none; }
+.day h2 button:focus-visible::after { outline: 3px solid var(--signal-ink); outline-offset: -3px; }
+.js .day .see { position: absolute; top: 0.9rem; left: 0.9rem; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1.1rem 0 0.9rem; border-radius: 99px; background: #fff; color: #16171A; font-size: var(--step--1); font-weight: 500; transition: background-color 0.25s var(--ease), color 0.25s var(--ease); }
+.see svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.day img { transition: transform 0.6s var(--ease); }
+.day li:has(button:hover) .see, .day li:has(button:focus-visible) .see { background: var(--cta); color: var(--cta-ink); }
+.js .day li:has(button:hover) img { transform: scale(1.03); }
+
+/* ---------- One place of the day, in 3D, in the whole window ---------- */
+html:has(.place[open]) { overflow: hidden; }
+.place { width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #E6E6E3; color: var(--ink); }
+.place[open] { display: grid; align-items: center; }
+.place .motion { touch-action: none; cursor: grab; }
+.place .motion:active { cursor: grabbing; }
+.place .motion:focus-visible { outline: 3px solid var(--signal-ink); outline-offset: -6px; }
+.place .col { z-index: 1; display: flex; flex-direction: column; width: min(33rem, 40vw); max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); }
+.place .col > :first-child { min-height: 0; overflow-y: auto; }
+.moment time { font-weight: 600; color: var(--signal-ink); }
+.moment h2 { margin-top: 0.1rem; }
+.moment > p { margin-top: 0.9rem; line-height: 1.45; }
+.moment > p:not(.says) { color: var(--ink-soft); }
+.moment a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.7rem; font-weight: 500; text-underline-offset: 4px; }
+.stepper { display: flex; align-items: center; justify-content: space-between; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+.stepper button { display: grid; place-items: center; width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--btn); color: var(--btn-ink); cursor: pointer; transition: transform 0.25s var(--ease); }
+.stepper button:hover { transform: scale(1.06); }
+.stepper button:active { transform: scale(0.96); }
+.stepper svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.place > .close { z-index: 2; background: #fff; }
+.look-hint { position: absolute; z-index: 1; right: 1.25rem; bottom: 1.25rem; padding: 0.6rem 1.1rem; border-radius: 99px; background: #fff; font-size: var(--step--1); font-weight: 500; pointer-events: none; }
 .how .flow-sheet { overflow-x: clip; }   /* the light that runs round the wheel is wider than a phone */
 .how .flow-sheet, .how .ahead { display: grid; grid-template-columns: 1fr 1.25fr; gap: 3rem; align-items: center; padding-top: 6rem; }
 .how .flow-sheet .lede { margin-top: 1rem; }
@@ -438,8 +473,8 @@ a { color: inherit; }
 .talk::backdrop { background: rgb(8 10 14 / 0.6); }
 .talk h2 { padding-right: 3.5rem; }
 .talk .lede { margin-top: 0.5rem; }
-.talk .close { position: absolute; top: 1.25rem; right: 1.25rem; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--track); color: var(--ink); cursor: pointer; }
-.talk .close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+:where(.talk, .place) .close { position: absolute; top: 1.25rem; right: 1.25rem; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--track); color: var(--ink); cursor: pointer; }
+:is(.talk, .place) .close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
 .fields .su-status { min-height: 0; color: var(--alert); }
 .talk .btn { margin-top: 1rem; }
@@ -480,6 +515,10 @@ a { color: inherit; }
   .footer-cols { gap: 2rem; flex-wrap: wrap; }
 }
 @media (max-height: 500px) and (orientation: landscape) {   /* phones held sideways */
+  .place .col { padding: 0.8rem 1.2rem; }
+  .moment > p:not(.says) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .moment > p { margin-top: 0.3rem; } .moment .says span { padding: 0.35rem 0.9rem; } .moment a { margin-top: 0; }
+  .stepper { margin-top: 0; padding-top: 0.5rem; } .stepper button { width: 46px; height: 46px; }
   .long, .example, .scene ul { display: none; }
   #jobs .col > p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .hero h1 { font-size: 1.6rem; } .screen, .pin { --step-0: 1.0625rem; --step-1: 1.125rem; --step-3: 1.5rem; }
@@ -501,7 +540,7 @@ a { color: inherit; }
 /* Phones and upright tablets: every section is one screen, the 3D above and a small card below it (live.js frames the 3D to match).
    Held sideways they get the desktop layout, card beside the 3D. */
 @media (max-width: 1100px) and (orientation: portrait) {
-  .screen, .pin { --step-0: 1.0625rem; --step-1: 1.125rem; --step--1: 1rem; --step-3: clamp(1.5rem, 0.9rem + 2.6vw, 2.25rem); font-size: var(--step-0); }
+  .screen, .pin, .place { --step-0: 1.0625rem; --step-1: 1.125rem; --step--1: 1rem; --step-3: clamp(1.5rem, 0.9rem + 2.6vw, 2.25rem); font-size: var(--step-0); }
   .long { display: none; }
   .screen { display: grid; grid-template-rows: minmax(100vh, auto) auto; grid-template-rows: minmax(100svh, auto) auto; min-height: 0; padding: 0; }
   .col, .col.wide { width: auto; min-width: 0; align-self: end; margin: 38vh 0.75rem 0.75rem; padding: 1.1rem 1.1rem 1.2rem; border-radius: 24px; }
@@ -522,6 +561,14 @@ a { color: inherit; }
   .screen .qa details p { padding-bottom: 0.7rem; line-height: 1.4; }
   .shot { top: -5%; height: 77%; object-position: 75% 50%; } .shot[data-shot^="job"] { object-position: 100% 50%; }   /* the still pictures, framed as live.js frames the 3D */
   .also { position: relative; inset: auto; width: auto; margin: 0 0.75rem 0.75rem; }
+  /* a place of the day: the card below, the 3D above it, as on the home page */
+  .place .col { width: auto; margin: 0 0.75rem 0.75rem; max-height: 58vh; max-height: 58dvh; }
+  .moment > p { margin-top: 0.5rem; line-height: 1.4; }
+  .moment .says span { padding: 0.45rem 0.9rem; }
+  .moment a { margin-top: 0.2rem; }
+  .stepper { margin-top: 0.4rem; padding-top: 0.6rem; }
+  .look-hint { inset: 1.25rem auto auto 1.25rem; min-height: 48px; display: flex; align-items: center; }
+  .look-hint[hidden] { display: none; }
   /* the robot */
   #jobs .col { flex: 1; margin-top: 0; padding: 0.9rem 1rem 0.4rem; }
   #jobs .col > p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
