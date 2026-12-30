@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=city8">
-<link rel="stylesheet" href="departments.css?v=city8">
+<link rel="stylesheet" href="styles.css?v=city9">
+<link rel="stylesheet" href="departments.css?v=city9">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="how">
@@ -29,42 +29,44 @@
   <button type="button" class="btn btn-sm btn-cta" data-talk="hotel">Talk to us</button>
 </header>
 <main id="main">
-  <section class="intro">
-    <h1>One day with Manas.</h1>
-    <p class="lede">This is an ordinary day in a hotel. Manas is there from the first breakfast to the last light.</p>
+  <section class="tour" aria-labelledby="tour-h">
+    <h1 class="sr" id="tour-h">One day with Manas.</h1>
+    <div class="shots"><img class="shot is-on" src="assets/shots/t0630.webp" alt="" width="1600" height="900" fetchpriority="high"><canvas class="motion" tabindex="0" role="application" aria-label="3D view"></canvas></div>
+    <p class="look-hint" role="status" hidden>Loading the 3D view…</p>
+    <div class="col">
+      <div aria-live="polite">
+        <div class="moment" data-place="t0630"><time>6:30 am</time><h2>Breakfast</h2><p>Manas tells the kitchen how many guests to cook for, then checks breakfast is right before the first guest sits down.</p>
+          <p class="says"><b>Cook</b><span>“How many guests are there for breakfast?”</span></p><p class="says manas"><b>Manas</b><span>“214 guests today. Make eggs for 180 and double the pastry.”</span></p></div>
+        <div class="moment" data-place="t0800" hidden><time>8:00 am</time><h2>Cleaning</h2><p>Every housekeeper already has a list of rooms. As each room is finished, Manas checks it.</p>
+          <p class="says"><b>Manager</b><span>“Is the fourth floor ready?”</span></p><p class="says manas"><b>Manas</b><span>“Fourth floor: 12 of 12 rooms checked.”</span></p>
+          <a href="housekeeping.html">More about this job<span class="sr">: Cleaning</span></a></div>
+        <div class="moment" data-place="t1115" hidden><time>11:15 am</time><h2>Something breaks</h2><p>A housekeeper sees a leaking faucet and tells Manas. It sends an engineer and follows the repair until it is done.</p>
+          <p class="says"><b>Housekeeper</b><span>“Is the faucet in 316 fixed yet?”</span></p><p class="says manas"><b>Manas</b><span>“Room 316 is fixed. The front desk knows.”</span></p>
+          <a href="maintenance.html">More about this job<span class="sr">: Something breaks</span></a></div>
+        <div class="moment" data-place="t1400" hidden><time>2:00 pm</time><h2>A guest asks</h2><p>One message is enough: a later checkout is sold, dinner is booked and a meeting room is kept.</p>
+          <p class="says"><b>Guest in 714</b><span>“Can I check out at 2&nbsp;pm?”</span></p><p class="says manas"><b>Manas</b><span>“2&nbsp;pm is yours for $40. Anything else?”</span></p>
+          <a href="front-desk.html">More about this job<span class="sr">: A guest asks</span></a></div>
+        <div class="moment" data-place="t1700" hidden><time>5:00 pm</time><h2>Supplies</h2><p>Manas sees what is running low and orders more, before anyone runs out.</p>
+          <p class="says"><b>Manager</b><span>“Do we have enough towels?”</span></p><p class="says manas"><b>Manas</b><span>“Towels and coffee are ordered. They arrive on Thursday.”</span></p>
+          <a href="procurement.html">More about this job<span class="sr">: Supplies</span></a></div>
+        <div class="moment" data-place="t2330" hidden><time>11:30 pm</time><h2>End of the day</h2><p>Manas adds up the day, points out anything that was missed, and tells the night team what they need to know.</p>
+          <p class="says"><b>Night manager</b><span>“Is everything done for today?”</span></p><p class="says manas"><b>Manas</b><span>“The day is closed. The night team knows everything.”</span></p></div>
+      </div>
+      <button type="button" class="btn next" hidden>Next</button>
+    </div>
+    <div class="pipe">
+      <p class="name" aria-hidden="true">One day with Manas.</p>
+      <ol>
+        <li><button type="button" aria-current="step"><time>6:30<i> am</i></time><span>Breakfast</span></button></li>
+        <li><button type="button"><time>8:00<i> am</i></time><span>Cleaning</span></button></li>
+        <li><button type="button"><time>11:15<i> am</i></time><span>Something breaks</span></button></li>
+        <li><button type="button"><time>2:00<i> pm</i></time><span>A guest asks</span></button></li>
+        <li><button type="button"><time>5:00<i> pm</i></time><span>Supplies</span></button></li>
+        <li><button type="button"><time>11:30<i> pm</i></time><span>End of the day</span></button></li>
+      </ol>
+    </div>
+    <noscript><style>.tour .motion, .pipe ol { display: none; } .moment[hidden] { display: block; } .moment + .moment { margin-top: 2rem; }</style></noscript>
   </section>
-  <ol class="day">
-    <li>
-      <img src="assets/shots/t0630.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
-      <span class="see" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>See it in 3D</span>
-      <div><time>6:30 am</time><h2><button type="button" data-place="t0630">Breakfast<span class="sr">: see it in 3D</span></button></h2><p>Manas tells the kitchen how many guests to cook for, then checks breakfast is right before the first guest sits down.</p><p class="said"><b>Manas:</b> “214 guests today. Make eggs for 180 and double the pastry.”</p></div>
-    </li>
-    <li>
-      <img src="assets/shots/t0800.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
-      <span class="see" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>See it in 3D</span>
-      <div><time>8:00 am</time><h2><button type="button" data-place="t0800">Cleaning<span class="sr">: see it in 3D</span></button></h2><p>Every housekeeper already has a list of rooms. As each room is finished, Manas checks it.</p><p class="said"><b>Manas:</b> “Fourth floor: 12 of 12 rooms checked.”</p></div>
-    </li>
-    <li>
-      <img src="assets/shots/t1115.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
-      <span class="see" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>See it in 3D</span>
-      <div><time>11:15 am</time><h2><button type="button" data-place="t1115">Something breaks<span class="sr">: see it in 3D</span></button></h2><p>A housekeeper sees a leaking faucet and tells Manas. It sends an engineer and follows the repair until it is done.</p><p class="said"><b>Manas:</b> “Room 316 is fixed. The front desk knows.”</p></div>
-    </li>
-    <li>
-      <img src="assets/shots/t1400.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
-      <span class="see" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>See it in 3D</span>
-      <div><time>2:00 pm</time><h2><button type="button" data-place="t1400">A guest asks<span class="sr">: see it in 3D</span></button></h2><p>One message is enough: a later checkout is sold, dinner is booked and a meeting room is kept.</p><p class="said"><b>Manas:</b> “2&nbsp;pm is yours for $40. Anything else?”</p></div>
-    </li>
-    <li>
-      <img src="assets/shots/t1700.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
-      <span class="see" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>See it in 3D</span>
-      <div><time>5:00 pm</time><h2><button type="button" data-place="t1700">Supplies<span class="sr">: see it in 3D</span></button></h2><p>Manas sees what is running low and orders more, before anyone runs out.</p><p class="said"><b>Manas:</b> “Towels and coffee are ordered. They arrive on Thursday.”</p></div>
-    </li>
-    <li>
-      <img src="assets/shots/t2330.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
-      <span class="see" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>See it in 3D</span>
-      <div><time>11:30 pm</time><h2><button type="button" data-place="t2330">End of the day<span class="sr">: see it in 3D</span></button></h2><p>Manas adds up the day, points out anything that was missed, and tells the night team what they need to know.</p><p class="said"><b>Manas:</b> “The day is closed. The night team knows everything.”</p></div>
-    </li>
-  </ol>
   <section class="flow-sheet" id="workflows" aria-labelledby="flow-h">
     <div>
       <h2 id="flow-h">From start to finish.</h2>
@@ -157,34 +159,8 @@
     <button type="button" class="btn" data-close>Close</button>
   </div>
 </dialog>
-<script src="talk.js?v=city8" defer></script>
-<script src="glass.js?v=city8" defer></script>
-<dialog class="place" id="place">
-  <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12m0-12L6 18"/></svg></button>
-  <div class="shots"><img class="shot is-on" alt=""><canvas class="motion" tabindex="0" role="application" aria-label="3D view"></canvas></div>
-  <div class="col">
-    <div aria-live="polite">
-      <div class="moment" data-place="t0630" hidden><time>6:30 am</time><h2 id="place-t0630">Breakfast</h2><p>Manas tells the kitchen how many guests to cook for, then checks breakfast is right before the first guest sits down.</p>
-        <p class="says"><b>Cook</b><span>“How many guests are there for breakfast?”</span></p><p class="says manas"><b>Manas</b><span>“214 guests today. Make eggs for 180 and double the pastry.”</span></p></div>
-      <div class="moment" data-place="t0800" hidden><time>8:00 am</time><h2 id="place-t0800">Cleaning</h2><p>Every housekeeper already has a list of rooms. As each room is finished, Manas checks it.</p>
-        <p class="says"><b>Manager</b><span>“Is the fourth floor ready?”</span></p><p class="says manas"><b>Manas</b><span>“Fourth floor: 12 of 12 rooms checked.”</span></p>
-        <a href="housekeeping.html">More about this job<span class="sr">: Cleaning</span></a></div>
-      <div class="moment" data-place="t1115" hidden><time>11:15 am</time><h2 id="place-t1115">Something breaks</h2><p>A housekeeper sees a leaking faucet and tells Manas. It sends an engineer and follows the repair until it is done.</p>
-        <p class="says"><b>Housekeeper</b><span>“Is the faucet in 316 fixed yet?”</span></p><p class="says manas"><b>Manas</b><span>“Room 316 is fixed. The front desk knows.”</span></p>
-        <a href="maintenance.html">More about this job<span class="sr">: Something breaks</span></a></div>
-      <div class="moment" data-place="t1400" hidden><time>2:00 pm</time><h2 id="place-t1400">A guest asks</h2><p>One message is enough: a later checkout is sold, dinner is booked and a meeting room is kept.</p>
-        <p class="says"><b>Guest in 714</b><span>“Can I check out at 2&nbsp;pm?”</span></p><p class="says manas"><b>Manas</b><span>“2&nbsp;pm is yours for $40. Anything else?”</span></p>
-        <a href="front-desk.html">More about this job<span class="sr">: A guest asks</span></a></div>
-      <div class="moment" data-place="t1700" hidden><time>5:00 pm</time><h2 id="place-t1700">Supplies</h2><p>Manas sees what is running low and orders more, before anyone runs out.</p>
-        <p class="says"><b>Manager</b><span>“Do we have enough towels?”</span></p><p class="says manas"><b>Manas</b><span>“Towels and coffee are ordered. They arrive on Thursday.”</span></p>
-        <a href="procurement.html">More about this job<span class="sr">: Supplies</span></a></div>
-      <div class="moment" data-place="t2330" hidden><time>11:30 pm</time><h2 id="place-t2330">End of the day</h2><p>Manas adds up the day, points out anything that was missed, and tells the night team what they need to know.</p>
-        <p class="says"><b>Night manager</b><span>“Is everything done for today?”</span></p><p class="says manas"><b>Manas</b><span>“The day is closed. The night team knows everything.”</span></p></div>
-    </div>
-    <div class="stepper"><button type="button" data-step="-1" aria-label="Previous place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="count"></span><button type="button" data-step="1" aria-label="Next place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
-  </div>
-  <p class="look-hint" role="status">Loading the 3D view…</p>
-</dialog>
+<script src="talk.js?v=city9" defer></script>
+<script src="glass.js?v=city9" defer></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -192,8 +168,8 @@
   "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.mjs"
 } }
 </script>
-<script type="module" src="workflows.js?v=city8"></script>
-<script type="module" src="place.js?v=city8"></script>
-<script src="departments.js?v=city8" defer onerror="document.documentElement.classList.remove('js')"></script>
+<script type="module" src="workflows.js?v=city9"></script>
+<script type="module" src="place.js?v=city9"></script>
+<script src="departments.js?v=city9" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

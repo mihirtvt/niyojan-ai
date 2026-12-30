@@ -96,10 +96,10 @@ const pass = (fragmentShader, uniforms, more = {}) => new THREE.ShaderMaterial({
 
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {{ goal: () => number, onMove: (at: number) => void, onLost: () => void, bar?: Element | null, cards?: Element[] }} o goal gives the place on the route that belongs to the current scroll position; onMove reports where the camera is;
- *   onLost fires when the graphics card gives up and the plain stills have to take over; bar and cards are the panes of glass over the scene
+ * @param {{ goal: () => number, onMove: (at: number) => void, onLost: () => void, back?: number, bar?: Element | null, cards?: Element[] }} o goal gives the place on the route that belongs to the current scroll position; onMove reports where the camera is;
+ *   onLost fires when the graphics card gives up and the plain stills have to take over; bar and cards are the panes of glass over the scene; back zooms the picture out, where more of them cover it
  */
-export async function createLive(canvas, { goal, onMove, onLost, bar = document.querySelector('.nav'), cards = [...document.querySelectorAll('.col, .example, .also, .footer'), bar] }) {
+export async function createLive(canvas, { goal, onMove, onLost, back = 1, bar = document.querySelector('.nav'), cards = [...document.querySelectorAll('.col, .example, .also, .footer'), bar] }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' });
   renderer.autoClear = false; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.info.autoReset = false; // the shaders write finished screen colours
   if (!renderer.extensions.has('EXT_color_buffer_float') && !renderer.extensions.has('EXT_color_buffer_half_float')) throw new Error('This graphics card cannot average pictures');
@@ -164,7 +164,7 @@ export async function createLive(canvas, { goal, onMove, onLost, bar = document.
   const look = (yaw, pitch, zoom) => { gazeTo = [yaw, pitch, zoom].map((g, i) => clamp(g, ...GAZE[i])); dirty = true; wake(); };
   function aim(s, jx = 0, jy = 0) { // jx, jy: a shift smaller than a pixel, as a share of the picture
     const p = turned(cameraAt(s)), n = clamp((Math.hypot(p.pos[0], p.pos[2]) - 7) * 0.08, 0.02, 1.5), { x, y, out } = framing(p.fit);
-    const px = 2 * Math.tan(THREE.MathUtils.degToRad(p.fov / 2)) / Math.max(height, width * 9 / 16) * n * out / 2 ** gaze[2];
+    const px = 2 * Math.tan(THREE.MathUtils.degToRad(p.fov / 2)) / Math.max(height, width * 9 / 16) * n * out * back / 2 ** gaze[2];
     const left = (jx - x) * width * px, top = (y + jy) * height * px;
     camera.near = n; camera.projectionMatrix.makePerspective(left, left + width * px, top, top - height * px, n, FAR); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.position.set(...p.pos); camera.lookAt(p.pos[0] + p.fwd[0], p.pos[1] + p.fwd[1], p.pos[2] + p.fwd[2]); camera.updateMatrixWorld();
@@ -206,13 +206,13 @@ export async function createLive(canvas, { goal, onMove, onLost, bar = document.
    *  the browser does the bar (.is-over), as only it can soften the card. */
   function drawGlass() {
     if (!DRAWS_GLASS.matches) return;
-    const { uPane, uRound, uPage, uRest, uMix } = glass.uniforms, k = full[0] / width;
+    const { uPane, uRound, uPage, uRest, uMix } = glass.uniforms, k = full[0] / width, page = canvas.getBoundingClientRect().top; // the picture may scroll away with its section
     uPage.value.set(width, height); uRest.value = show.uniforms.uRest.value; uMix.value = show.uniforms.uMix.value;
     renderer.setScissorTest(true); const under = bar ? bar.getBoundingClientRect().bottom : 0; let isOver = false;
     for (const card of cards) {
       if (card === bar) { bar.classList.toggle('is-over', isOver); if (isOver) continue; }
-      const { left, top, width: w, height: h } = card.getBoundingClientRect(); if (!w || top > height || top + h < 0) continue;
-      isOver ||= top < under;
+      const { left, top: y, width: w, height: h } = card.getBoundingClientRect(), top = y - page; if (!w || top > height || top + h < 0) continue;
+      isOver ||= y < under;
       uPane.value.set(left + w / 2, top + h / 2, w / 2, h / 2); uRound.value = Math.min(round.get(card), w / 2, h / 2);
       renderer.setScissor(left * k, (height - top - h) * k, w * k, h * k); blit(glass, null);
     }

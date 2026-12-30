@@ -2,7 +2,7 @@
 // near its edge the glass is curved, so what is behind it bends inwards. Each pane gets a map of that bend, made for its own size
 // (red: how far left or right, green: how far up or down). Only Chromium can bend a backdrop; other browsers keep the plain pane.
 (() => {
-  const PANES = '.nav, .col, .example, .also, .footer, .sheet:not(.talk)';
+  const PANES = '.nav, .col, .example, .also, .pipe, .footer, .sheet:not(.talk)';
   const EDGE = 30, BEND = 130;   // px: how wide the curved edge is, and how far it can move the picture
   const DETAIL = 0.5;           // the map is smooth, so half size is plenty
   if (!navigator.userAgentData || !window.ResizeObserver) return;

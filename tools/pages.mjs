@@ -3,7 +3,7 @@
 // Run after changing a text or a drawing:  node tools/pages.mjs
 import fs from 'fs';
 import { room, roof } from './drawings.mjs';
-const V = 'city8', out = new URL('../', import.meta.url);
+const V = 'city9', out = new URL('../', import.meta.url);
 
 /** Top floor first, as the building is walked from the roof down. log: what Manas is doing there; [text, state, needs attention first] */
 const DEPARTMENTS = [
@@ -39,7 +39,7 @@ const DEPARTMENTS = [
     who: 'Manager', ask: 'Are we short of anything this week?', reply: 'Towels and coffee were running low. I have ordered more. They arrive on Thursday.' },
 ];
 
-/** One ordinary day, told with the stills of the 3D hotel. A tap on one opens its place in live 3D (place.js) */
+/** One ordinary day, told in six places of the 3D hotel */
 const DAY = [
   { shot: 't0630', time: '6:30 am', title: 'Breakfast', text: 'Manas tells the kitchen how many guests to cook for, then checks breakfast is right before the first guest sits down.', who: 'Cook', ask: 'How many guests are there for breakfast?', said: '214 guests today. Make eggs for 180 and double the pastry.' },
   { shot: 't0800', time: '8:00 am', title: 'Cleaning', text: 'Every housekeeper already has a list of rooms. As each room is finished, Manas checks it.', who: 'Manager', ask: 'Is the fourth floor ready?', said: 'Fourth floor: 12 of 12 rooms checked.', more: 'housekeeping' },
@@ -54,7 +54,6 @@ const LISTED = ['front-desk', 'housekeeping', 'maintenance', 'sales', 'procureme
 const mark = '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="var(--signal)"/></svg>';
 const brand = `<a class="brand" href="index.html" aria-label="Niyojan home">${mark}<span>Niyojan</span></a>`;
 const tick = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>';
-const cube = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>', chevron = (way) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${way < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
 const importmap = fs.readFileSync(new URL('index.html', out), 'utf8').match(/<script type="importmap">[\s\S]*?<\/script>/)[0]; // one place for the library versions
 const talk = (label, cls = 'btn btn-cta', about = 'hotel') => `<button type="button" class="${cls}" data-talk="${about}">${label}</button>`;
 const log = (d) => `<ul class="log">${d.log.map(([what, done, first]) => `<li><span>${what}</span><span class="state">${first ? `<i class="was" aria-hidden="true">${first}</i>` : ''}<b>${tick}${done}</b></span></li>`).join('')}</ul>`;
@@ -210,36 +209,32 @@ const single = (d) => page({ title: `${d.name} — Manas by Niyojan`, descriptio
   </nav>
 </main>` });
 
-/** A moment of the day in the whole window: its place in 3D and its story */
-const place = `<dialog class="place" id="place">
-  <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12m0-12L6 18"/></svg></button>
-  <div class="shots"><img class="shot is-on" alt=""><canvas class="motion" tabindex="0" role="application" aria-label="3D view"></canvas></div>
-  <div class="col">
-    <div aria-live="polite">
-      ${DAY.map((m) => `<div class="moment" data-place="${m.shot}" hidden><time>${m.time}</time><h2 id="place-${m.shot}">${m.title}</h2><p>${m.text}</p>
-        <p class="says"><b>${m.who}</b><span>“${m.ask}”</span></p><p class="says manas"><b>Manas</b><span>“${m.said}”</span></p>${m.more ? `
-        <a href="${m.more}.html">More about this job<span class="sr">: ${m.title}</span></a>` : ''}</div>`).join('\n      ')}
+/** The day as one line of six steps over the live 3D (place.js). Each step is a place in the hotel; the first one shows until the 3D is ready */
+const tour = `<section class="tour" aria-labelledby="tour-h">
+    <h1 class="sr" id="tour-h">One day with Manas.</h1>
+    <div class="shots"><img class="shot is-on" src="assets/shots/${DAY[0].shot}.webp" alt="" width="1600" height="900" fetchpriority="high"><canvas class="motion" tabindex="0" role="application" aria-label="3D view"></canvas></div>
+    <p class="look-hint" role="status" hidden>Loading the 3D view…</p>
+    <div class="col">
+      <div aria-live="polite">
+        ${DAY.map((m, i) => `<div class="moment" data-place="${m.shot}"${i ? ' hidden' : ''}><time>${m.time}</time><h2>${m.title}</h2><p>${m.text}</p>
+          <p class="says"><b>${m.who}</b><span>“${m.ask}”</span></p><p class="says manas"><b>Manas</b><span>“${m.said}”</span></p>${m.more ? `
+          <a href="${m.more}.html">More about this job<span class="sr">: ${m.title}</span></a>` : ''}</div>`).join('\n        ')}
+      </div>
+      <button type="button" class="btn next" hidden>Next</button>
     </div>
-    <div class="stepper"><button type="button" data-step="-1" aria-label="Previous place">${chevron(-1)}</button><span class="count"></span><button type="button" data-step="1" aria-label="Next place">${chevron(1)}</button></div>
-  </div>
-  <p class="look-hint" role="status">Loading the 3D view…</p>
-</dialog>`;
+    <div class="pipe">
+      <p class="name" aria-hidden="true">One day with Manas.</p>
+      <ol>
+        ${DAY.map((m, i) => `<li><button type="button"${i ? '' : ' aria-current="step"'}><time>${m.time.replace(/ (.m)/, '<i> $1</i>')}</time><span>${m.title}</span></button></li>`).join('\n        ')}
+      </ol>
+    </div>
+    <noscript><style>.tour .motion, .pipe ol { display: none; } .moment[hidden] { display: block; } .moment + .moment { margin-top: 2rem; }</style></noscript>
+  </section>`;
 
-const how = page({ title: 'How it works — a full day with Manas', description: 'See one ordinary hotel day with Manas, from breakfast to the end of the evening, and how it does a job from start to finish.', theme: 'light', body: 'how', here: 'how-it-works.html', scripts: `${place}
-${importmap}
+const how = page({ title: 'How it works — a full day with Manas', description: 'See one ordinary hotel day with Manas, from breakfast to the end of the evening, and how it does a job from start to finish.', theme: 'light', body: 'how', here: 'how-it-works.html', scripts: `${importmap}
 <script type="module" src="workflows.js?v=${V}"></script>
 <script type="module" src="place.js?v=${V}"></script>`, main: `<main id="main">
-  <section class="intro">
-    <h1>One day with Manas.</h1>
-    <p class="lede">This is an ordinary day in a hotel. Manas is there from the first breakfast to the last light.</p>
-  </section>
-  <ol class="day">
-    ${DAY.map((m) => `<li>
-      <img src="assets/shots/${m.shot}.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
-      <span class="see" aria-hidden="true">${cube}See it in 3D</span>
-      <div><time>${m.time}</time><h2><button type="button" data-place="${m.shot}">${m.title}<span class="sr">: see it in 3D</span></button></h2><p>${m.text}</p><p class="said"><b>Manas:</b> “${m.said}”</p></div>
-    </li>`).join('\n    ')}
-  </ol>
+  ${tour}
   <section class="flow-sheet" id="workflows" aria-labelledby="flow-h">
     <div>
       <h2 id="flow-h">From start to finish.</h2>
